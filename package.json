@@ -1,6 +1,6 @@
 {
   "name": "thai-baht-text",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Convert number to Thai Baht as Text",
   "main": "./dist/thai-baht-text.min.js",
   "module": "./dist/esm/thai-baht-text.js",
