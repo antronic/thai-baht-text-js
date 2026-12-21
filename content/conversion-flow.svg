@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="960" height="320" role="img" aria-labelledby="title desc">
+  <title id="title">Thai Baht Text JS — Conversion Flow / แผนภาพการแปลงตัวเลขเป็นข้อความบาทไทย</title>
+  <desc id="desc">Four-step visual pipeline showing how 12345678.25 is parsed, split into baht and satang, grouped in 6-digit Thai units, and joined into Thai text.</desc>
+  <defs>
+    <filter id="shadow" x="-5%" y="-10%" width="110%" height="130%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#111827"/>
+    </marker>
+    <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FFD400"/>
+      <stop offset="100%" stop-color="#F5B700"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="960" height="320" rx="16" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <!-- Top accent bar -->
+  <rect x="0" y="0" width="960" height="58" rx="16" fill="url(#accentGrad)"/>
+  <rect x="0" y="38" width="960" height="20" fill="url(#accentGrad)"/>
+  <text x="32" y="36" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans Thai', sans-serif" font-size="19" font-weight="800" fill="#111827">
+    How It Works · ขั้นตอนการแปลงตัวเลขเป็นข้อความบาทไทย
+  </text>
+  <text x="928" y="36" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#1F2937">
+    thai-baht-text v2.0.6
+  </text>
+
+  <!-- Step 1: Input -->
+  <g filter="url(#shadow)">
+    <rect x="28" y="88" width="176" height="132" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+    <rect x="28" y="88" width="176" height="6" rx="3" fill="#111827"/>
+    <text x="44" y="116" font-family="system-ui, -apple-system, 'Noto Sans Thai', sans-serif" font-size="11" font-weight="700" fill="#64748B">STEP 1 · รับค่า</text>
+    <text x="44" y="138" font-family="system-ui, -apple-system, 'Noto Sans Thai', sans-serif" font-size="14" font-weight="700" fill="#0F172A">Validate Input</text>
+    <text x="44" y="156" font-family="system-ui, -apple-system, 'Noto Sans Thai', sans-serif" font-size="12" fill="#475569">ตรวจสอบตัวเลข / ข้อความ</text>
+    <rect x="44" y="170" width="144" height="32" rx="6" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1"/>
+    <text x="116" y="191" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" fill="#111827">1234567.255</text>
+  </g>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="206" y1="154" x2="236" y2="154" stroke="#111827" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Step 2: Split & Truncate -->
+  <g filter="url(#shadow)">
+    <rect x="242" y="88" width="196" height="132" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+    <rect x="242" y="88" width="196" height="6" rx="3" fill="#F59E0B"/>
+    <text x="258" y="116" font-family="system-ui, -apple-system, 'Noto Sans Thai', sans-serif" font-size="11" font-weight="700" fill="#64748B">STEP 2 · แยกหลัก</text>
+    <text x="258" y="138" font-family="system-ui, -apple-system, 'Noto Sans Thai', sans-serif" font-size="14" font-weight="700" fill="#0F172A">Split &amp; Truncate (2 dp)</text>
+    <text x="258" y="156" font-family="system-ui, -apple-system, 'Noto Sans Thai', sans-serif" font-size="12" fill="#475569">แยกบาท / สตางค์ (ตัดเศษที่ 3+)</text>
+    <rect x="258" y="170" width="96" height="32" rx="6" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1"/>
+    <text x="306" y="191" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="700" fill="#1D4ED8">1234567</text>
+    <rect x="364" y="170" width="58" height="32" rx="6" fill="#ECFDF5" stroke="#10B981" stroke-width="1"/>
+    <text x="393" y="191" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="700" fill="#047857">.25</text>
+  </g>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="440" y1="154" x2="470" y2="154" stroke="#111827" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Step 3: 6-digit Thai rules -->
+  <g filter="url(#shadow)">
+    <rect x="476" y="88" width="224" height="132" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+    <rect x="476" y="88" width="224" height="6" rx="3" fill="#2563EB"/>
+    <text x="492" y="116" font-family="system-ui, -apple-system, 'Noto Sans Thai', sans-serif" font-size="11" font-weight="700" fill="#64748B">STEP 3 · กลุ่มละ 6 หลัก</text>
+    <text x="492" y="138" font-family="system-ui, -apple-system, 'Noto Sans Thai', sans-serif" font-size="14" font-weight="700" fill="#0F172A">Apply Thai Place Rules</text>
+    <text x="492" y="156" font-family="system-ui, -apple-system, 'Noto Sans Thai', sans-serif" font-size="12" fill="#475569">สิบ · ร้อย · พัน · หมื่น · แสน · ล้าน</text>
+    <rect x="492" y="170" width="56" height="32" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="520" y="191" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Thai', sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">1 → เอ็ด</text>
+    <rect x="556" y="170" width="56" height="32" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="584" y="191" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Thai', sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">2 → ยี่</text>
+    <rect x="620" y="170" width="64" height="32" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="652" y="191" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Thai', sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">10⁶ ล้าน</text>
+  </g>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="702" y1="154" x2="732" y2="154" stroke="#111827" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Step 4: Join Units -->
+  <g filter="url(#shadow)">
+    <rect x="738" y="88" width="194" height="132" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+    <rect x="738" y="88" width="194" height="6" rx="3" fill="#10B981"/>
+    <text x="754" y="116" font-family="system-ui, -apple-system, 'Noto Sans Thai', sans-serif" font-size="11" font-weight="700" fill="#64748B">STEP 4 · รวมหน่วย</text>
+    <text x="754" y="138" font-family="system-ui, -apple-system, 'Noto Sans Thai', sans-serif" font-size="14" font-weight="700" fill="#0F172A">Attach Currency Units</text>
+    <text x="754" y="156" font-family="system-ui, -apple-system, 'Noto Sans Thai', sans-serif" font-size="12" fill="#475569">เติม บาท / ถ้วน / สตางค์</text>
+    <rect x="754" y="170" width="52" height="32" rx="6" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1"/>
+    <text x="780" y="191" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Thai', sans-serif" font-size="12" font-weight="700" fill="#1D4ED8">บาท</text>
+    <rect x="812" y="170" width="46" height="32" rx="6" fill="#FEF3C7" stroke="#FCD34D" stroke-width="1"/>
+    <text x="835" y="191" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Thai', sans-serif" font-size="12" font-weight="700" fill="#92400E">ถ้วน</text>
+    <rect x="864" y="170" width="52" height="32" rx="6" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
+    <text x="890" y="191" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Thai', sans-serif" font-size="12" font-weight="700" fill="#047857">สตางค์</text>
+  </g>
+
+  <!-- Result Banner -->
+  <rect x="28" y="242" width="904" height="54" rx="12" fill="#111827"/>
+  <rect x="40" y="255" width="76" height="28" rx="6" fill="#FFD400"/>
+  <text x="78" y="274" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Thai', sans-serif" font-size="12" font-weight="800" fill="#111827">OUTPUT</text>
+  <text x="134" y="275" font-family="system-ui, -apple-system, 'Noto Sans Thai', sans-serif" font-size="16" font-weight="700" fill="#FFFFFF">
+    หนึ่งล้านสองแสนสามหมื่นสี่พันห้าร้อยหกสิบเจ็ดบาทยี่สิบห้าสตางค์
+  </text>
+</svg>

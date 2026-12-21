@@ -13,7 +13,7 @@ console.log(moneyText)
 money = 12345678988888.50
 
 console.log(ThaiBahtText(money))
-// OUTPUT: สิบสองล้านล้านสามแสนสี่หมื่นห้าพันหกร้อยเจ็ดสิบแปดล้านเก้าแสนแปดหมื่นแปดพันแปดร้อยแปดสิบแปดบาทห้าสิบสตางค์
+// OUTPUT: สิบสองล้านสามแสนสี่หมื่นห้าพันหกร้อยเจ็ดสิบแปดล้านเก้าแสนแปดหมื่นแปดพันแปดร้อยแปดสิบแปดบาทห้าสิบสตางค์
 
 // You can see that this module can handle big number, but
 // it must not over than 9007199254740991 that is MAX_SAFE_INTEGER of javascript.

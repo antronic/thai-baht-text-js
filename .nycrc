@@ -3,11 +3,15 @@
     "src/**/*.ts"
   ],
   "exclude": [
-    "tests/**/*.spec.js"
+    "tests/**/*.spec.ts"
   ],
   "all": true,
   "sourceMap": true,
   "cache": false,
   "check-coverage": true,
+  "branches": 95,
+  "lines": 95,
+  "functions": 100,
+  "statements": 95,
   "extension": [".ts"]
 }

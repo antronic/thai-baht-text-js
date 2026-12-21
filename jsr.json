@@ -1,0 +1,15 @@
+{
+  "name": "@antronic/thai-baht-text",
+  "version": "2.1.0",
+  "license": "MIT",
+  "exports": "./src/thai-baht-text.ts",
+  "publish": {
+    "include": [
+      "jsr.json",
+      "LICENSE",
+      "README.md",
+      "README.th.md",
+      "src/thai-baht-text.ts"
+    ]
+  }
+}

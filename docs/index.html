@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thai Baht Text JS — Documentation & Live Playground</title>
+  <meta name="description" content="Zero-dependency TypeScript library converting numbers and numeric strings into Thai Baht currency text for Node.js, Deno, Bun, and browsers. Published on npm and JSR." />
+  <meta property="og:title" content="Thai Baht Text JS" />
+  <meta property="og:description" content="Convert numbers into Thai Baht currency text with full precision, zero dependencies, and interactive documentation." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" /></noscript>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="progress-bar" class="progress-bar" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">฿</span>
+        <span>Thai Baht Text JS</span>
+      </a>
+      <div class="header-actions">
+        <div class="seg-toggle" role="group" aria-label="Language">
+          <button type="button" class="seg-btn" data-lang-btn="en" aria-pressed="true">EN</button>
+          <button type="button" class="seg-btn" data-lang-btn="th" aria-pressed="false">ไทย</button>
+        </div>
+        <button id="theme-toggle" type="button" class="icon-btn" aria-label="Toggle theme">☾</button>
+        <a class="gh-link" href="https://github.com/antronic/thai-baht-text-js" target="_blank" rel="noopener noreferrer">
+          GitHub ↗
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-orb" aria-hidden="true"></div>
+      <div class="hero-orb hero-orb-secondary" aria-hidden="true"></div>
+
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <h1 data-i18n="heroTitle">Numbers to Thai Baht text, cleanly and fast.</h1>
+          <p class="hero-lead" data-i18n="heroLead">Zero-dependency TypeScript library for Node.js (≥ 18), Deno, Bun, and browsers. Built for precision past MAX_SAFE_INTEGER and Royal Society 6-digit grouping.</p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary" href="#install" data-i18n="ctaStart">Get Started</a>
+            <a class="btn btn-secondary" href="https://github.com/antronic/thai-baht-text-js" target="_blank" rel="noopener noreferrer" data-i18n="ctaGithub">View on GitHub</a>
+          </div>
+          <div class="hero-stats">
+            <div>
+              <div class="stat-value">0</div>
+              <div class="stat-label" data-i18n="statDeps">runtime deps</div>
+            </div>
+            <div>
+              <div class="stat-value">2.30M/s</div>
+              <div class="stat-label" data-i18n="statSpeed">throughput (v2.1.0)</div>
+            </div>
+            <div>
+              <div class="stat-value">2.22 KB</div>
+              <div class="stat-label" data-i18n="statBundle">min UMD bundle</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="playground" aria-label="Interactive Thai Baht Text converter">
+          <div class="playground-head">
+            <span class="playground-title" data-i18n="playgroundTitle">Live Playground</span>
+            <span class="mono" style="font-size:0.75rem;color:var(--text-soft)">v2.1.0</span>
+          </div>
+          <div class="playground-input-row">
+            <span class="baht-prefix" aria-hidden="true">฿</span>
+            <input id="pg-input" class="playground-input" type="text" inputmode="decimal" value="1234567.255" aria-label="Amount to convert" autocomplete="off" spellcheck="false" />
+            <button id="pg-copy" type="button" class="copy-btn" data-i18n="copy">Copy</button>
+          </div>
+          <div class="presets" aria-label="Preset amounts">
+            <button type="button" class="preset-chip" data-preset="10050">10050</button>
+            <button type="button" class="preset-chip" data-preset="895.75">895.75</button>
+            <button type="button" class="preset-chip" data-preset="1000001">1000001</button>
+            <button type="button" class="preset-chip" data-preset="-250.5">-250.5</button>
+            <button type="button" class="preset-chip" data-preset="9007199254740993">9007199254740993</button>
+            <button type="button" class="preset-chip" data-preset="1e21">1e21</button>
+            <button type="button" class="preset-chip" data-preset="0.255">0.255</button>
+          </div>
+          <div class="output-panel">
+            <div class="output-meta">
+              <span>ThaiBahtText(input)</span>
+              <span id="pg-meta"></span>
+            </div>
+            <div id="pg-output" class="output-text" aria-live="polite"></div>
+          </div>
+          <div id="pg-breakdown" class="breakdown" aria-label="Digit-by-digit Thai breakdown"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="docs-shell">
+      <nav class="toc" aria-label="Table of contents">
+        <p class="toc-heading" data-i18n="tocHeading">On this page</p>
+        <ul class="toc-list">
+          <li><a href="#how-it-works" data-i18n="tocFlow">How It Works</a></li>
+          <li><a href="#install" data-i18n="tocInstall">Install &amp; Usage</a></li>
+          <li><a href="#performance" data-i18n="tocPerf">Performance</a></li>
+          <li><a href="#rules" data-i18n="tocRules">Thai Reading Rules</a></li>
+          <li><a href="#edge-cases" data-i18n="tocEdges">Edge Cases</a></li>
+          <li><a href="#ai-publish" data-i18n="tocAi">AI-Friendly &amp; Publishing</a></li>
+        </ul>
+      </nav>
+
+      <div class="docs-content">
+        <section id="how-it-works" class="section reveal">
+          <h2 data-i18n="flowTitle">How It Works</h2>
+          <p class="section-intro" data-i18n="flowIntro">A single forward pass over ASCII digit characters — no string reversal, no float rounding past 2⁵³, and no duplicate satang conversion.</p>
+          <div class="flow-frame">
+            <svg class="flow-svg" viewBox="0 0 880 156" role="img" aria-label="4-step Thai Baht conversion pipeline">
+              <defs>
+                <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M0 1 L10 5 L0 9 z" fill="currentColor"/>
+                </marker>
+              </defs>
+              <g style="color:var(--text)">
+                <rect x="8" y="20" width="188" height="114" rx="14" fill="var(--bg-subtle)" stroke="var(--line)"/>
+                <text x="26" y="48" font-size="11" font-weight="700" fill="var(--text-soft)">01 · VALIDATE</text>
+                <text x="26" y="72" font-size="15" font-weight="700" fill="var(--text)">Strict Decimal Regex</text>
+                <text x="26" y="94" font-size="12" fill="var(--text-muted)">Rejects NaN, 0x, empty</text>
+                <text x="26" y="114" font-size="12" font-family="JetBrains Mono, monospace" fill="var(--gold-deep)">"1234567.255"</text>
+
+                <line x1="198" y1="77" x2="232" y2="77" stroke="var(--gold)" stroke-width="2.5" class="flow-line" marker-end="url(#arr)"/>
+
+                <rect x="236" y="20" width="188" height="114" rx="14" fill="var(--bg-subtle)" stroke="var(--line)"/>
+                <text x="254" y="48" font-size="11" font-weight="700" fill="var(--text-soft)">02 · NORMALIZE</text>
+                <text x="254" y="72" font-size="15" font-weight="700" fill="var(--text)">Expand &amp; Truncate</text>
+                <text x="254" y="94" font-size="12" fill="var(--text-muted)">No float cast, keeps sign</text>
+                <text x="254" y="114" font-size="12" font-family="JetBrains Mono, monospace" fill="var(--gold-deep)">1234567 | .25</text>
+
+                <line x1="426" y1="77" x2="460" y2="77" stroke="var(--gold)" stroke-width="2.5" class="flow-line" marker-end="url(#arr)"/>
+
+                <rect x="464" y="20" width="188" height="114" rx="14" fill="var(--bg-subtle)" stroke="var(--line)"/>
+                <text x="482" y="48" font-size="11" font-weight="700" fill="var(--text-soft)">03 · READ DIGITS</text>
+                <text x="482" y="72" font-size="15" font-weight="700" fill="var(--text)">6-Digit Million Cycle</text>
+                <text x="482" y="94" font-size="12" fill="var(--text-muted)">charCodeAt forward loop</text>
+                <text x="482" y="114" font-size="12" fill="var(--gold-deep)">1 → เอ็ด · 2 → ยี่ · 10⁶ ล้าน</text>
+
+                <line x1="654" y1="77" x2="688" y2="77" stroke="var(--gold)" stroke-width="2.5" class="flow-line" marker-end="url(#arr)"/>
+
+                <rect x="692" y="20" width="180" height="114" rx="14" fill="var(--bg-code)"/>
+                <text x="710" y="48" font-size="11" font-weight="700" fill="#a8a293">04 · FORMAT</text>
+                <text x="710" y="72" font-size="15" font-weight="700" fill="#f4f1e8">Attach Units</text>
+                <text x="710" y="94" font-size="12" fill="#b8b2a2">ลบ / บาท / ถ้วน / สตางค์</text>
+                <text x="710" y="114" font-size="12" font-weight="600" fill="#f5c400">...บาทยี่สิบห้าสตางค์</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+
+        <section id="install" class="section reveal">
+          <h2 data-i18n="installTitle">Install &amp; Usage</h2>
+          <p class="section-intro" data-i18n="installIntro">Works seamlessly across npm (CommonJS, ESM, TypeScript), JSR (Deno, Bun, Node), and browser UMD globals.</p>
+
+          <div class="tabs" role="tablist" aria-label="Usage formats">
+            <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab="npm-esm">npm (ESM / TS)</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="npm-cjs">npm (CommonJS)</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="jsr">JSR (Deno / Bun)</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="cdn">Browser (CDN)</button>
+          </div>
+
+          <div class="tab-panel active" data-panel="npm-esm">
+            <div class="code-card">
+              <div class="code-head"><span>npm install thai-baht-text</span><button type="button" class="copy-btn" data-copy-target="code-esm" data-i18n="copy">Copy</button></div>
+              <pre><code id="code-esm">import ThaiBahtText, { THBText } from 'thai-baht-text'
+
+ThaiBahtText(10050)              // 'หนึ่งหมื่นห้าสิบบาทถ้วน'
+THBText('895.75')                // 'แปดร้อยเก้าสิบห้าบาทเจ็ดสิบห้าสตางค์'
+ThaiBahtText('9007199254740993') // '...เก้าร้อยเก้าสิบสามบาทถ้วน'</code></pre>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel="npm-cjs">
+            <div class="code-card">
+              <div class="code-head"><span>CommonJS (default &amp; named exports fixed in v2.1.0)</span><button type="button" class="copy-btn" data-copy-target="code-cjs" data-i18n="copy">Copy</button></div>
+              <pre><code id="code-cjs">const ThaiBahtText = require('thai-baht-text')
+const { THBText } = require('thai-baht-text')
+
+console.log(ThaiBahtText(10050))
+// หนึ่งหมื่นห้าสิบบาทถ้วน
+console.log(THBText(-250.5))
+// ลบสองร้อยห้าสิบบาทห้าสิบสตางค์</code></pre>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel="jsr">
+            <div class="code-card">
+              <div class="code-head"><span>npx jsr add @antronic/thai-baht-text</span><button type="button" class="copy-btn" data-copy-target="code-jsr" data-i18n="copy">Copy</button></div>
+              <pre><code id="code-jsr">// Deno / Bun / Node via JSR
+import ThaiBahtText from '@antronic/thai-baht-text'
+
+console.log(ThaiBahtText(12500.25))
+// หนึ่งหมื่นสองพันห้าร้อยบาทยี่สิบห้าสตางค์</code></pre>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel="cdn">
+            <div class="code-card">
+              <div class="code-head"><span>HTML &lt;script&gt; (UMD global)</span><button type="button" class="copy-btn" data-copy-target="code-cdn" data-i18n="copy">Copy</button></div>
+              <pre><code id="code-cdn">&lt;script src="https://cdn.jsdelivr.net/npm/thai-baht-text/dist/thai-baht-text.min.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  console.log(ThaiBahtText(12500.25))
+  // หนึ่งหมื่นสองพันห้าร้อยบาทยี่สิบห้าสตางค์
+&lt;/script&gt;</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <section id="performance" class="section reveal">
+          <h2 data-i18n="perfTitle">Performance &amp; Bundle</h2>
+          <p class="section-intro" data-i18n="perfIntro">Measured on Node v24.22.3 across 500,000 mixed calls against the previous v2.0.6 minified bundle.</p>
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <h3 data-i18n="speedTitle">Throughput (ops/sec)</h3>
+              <p class="metric-sub" data-i18n="speedSub">Higher is better · 500k calls, identical output checksum</p>
+              <div class="bar-row">
+                <div class="bar-label"><span>v2.0.6</span><span class="mono">327,089 ops/s</span></div>
+                <div class="bar-track"><div class="bar-fill is-old" style="--target:14.2%"></div></div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-label"><strong>v2.1.0 (7.04× faster)</strong><strong class="mono">2,304,227 ops/s</strong></div>
+                <div class="bar-track"><div class="bar-fill is-new" style="--target:100%"></div></div>
+              </div>
+            </div>
+            <div class="metric-card">
+              <h3 data-i18n="bundleTitle">Minified UMD Bundle (bytes)</h3>
+              <p class="metric-sub" data-i18n="bundleSub">Smaller raw bundle even with precision, sign &amp; export fixes</p>
+              <div class="bar-row">
+                <div class="bar-label"><span>v2.0.6 (raw)</span><span class="mono">2,777 B</span></div>
+                <div class="bar-track"><div class="bar-fill is-old" style="--target:100%"></div></div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-label"><strong>v2.1.0 (raw, −20.1%)</strong><strong class="mono">2,219 B</strong></div>
+                <div class="bar-track"><div class="bar-fill is-new" style="--target:79.9%"></div></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="rules" class="section reveal">
+          <h2 data-i18n="rulesTitle">Thai Reading Rules</h2>
+          <p class="section-intro" data-i18n="rulesIntro">Follows the Royal Society of Thailand (สำนักงานราชบัณฑิตยสภา) 6-digit million grouping cycle.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th data-i18n="thInput">Input</th><th data-i18n="thOutput">Output</th><th data-i18n="thRule">Rule</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="mono">0.01</td><td>หนึ่งสตางค์</td><td>Single-digit 1 → หนึ่ง</td></tr>
+                <tr><td class="mono">0.11</td><td>สิบเอ็ดสตางค์</td><td>Trailing 1 after tens → เอ็ด</td></tr>
+                <tr><td class="mono">0.21</td><td>ยี่สิบเอ็ดสตางค์</td><td>Tens-place 2 → ยี่</td></tr>
+                <tr><td class="mono">1000001</td><td>หนึ่งล้านเอ็ดบาทถ้วน</td><td>Unit 1 after higher group → เอ็ด</td></tr>
+                <tr><td class="mono">11000000</td><td>สิบเอ็ดล้านบาทถ้วน</td><td>1 at 10⁶ after higher digit → เอ็ดล้าน</td></tr>
+                <tr><td class="mono">1000000000000</td><td>หนึ่งล้านล้านบาทถ้วน</td><td>Repeats ล้าน every 6 digits</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="edge-cases" class="section reveal">
+          <h2 data-i18n="edgesTitle">Edge Cases &amp; Safeguards</h2>
+          <p class="section-intro" data-i18n="edgesIntro">Empirical v2.1.0 behavior across tricky numeric, string, and runtime boundaries.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th data-i18n="thCase">Case</th><th data-i18n="thInput">Input</th><th data-i18n="thOutput">Output</th><th data-i18n="thStatus">Status</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Zero &amp; sub-satang</td><td class="mono">0, 0.009, 1e-7</td><td class="mono">""</td><td><span class="status-tag status-ok">v2.x compat</span></td></tr>
+                <tr><td>Decimal truncation</td><td class="mono">0.255, 0.999</td><td>ยี่สิบห้า / เก้าสิบเก้าสตางค์</td><td><span class="status-tag status-ok">v2.x compat</span></td></tr>
+                <tr><td>Negative amounts</td><td class="mono">-1, -0.25</td><td>ลบหนึ่งบาทถ้วน, ลบยี่สิบห้าสตางค์</td><td><span class="status-tag status-fix">Fixed in 2.1</span></td></tr>
+                <tr><td>Beyond MAX_SAFE_INTEGER</td><td class="mono">'9007199254740993'</td><td>...เก้าร้อยเก้าสิบสามบาทถ้วน</td><td><span class="status-tag status-fix">Fixed in 2.1</span></td></tr>
+                <tr><td>Scientific notation</td><td class="mono">1e21, '1.2345e2'</td><td>หนึ่งพันล้านล้านล้านบาทถ้วน</td><td><span class="status-tag status-fix">Fixed in 2.1</span></td></tr>
+                <tr><td>Empty / hex / Infinity</td><td class="mono">"", "0x10", Infinity</td><td>Throws <code>TypeError</code></td><td><span class="status-tag status-err">Strict reject</span></td></tr>
+                <tr><td>Safety cap (DoS)</td><td class="mono">'1'.repeat(1001), '1e1001'</td><td>Throws <code>RangeError</code></td><td><span class="status-tag status-err">Guarded</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="ai-publish" class="section reveal">
+          <h2 data-i18n="aiTitle">AI-Friendly &amp; Publishing</h2>
+          <p class="section-intro" data-i18n="aiIntro">Ready for coding agents, LLM indexing, and automated OIDC publishing to both npm and JSR.</p>
+          <div class="two-col">
+            <div class="info-card">
+              <h3>AGENTS.md &amp; llms.txt</h3>
+              <p>Concise machine-readable repository invariants, Thai linguistic rules, build/test commands, and dual-registry metadata.</p>
+              <p>
+                <a href="https://github.com/antronic/thai-baht-text-js/blob/master/AGENTS.md" target="_blank" rel="noopener noreferrer">AGENTS.md ↗</a>
+                &nbsp;·&nbsp;
+                <a href="./llms.txt">llms.txt ↗</a>
+              </p>
+            </div>
+            <div class="info-card">
+              <h3>Dual Registry (npm + JSR)</h3>
+              <p>GitHub Actions publishes tagged releases (<code>v*</code>) with provenance to npm and directly from TypeScript source to JSR.</p>
+              <p>
+                <a href="https://www.npmjs.com/settings/" target="_blank" rel="noopener noreferrer">npm Tokens / Auth ↗</a>
+                &nbsp;·&nbsp;
+                <a href="https://jsr.io/account/tokens" target="_blank" rel="noopener noreferrer">JSR Tokens / Auth ↗</a>
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>MIT License · © Jirachai Chansivanon · Node.js ≥ 18</span>
+      <div class="footer-links">
+        <a href="https://github.com/antronic/thai-baht-text-js/blob/master/README.md" target="_blank" rel="noopener noreferrer">README (EN)</a>
+        <a href="https://github.com/antronic/thai-baht-text-js/blob/master/README.th.md" target="_blank" rel="noopener noreferrer">README (ไทย)</a>
+        <a href="https://www.npmjs.com/package/thai-baht-text" target="_blank" rel="noopener noreferrer">npm</a>
+        <a href="https://jsr.io/@antronic/thai-baht-text" target="_blank" rel="noopener noreferrer">JSR</a>
+        <a href="./llms.txt">llms.txt</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="./app.js" defer></script>
+</body>
+</html>

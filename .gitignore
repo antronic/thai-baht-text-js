@@ -2,15 +2,13 @@
 coverage
 .nyc_output
 
-# Log
+# Logs
 logs
 *.log
 
-# Package manager cahce
-yarn.lock
-package-lock.json
-
+# Local scratch & legacy directories
 old
-# Stryker
+
+# Stryker mutation reports
 .stryker-tmp
 reports

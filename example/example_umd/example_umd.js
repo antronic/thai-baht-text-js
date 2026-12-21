@@ -14,7 +14,7 @@ const money2 = 12345678988888.50
 const moneyText2 = ThaiBahtText(money2)
 
 console.log(moneyText2)
-// OUTPUT: สิบสองล้านล้านสามแสนสี่หมื่นห้าพันหกร้อยเจ็ดสิบแปดล้านเก้าแสนแปดหมื่นแปดพันแปดร้อยแปดสิบแปดบาทห้าสิบสตางค์
+// OUTPUT: สิบสองล้านสามแสนสี่หมื่นห้าพันหกร้อยเจ็ดสิบแปดล้านเก้าแสนแปดหมื่นแปดพันแปดร้อยแปดสิบแปดบาทห้าสิบสตางค์
 
 // Display on browser
 const box1 = document.createElement('div')

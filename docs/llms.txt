@@ -1,0 +1,32 @@
+# thai-baht-text
+
+> Zero-dependency TypeScript library converting numbers and decimal strings into Thai Baht currency wording (บาท / ถ้วน / สตางค์) for Node.js (>= 18), Deno, Bun, and browsers.
+
+## Install
+
+- npm: `npm install thai-baht-text`
+- JSR: `npx jsr add @antronic/thai-baht-text` or `deno add jsr:@antronic/thai-baht-text`
+- CDN (UMD): `https://cdn.jsdelivr.net/npm/thai-baht-text/dist/thai-baht-text.min.js`
+
+## API
+
+- `ThaiBahtText(input: string | number): string` (default and named export)
+- `THBText(input: string | number): string` (legacy alias)
+
+## Semantics (v2.1.0)
+
+- Follows Royal Society of Thailand 6-digit grouping (`ล้าน` every 6 digits).
+- Preserves arbitrary decimal string precision past `Number.MAX_SAFE_INTEGER`.
+- Handles scientific notation (`1e-7`, `1e21`) and negative numbers (`ลบ...`).
+- Truncates (does not round) beyond 2 decimal places (`0.255` -> `ยี่สิบห้าสตางค์`).
+- Zero and sub-satang values (`< 0.01`) return `""`.
+- Rejects `""`, whitespace, `NaN`, `Infinity`, `0x10`, `0b101`, `0o10`, and non-string/non-number types with `TypeError`.
+
+## Key Documentation
+
+- [English README](https://github.com/antronic/thai-baht-text-js/blob/master/README.md)
+- [Thai README (ภาษาไทย)](https://github.com/antronic/thai-baht-text-js/blob/master/README.th.md)
+- [Agent Guide (AGENTS.md)](https://github.com/antronic/thai-baht-text-js/blob/master/AGENTS.md)
+- [Source Code](https://github.com/antronic/thai-baht-text-js/blob/master/src/thai-baht-text.ts)
+- [npm Package](https://www.npmjs.com/package/thai-baht-text)
+- [JSR Package](https://jsr.io/@antronic/thai-baht-text)
