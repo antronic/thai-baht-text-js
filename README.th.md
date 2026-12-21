@@ -56,7 +56,7 @@ ThaiBahtText('895.75')  // => 'แปดร้อยเก้าสิบห้�
 | **ขนาดไฟล์** (`dist/thai-baht-text.min.js`) | `2.22 KB` (raw) · `1.16 KB` (gzip) · `1.01 KB` (brotli) |
 | **ความเร็ว** (500k รอบ, Node v24) | `2,304,227 ops/sec` (`7.04×` เร็วกว่า `v2.0.6`) |
 | **รีจิสตรี** | [npm (`thai-baht-text`)](https://www.npmjs.com/package/thai-baht-text) · [JSR (`@antronic/thai-baht-text`)](https://jsr.io/@antronic/thai-baht-text) |
-| **เอกสารสำหรับ AI** | [AGENTS.md](./AGENTS.md) · [docs/llms.txt](./docs/llms.txt) · [หน้าเอกสารแบบโต้ตอบ](./docs/index.html) |
+| **เอกสารสำหรับ AI** | [AGENTS.md](./AGENTS.md) · [docs/llms.txt](./docs/llms.txt) · [หน้าเอกสารแบบโต้ตอบ](https://profile.jirachai.me/thai-baht-text-js/) |
 
 > [!TIP]
 > ต้องการอ่านคู่มือภาษาอังกฤษ? ดูได้ที่ **[README.md (English)](./README.md)**.
@@ -70,7 +70,7 @@ ThaiBahtText('895.75')  // => 'แปดร้อยเก้าสิบห้�
 ```mermaid
 flowchart LR
     A["รับค่า<br/>number | string"] --> B{"เป็นตัวเลขที่ถูกต้อง?"}
-    B -- ไม่ใช่ --> E["โยน TypeError"]
+    B -- ไม่ใช่ --> E["โยน TypeError / RangeError"]
     B -- ใช่ --> C["แยกจำนวนเต็ม / สตางค์<br/>(ตัดเศษหลังทศนิยม 2 ตำแหน่ง)"]
     C --> D["แบ่งกลุ่มละ 6 หลัก<br/>(สิบ · ร้อย · พัน · หมื่น · แสน · ล้าน)"]
     D --> F["ใช้กฎภาษาไทย<br/>(1 → เอ็ด, 20 → ยี่สิบ)"]
@@ -184,7 +184,8 @@ const label: string = ThaiBahtText(price)
 
 | ข้อผิดพลาด | เงื่อนไข |
 | :--- | :--- |
-| `TypeError` | เมื่อ `isNaN(Number(`${input}`))` เป็น `true` (เช่น `'10a'`, `'000e'`, `NaN`, `null`, `undefined`, `{}`) |
+| `TypeError` | เมื่อ `input` ไม่ใช่ `string` หรือ `number`, เป็นค่าไม่จำกัด (`NaN`, `Infinity`, `-Infinity`), เป็นสตริงว่าง/ช่องว่าง, ใช้เลขฐานอื่น (`0x`, `0b`, `0o`), มีลูกน้ำหรืออักขระไม่ถูกต้อง หรือไม่ตรงรูปแบบทศนิยม `/^([+-]?)(?:(\d+)(?:\.(\d*))?\|\.(\d+))(?:[eE]([+-]?\d+))?$/` (เช่น `''`, `'   '`, `'10a'`, `'000e'`, `'1,000'`, `[]`, `null`, `undefined`, `{}`) |
+| `RangeError` | เมื่อความยาวสตริงหลังตัดช่องว่างเกิน `MAX_INPUT_LENGTH` (`1000` ตัวอักษร) หรือเลขชี้กำลังในสัญกรณ์วิทยาศาสตร์เกิน `MAX_EXPONENT` (`\|exp\| > 1000`) |
 
 ---
 
@@ -223,18 +224,16 @@ const label: string = ThaiBahtText(price)
 | **สตริงมีลูกน้ำ** | `'1,000'` | โยน `TypeError` | ลบลูกน้ำ (`.replace(/,/g, '')`) ก่อนส่งเข้าฟังก์ชัน |
 
 <details>
-<summary><strong>ตัวอย่าง wrapper สำหรับป้องกันข้อผิดพลาดในงานจริง</strong></summary>
+<summary><strong>ตัวอย่าง wrapper (รองรับสตริงมีลูกน้ำและข้อความเลขศูนย์)</strong></summary>
 
 ```js
 const ThaiBahtText = require('thai-baht-text')
 
-function safeThaiBahtText(input) {
-  const num = Number(typeof input === 'string' ? input.trim() : input)
-  if (input === '' || !Number.isFinite(num) || Math.abs(num) > Number.MAX_SAFE_INTEGER) {
-    throw new RangeError('กรุณาระบุตัวเลขที่อยู่ในช่วงที่ปลอดภัย')
-  }
-  if (num === 0) return 'ศูนย์บาทถ้วน'
-  return num < 0 ? `ลบ${ThaiBahtText(Math.abs(num))}` : ThaiBahtText(num)
+// v2.1.0 ตรวจสอบอินพุต เลขติดลบ ('ลบ') และสตริงความแม่นยำสูงให้ในตัวแล้ว
+// ใช้ wrapper เฉพาะกรณีต้องการตัดลูกน้ำ หรือคืนค่า 'ศูนย์บาทถ้วน' แทนสตริงว่าง ''
+function formatThaiBaht(input) {
+  const normalized = typeof input === 'string' ? input.replace(/,/g, '').trim() : input
+  return ThaiBahtText(normalized) || 'ศูนย์บาทถ้วน'
 }
 ```
 
@@ -248,36 +247,57 @@ function safeThaiBahtText(input) {
 
 | คำสั่ง | คำอธิบาย |
 | :--- | :--- |
+| `npm run lint` | ตรวจสอบโค้ดใน `src`, `tests` และ `scripts` ด้วย ESLint (`eslint.config.mjs`) |
+| `npm run build` | สร้าง `dist/cjs/`, `dist/esm/`, `dist/thai-baht-text.d.ts`, `dist/thai-baht-text.js` และ `dist/thai-baht-text.min.js` ผ่าน `node scripts/build.mjs` |
+| `npm run test:node` | รัน smoke test แบบ zero-dependency ด้วย `node:test` กับไฟล์ใน `dist/` (CJS, ESM, named exports, UMD) |
 | `npm test` | รัน unit test ด้วย Mocha พร้อมรายงาน coverage จาก `nyc` |
 | `npm run test-mocha` | รัน unit test โดยตรงผ่าน `ts-mocha` |
 | `npm run test:watch` | รันเทสต์แบบ watch mode ระหว่างแก้ไขโค้ด |
 | `npm run test:mutation` | รัน Stryker mutation testing |
-| `npm run build` | คอมไพล์ TypeScript (`dist/thai-baht-text.js`) และย่อไฟล์ (`dist/thai-baht-text.min.js`) |
+| `npx jsr publish --dry-run` | ตรวจสอบ `jsr.json` และทดลอง publish ขึ้น JSR |
 
 ### โครงสร้างโปรเจกต์
 
 ```text
 thai-baht-text-js/
-├── src/thai-baht-text.ts         # ซอร์สโค้ดหลัก (TypeScript)
-├── tests/unit/thai-baht-text.spec.ts  # Unit tests (Mocha + Chai)
-├── dist/                         # ไฟล์คอมไพล์และ minified UMD + source map
-├── example/                      # ตัวอย่างการใช้งาน CommonJS, ESM และ UMD
-├── content/                      # ภาพหน้าปก README และแผนภาพ SVG
-├── index.d.ts                    # ไฟล์ประกาศ Type สำหรับ TypeScript
-├── tsconfig.json                 # การตั้งค่า TypeScript
-└── package.json                  # สคริปต์และข้อมูลแพ็กเกจ
+├── src/thai-baht-text.ts             # ซอร์สโค้ดหลัก (TypeScript, single source of truth)
+├── scripts/build.mjs                 # สคริปต์ build แบบ zero-dep (CJS, ESM, .d.ts, UMD, minified)
+├── tests/unit/
+│   ├── thai-baht-text.spec.ts        # Unit tests (Mocha + Chai)
+│   └── dist.test.mjs                 # Smoke tests แบบ zero-dep (node:test) สำหรับ dist/
+├── dist/                             # ไฟล์ CJS, ESM, UMD, minified, source maps และ .d.ts
+├── docs/                             # เว็บเอกสารแบบโต้ตอบ (GitHub Pages) และ llms.txt
+├── example/                          # ตัวอย่างการใช้งาน CommonJS, ESM และ UMD
+├── content/                          # ภาพหน้าปก README และแผนภาพ SVG
+├── .github/workflows/                # เวิร์กโฟลว์ CI, GitHub Pages และ publish (npm/JSR)
+├── AGENTS.md                         # คู่มือสำหรับ AI coding agent และข้อกำหนดหลักของรีโพสิทอรี
+├── README.md                         # คู่มือภาษาอังกฤษ
+├── README.th.md                      # คู่มือภาษาไทย
+├── jsr.json                          # ไฟล์ข้อมูลแพ็กเกจ JSR
+├── eslint.config.mjs                 # การตั้งค่า ESLint 9 (flat config)
+├── tsconfig.json                     # การตั้งค่า TypeScript (CJS + declarations)
+├── tsconfig.esm.json                 # การตั้งค่า TypeScript (ESM build)
+└── package.json                      # สคริปต์และข้อมูลแพ็กเกจ npm
 ```
 
 ---
 
 ## แผนพัฒนาในอนาคต
 
+### เปิดตัวแล้วใน v2.1.0
+
+- [x] รองรับเลขติดลบ (`ลบ...`) โดยไม่คืนค่า `'ลบ'` เปล่า ๆ สำหรับ `-0` หรือจำนวนน้อยกว่า 1 สตางค์
+- [x] ตรวจสอบอินพุตแบบเข้มงวด (`TypeError`) และจำกัดความยาว/เลขชี้กำลังเพื่อความปลอดภัย (`RangeError`)
+- [x] รองรับการ build แบบ CJS/ESM/UMD พร้อม CommonJS named exports (`ThaiBahtText`, `THBText`, `default`)
+- [x] รองรับสตริงตัวเลขความแม่นยำสูงเกิน `Number.MAX_SAFE_INTEGER` และการขยายสัญกรณ์วิทยาศาสตร์
+
+### แผนถัดไป
+
 - [ ] ตัวเลือกคืนเฉพาะข้อความตัวเลขโดยไม่มีหน่วย `บาท`/`สตางค์`
-- [ ] แปลงเป็นเลขไทย (`๐-๙`)
-- [ ] รองรับเลขศูนย์ (`ศูนย์บาทถ้วน`), เลขติดลบ (`ลบ...`) และการตรวจสอบอินพุตที่เข้มงวดขึ้น
+- [ ] ตัวเลือกคืนค่า `'ศูนย์บาทถ้วน'` สำหรับเลขศูนย์ / น้อยกว่า 1 สตางค์ (ใน `v2.x` คืนค่า `''` เพื่อความเข้ากันได้)
 - [ ] ตัวเลือกโหมดการจัดการเศษทศนิยม (ตัดเศษ vs ปัดเศษ)
-- [ ] แก้ไข CommonJS named exports (`ThaiBahtText`, `THBText`, `default`)
-- [ ] รองรับสตริงตัวเลขขนาดใหญ่เกิน `Number.MAX_SAFE_INTEGER` และ `BigInt`
+- [ ] แปลงเป็นเลขไทย (`๐-๙`)
+- [ ] รองรับอินพุตชนิด `BigInt`
 
 ---
 
@@ -286,8 +306,8 @@ thai-baht-text-js/
 ยินดีรับทุกการมีส่วนร่วม ทั้งการแจ้งบั๊ก เสนอฟีเจอร์ และเปิด Pull Request!
 
 1. Fork รีโพสิทอรีและสร้าง branch ใหม่จาก `develop` (หรือ `master`)
-2. เพิ่มหรืออัปเดต unit test ใน `tests/unit/thai-baht-text.spec.ts`
-3. รัน `npm test && npm run build` เพื่อให้ไฟล์ใน `dist/` ตรงกับ `src/`
+2. เพิ่มหรืออัปเดต unit test ใน `tests/unit/thai-baht-text.spec.ts` (และ `tests/unit/dist.test.mjs` หากกระทบ export หรือ bundle)
+3. รัน `npm run lint && npm run build && npm run test:node && npm test` เพื่อให้ lint, เทสต์ และไฟล์ใน `dist/` ตรงกับ `src/`
 4. เปิด Pull Request พร้อมอธิบายสิ่งที่เปลี่ยนแปลงและผลการทดสอบ
 
 พบปัญหาหรืออยากเสนอฟีเจอร์? [เปิด Issue ได้ที่นี่](https://github.com/antronic/thai-baht-text-js/issues)

@@ -56,7 +56,7 @@ ThaiBahtText('895.75')  // => 'แปดร้อยเก้าสิบห้�
 | **Bundle size** (`dist/thai-baht-text.min.js`) | `2.22 KB` raw · `1.16 KB` gzip · `1.01 KB` brotli |
 | **Throughput** (500k calls, Node v24) | `2,304,227 ops/sec` (`7.04×` faster than `v2.0.6`) |
 | **Registries** | [npm (`thai-baht-text`)](https://www.npmjs.com/package/thai-baht-text) · [JSR (`@antronic/thai-baht-text`)](https://jsr.io/@antronic/thai-baht-text) |
-| **AI-friendly docs** | [AGENTS.md](./AGENTS.md) · [docs/llms.txt](./docs/llms.txt) · [Interactive Docs](./docs/index.html) |
+| **AI-friendly docs** | [AGENTS.md](./AGENTS.md) · [docs/llms.txt](./docs/llms.txt) · [Interactive Docs](https://profile.jirachai.me/thai-baht-text-js/) |
 
 > [!TIP]
 > Looking for Thai documentation? Read the full guide in **[README.th.md (คู่มือภาษาไทย)](./README.th.md)**.
@@ -70,7 +70,7 @@ ThaiBahtText('895.75')  // => 'แปดร้อยเก้าสิบห้�
 ```mermaid
 flowchart LR
     A["Input<br/>number | string"] --> B{"Valid number?"}
-    B -- No --> E["Throw TypeError"]
+    B -- No --> E["Throw TypeError / RangeError"]
     B -- Yes --> C["Split integer & satang<br/>(truncate to 2 decimals)"]
     C --> D["Group digits by 6<br/>(สิบ · ร้อย · พัน · หมื่น · แสน · ล้าน)"]
     D --> F["Apply Thai wording<br/>(1 → เอ็ด, 20 → ยี่สิบ)"]
@@ -184,7 +184,8 @@ Converts a numeric value into Thai Baht currency text.
 
 | Throws | Condition |
 | :--- | :--- |
-| `TypeError` | When `isNaN(Number(`${input}`))` is `true` (e.g. `'10a'`, `'000e'`, `NaN`, `null`, `undefined`, `{}`). |
+| `TypeError` | When `input` is not a `string` or `number`, is non-finite (`NaN`, `Infinity`, `-Infinity`), is empty/whitespace, uses a non-decimal prefix (`0x`, `0b`, `0o`), contains commas/invalid characters, or fails the strict decimal pattern `/^([+-]?)(?:(\d+)(?:\.(\d*))?\|\.(\d+))(?:[eE]([+-]?\d+))?$/` (e.g. `''`, `'   '`, `'10a'`, `'000e'`, `'1,000'`, `[]`, `null`, `undefined`, `{}`). |
+| `RangeError` | When the trimmed input length exceeds `MAX_INPUT_LENGTH` (`1000` characters) or a scientific-notation exponent exceeds `MAX_EXPONENT` (`\|exp\| > 1000`). |
 
 ---
 
@@ -223,18 +224,16 @@ The table below reflects the **verified runtime behavior of `v2.1.0`**:
 | **Comma-formatted strings** | `'1,000'` | Throws `TypeError` | Strip commas (`.replace(/,/g, '')`) before calling. |
 
 <details>
-<summary><strong>Example input guard wrapper (recommended for production apps)</strong></summary>
+<summary><strong>Example wrapper (comma-formatted strings &amp; explicit zero wording)</strong></summary>
 
 ```js
 const ThaiBahtText = require('thai-baht-text')
 
-function safeThaiBahtText(input) {
-  const num = Number(typeof input === 'string' ? input.trim() : input)
-  if (input === '' || !Number.isFinite(num) || Math.abs(num) > Number.MAX_SAFE_INTEGER) {
-    throw new RangeError('Expected a finite safe number')
-  }
-  if (num === 0) return 'ศูนย์บาทถ้วน'
-  return num < 0 ? `ลบ${ThaiBahtText(Math.abs(num))}` : ThaiBahtText(num)
+// v2.1.0 handles validation, negative signs ('ลบ'), and arbitrary-precision strings natively.
+// Wrap it only if you need to strip commas or return 'ศูนย์บาทถ้วน' instead of ''.
+function formatThaiBaht(input) {
+  const normalized = typeof input === 'string' ? input.replace(/,/g, '').trim() : input
+  return ThaiBahtText(normalized) || 'ศูนย์บาทถ้วน'
 }
 ```
 
@@ -248,36 +247,57 @@ function safeThaiBahtText(input) {
 
 | Command | Description |
 | :--- | :--- |
+| `npm run lint` | Lint `src`, `tests`, and `scripts` with ESLint (`eslint.config.mjs`) |
+| `npm run build` | Build `dist/cjs/`, `dist/esm/`, `dist/thai-baht-text.d.ts`, `dist/thai-baht-text.js`, and `dist/thai-baht-text.min.js` via `node scripts/build.mjs` |
+| `npm run test:node` | Run zero-dependency `node:test` smoke tests against `dist/` (CJS, ESM, named exports, UMD) |
 | `npm test` | Run Mocha unit tests with `nyc` code coverage |
 | `npm run test-mocha` | Run unit tests directly via `ts-mocha` |
 | `npm run test:watch` | Run tests in watch mode |
 | `npm run test:mutation` | Run Stryker mutation testing |
-| `npm run build` | Compile TypeScript (`dist/thai-baht-text.js`) and minify (`dist/thai-baht-text.min.js`) |
+| `npx jsr publish --dry-run` | Validate `jsr.json` and dry-run JSR publishing |
 
 ### Project Structure
 
 ```text
 thai-baht-text-js/
-├── src/thai-baht-text.ts         # Core TypeScript implementation
-├── tests/unit/thai-baht-text.spec.ts  # Mocha + Chai unit tests
-├── dist/                         # Compiled & minified UMD output + source map
-├── example/                      # CommonJS, ESM, and browser UMD examples
-├── content/                      # README cover image & conversion flow SVG
-├── index.d.ts                    # TypeScript declaration file
-├── tsconfig.json                 # TypeScript compiler config
-└── package.json                  # Scripts & package metadata
+├── src/thai-baht-text.ts             # Core TypeScript implementation (single source of truth)
+├── scripts/build.mjs                 # Zero-dep build script (CJS, ESM, .d.ts, UMD, minified)
+├── tests/unit/
+│   ├── thai-baht-text.spec.ts        # Mocha + Chai unit tests
+│   └── dist.test.mjs                 # Zero-dep node:test smoke tests for dist/
+├── dist/                             # Built CJS, ESM, UMD, minified bundle, source maps & .d.ts
+├── docs/                             # Interactive GitHub Pages docs & llms.txt
+├── example/                          # CommonJS, ESM, and browser UMD examples
+├── content/                          # README cover image & conversion flow SVG
+├── .github/workflows/                # CI, GitHub Pages, and npm/JSR publish workflows
+├── AGENTS.md                         # AI coding agent guide & repository invariants
+├── README.md                         # English documentation
+├── README.th.md                      # Thai documentation (คู่มือภาษาไทย)
+├── jsr.json                          # JSR package manifest
+├── eslint.config.mjs                 # ESLint 9 flat config
+├── tsconfig.json                     # TypeScript config (CJS + declarations)
+├── tsconfig.esm.json                 # TypeScript config (ESM build)
+└── package.json                      # Scripts & npm package metadata
 ```
 
 ---
 
 ## Roadmap
 
+### Shipped in v2.1.0
+
+- [x] Negative numbers (`ลบ...`) without returning bare `'ลบ'` for `-0` or sub-satang amounts
+- [x] Strict finite-input & decimal validation (`TypeError`) plus length/exponent safety caps (`RangeError`)
+- [x] Dual CJS/ESM/UMD builds with working CommonJS named exports (`ThaiBahtText`, `THBText`, `default`)
+- [x] Arbitrary-precision numeric strings (`> Number.MAX_SAFE_INTEGER`) and scientific notation expansion
+
+### Planned
+
 - [ ] Return number text without currency unit (option flag)
-- [ ] Convert digits to Thai numerals (`๐-๙`)
-- [ ] Zero (`ศูนย์บาทถ้วน`), negative (`ลบ...`), and strict finite-input validation
+- [ ] Option to output `'ศูนย์บาทถ้วน'` for zero / sub-satang amounts (`v2.x` returns `''` for compatibility)
 - [ ] Optional rounding mode (truncate vs half-up)
-- [ ] Fix CommonJS named exports (`ThaiBahtText`, `THBText`, `default`)
-- [ ] Support arbitrary-precision numeric strings (`> Number.MAX_SAFE_INTEGER`) and `BigInt`
+- [ ] Convert digits to Thai numerals (`๐-๙`)
+- [ ] Support `BigInt` input
 
 ---
 
@@ -286,8 +306,8 @@ thai-baht-text-js/
 Contributions, bug reports, and pull requests are welcome!
 
 1. Fork the repository and create a branch from `develop` (or `master`).
-2. Add or update unit tests in `tests/unit/thai-baht-text.spec.ts`.
-3. Run `npm test && npm run build` so `dist/` stays in sync with `src/`.
+2. Add or update unit tests in `tests/unit/thai-baht-text.spec.ts` (and `tests/unit/dist.test.mjs` for export/bundle changes).
+3. Run `npm run lint && npm run build && npm run test:node && npm test` so lint, tests, and `dist/` stay in sync with `src/`.
 4. Open a pull request describing the change and test results.
 
 Found a bug or have a feature request? [Open an issue](https://github.com/antronic/thai-baht-text-js/issues).
