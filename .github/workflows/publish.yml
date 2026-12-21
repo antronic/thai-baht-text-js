@@ -18,12 +18,11 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
       - run: npm install --no-audit --no-fund
       - run: npm run build
       - run: npm run test:node
       - run: npm test
-      - name: Publish to npm (OIDC Trusted Publishing / NPM_TOKEN)
+      - name: Publish to npm (OIDC Trusted Publishing)
         run: |
           VERSION=$(node -p "require('./package.json').version")
           if curl -fsS "https://registry.npmjs.org/thai-baht-text/${VERSION}" >/dev/null 2>&1; then
@@ -31,8 +30,6 @@ jobs:
           else
             npm publish --provenance --access public
           fi
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
   publish-jsr:
     runs-on: ubuntu-latest
