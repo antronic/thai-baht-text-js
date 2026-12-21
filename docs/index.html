@@ -169,7 +169,7 @@
           <div class="tab-panel active" data-panel="npm-esm">
             <div class="code-card">
               <div class="code-head"><span>npm install thai-baht-text</span><button type="button" class="copy-btn" data-copy-target="code-esm" data-i18n="copy">Copy</button></div>
-              <pre><code id="code-esm">import ThaiBahtText, { THBText } from 'thai-baht-text'
+              <pre><code id="code-esm" class="language-js" data-lang="js">import ThaiBahtText, { THBText } from 'thai-baht-text'
 
 ThaiBahtText(10050)              // 'หนึ่งหมื่นห้าสิบบาทถ้วน'
 THBText('895.75')                // 'แปดร้อยเก้าสิบห้าบาทเจ็ดสิบห้าสตางค์'
@@ -180,7 +180,7 @@ ThaiBahtText('9007199254740993') // '...เก้าร้อยเก้าส�
           <div class="tab-panel" data-panel="npm-cjs">
             <div class="code-card">
               <div class="code-head"><span>CommonJS (default &amp; named exports fixed in v2.1.0)</span><button type="button" class="copy-btn" data-copy-target="code-cjs" data-i18n="copy">Copy</button></div>
-              <pre><code id="code-cjs">const ThaiBahtText = require('thai-baht-text')
+              <pre><code id="code-cjs" class="language-js" data-lang="js">const ThaiBahtText = require('thai-baht-text')
 const { THBText } = require('thai-baht-text')
 
 console.log(ThaiBahtText(10050))
@@ -193,7 +193,7 @@ console.log(THBText(-250.5))
           <div class="tab-panel" data-panel="jsr">
             <div class="code-card">
               <div class="code-head"><span>npx jsr add @antronic/thai-baht-text</span><button type="button" class="copy-btn" data-copy-target="code-jsr" data-i18n="copy">Copy</button></div>
-              <pre><code id="code-jsr">// Deno / Bun / Node via JSR
+              <pre><code id="code-jsr" class="language-js" data-lang="js">// Deno / Bun / Node via JSR
 import ThaiBahtText from '@antronic/thai-baht-text'
 
 console.log(ThaiBahtText(12500.25))
@@ -204,7 +204,7 @@ console.log(ThaiBahtText(12500.25))
           <div class="tab-panel" data-panel="cdn">
             <div class="code-card">
               <div class="code-head"><span>HTML &lt;script&gt; (UMD global)</span><button type="button" class="copy-btn" data-copy-target="code-cdn" data-i18n="copy">Copy</button></div>
-              <pre><code id="code-cdn">&lt;script src="https://cdn.jsdelivr.net/npm/thai-baht-text/dist/thai-baht-text.min.js"&gt;&lt;/script&gt;
+              <pre><code id="code-cdn" class="language-html" data-lang="html">&lt;script src="https://cdn.jsdelivr.net/npm/thai-baht-text/dist/thai-baht-text.min.js"&gt;&lt;/script&gt;
 &lt;script&gt;
   console.log(ThaiBahtText(12500.25))
   // หนึ่งหมื่นสองพันห้าร้อยบาทยี่สิบห้าสตางค์

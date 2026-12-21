@@ -9,6 +9,15 @@
   --bg-elevated: #ffffff;
   --bg-subtle: #f2eee4;
   --bg-code: #161613;
+  --tok-comment: #9b9586;
+  --tok-keyword: #f5c400;
+  --tok-tag: #f5c400;
+  --tok-string: #a7e3b9;
+  --tok-number: #f8b67d;
+  --tok-fn: #8ecae6;
+  --tok-attr: #8ecae6;
+  --tok-builtin: #d6bcfa;
+  --tok-punct: #b8b2a2;
   --text: #161511;
   --text-muted: #5c584d;
   --text-soft: #7f7a6c;
@@ -751,6 +760,45 @@ pre,
   overflow-x: auto;
   font-size: 0.86rem;
   line-height: 1.65;
+}
+
+.code-card code .tok-comment {
+  color: var(--tok-comment);
+  font-style: italic;
+}
+
+.code-card code .tok-keyword {
+  color: var(--tok-keyword);
+  font-weight: 600;
+}
+
+.code-card code .tok-tag {
+  color: var(--tok-tag);
+  font-weight: 600;
+}
+
+.code-card code .tok-string {
+  color: var(--tok-string);
+}
+
+.code-card code .tok-number {
+  color: var(--tok-number);
+}
+
+.code-card code .tok-fn {
+  color: var(--tok-fn);
+}
+
+.code-card code .tok-attr {
+  color: var(--tok-attr);
+}
+
+.code-card code .tok-builtin {
+  color: var(--tok-builtin);
+}
+
+.code-card code .tok-punct {
+  color: var(--tok-punct);
 }
 
 .code-card .copy-btn {

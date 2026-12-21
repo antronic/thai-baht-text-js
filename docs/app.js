@@ -316,6 +316,138 @@
   })
 
   /* --------------------------------------------------------------------------
+     Lightweight zero-dependency syntax highlighting (JS / HTML)
+     -------------------------------------------------------------------------- */
+  const JS_TOKEN_RE = /\/\/[^\n]*|\/\*[\s\S]*?\*\/|'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`(?:\\.|[^`\\])*`|\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b|\b(?:import|export|from|default|const|let|var|function|return|new|typeof|instanceof|try|catch|throw|if|else|as|true|false|null|undefined)\b|\b(?:console|window|document|globalThis)\b|[A-Za-z_$][\w$]*(?=\s*\()|[{}()[\].,:;=+\-*/<>!&|?]/g
+  const JS_KEYWORDS = new Set([
+    'import', 'export', 'from', 'default', 'const', 'let', 'var', 'function',
+    'return', 'new', 'typeof', 'instanceof', 'try', 'catch', 'throw', 'if',
+    'else', 'as', 'true', 'false', 'null', 'undefined',
+  ])
+  const JS_BUILTINS = new Set(['console', 'window', 'document', 'globalThis'])
+
+  function appendToken(frag, text, tokenClass) {
+    if (!text) return
+    if (!tokenClass) {
+      frag.appendChild(document.createTextNode(text))
+      return
+    }
+    const span = document.createElement('span')
+    span.className = tokenClass
+    span.textContent = text
+    frag.appendChild(span)
+  }
+
+  function appendJsTokens(frag, code) {
+    JS_TOKEN_RE.lastIndex = 0
+    let lastIndex = 0
+    let match
+    while ((match = JS_TOKEN_RE.exec(code)) !== null) {
+      if (match.index > lastIndex) {
+        appendToken(frag, code.slice(lastIndex, match.index))
+      }
+      const token = match[0]
+      let cls = ''
+      if (token.startsWith('//') || token.startsWith('/*')) {
+        cls = 'tok-comment'
+      } else if (token.startsWith("'") || token.startsWith('"') || token.startsWith('`')) {
+        cls = 'tok-string'
+      } else if (/^\d/.test(token)) {
+        cls = 'tok-number'
+      } else if (JS_KEYWORDS.has(token)) {
+        cls = (token === 'true' || token === 'false' || token === 'null' || token === 'undefined')
+          ? 'tok-number'
+          : 'tok-keyword'
+      } else if (JS_BUILTINS.has(token)) {
+        cls = 'tok-builtin'
+      } else if (/^[A-Za-z_$]/.test(token)) {
+        cls = 'tok-fn'
+      } else {
+        cls = 'tok-punct'
+      }
+      appendToken(frag, token, cls)
+      lastIndex = JS_TOKEN_RE.lastIndex
+    }
+    if (lastIndex < code.length) {
+      appendToken(frag, code.slice(lastIndex))
+    }
+  }
+
+  function appendHtmlTagTokens(frag, tag) {
+    const tagMatch = /^(<\/?)([A-Za-z][\w-]*)([\s\S]*?)(\/?>)$/.exec(tag)
+    if (!tagMatch) {
+      appendToken(frag, tag)
+      return
+    }
+    appendToken(frag, tagMatch[1], 'tok-punct')
+    appendToken(frag, tagMatch[2], 'tok-tag')
+    const attrs = tagMatch[3]
+    const attrRe = /([^\s=/>]+)(\s*=\s*)("[^"]*"|'[^']*'|[^\s"'=<>`]+)/g
+    let lastIndex = 0
+    let match
+    while ((match = attrRe.exec(attrs)) !== null) {
+      if (match.index > lastIndex) {
+        appendToken(frag, attrs.slice(lastIndex, match.index))
+      }
+      appendToken(frag, match[1], 'tok-attr')
+      appendToken(frag, match[2], 'tok-punct')
+      appendToken(frag, match[3], 'tok-string')
+      lastIndex = attrRe.lastIndex
+    }
+    if (lastIndex < attrs.length) {
+      appendToken(frag, attrs.slice(lastIndex))
+    }
+    appendToken(frag, tagMatch[4], 'tok-punct')
+  }
+
+  function appendHtmlTokens(frag, code) {
+    const htmlRe = /<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script>|<\/?[A-Za-z][\w-]*(?:\s+[^>]*)?\/?>/gi
+    let lastIndex = 0
+    let match
+    while ((match = htmlRe.exec(code)) !== null) {
+      if (match.index > lastIndex) {
+        appendToken(frag, code.slice(lastIndex, match.index))
+      }
+      const chunk = match[0]
+      if (chunk.startsWith('<!--')) {
+        appendToken(frag, chunk, 'tok-comment')
+      } else if (/^<script\b/i.test(chunk)) {
+        const scriptMatch = /^(<script\b[^>]*>)([\s\S]*?)(<\/script>)$/i.exec(chunk)
+        if (scriptMatch) {
+          appendHtmlTagTokens(frag, scriptMatch[1])
+          appendJsTokens(frag, scriptMatch[2])
+          appendHtmlTagTokens(frag, scriptMatch[3])
+        } else {
+          appendHtmlTagTokens(frag, chunk)
+        }
+      } else {
+        appendHtmlTagTokens(frag, chunk)
+      }
+      lastIndex = htmlRe.lastIndex
+    }
+    if (lastIndex < code.length) {
+      appendToken(frag, code.slice(lastIndex))
+    }
+  }
+
+  function highlightCodeBlocks() {
+    document.querySelectorAll('pre > code[data-lang]').forEach((codeEl) => {
+      const lang = codeEl.dataset.lang
+      const source = codeEl.textContent
+      const frag = document.createDocumentFragment()
+      if (lang === 'html') {
+        appendHtmlTokens(frag, source)
+      } else if (lang === 'js' || lang === 'ts' || lang === 'mjs') {
+        appendJsTokens(frag, source)
+      } else {
+        return
+      }
+      codeEl.textContent = ''
+      codeEl.appendChild(frag)
+    })
+  }
+
+  /* --------------------------------------------------------------------------
      Code tabs & copy buttons
      -------------------------------------------------------------------------- */
   document.querySelectorAll('[data-tab]').forEach((btn) => {
@@ -388,5 +520,6 @@
   })
 
   // Initial render
+  highlightCodeBlocks()
   renderPlayground()
 })()
