@@ -14,23 +14,38 @@ jobs:
   publish-npm:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           registry-url: https://registry.npmjs.org
       - run: npm install --no-audit --no-fund
       - run: npm run build
       - run: npm run test:node
       - run: npm test
       - name: Publish to npm (OIDC Trusted Publishing / NPM_TOKEN)
-        run: npm publish --provenance --access public
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if curl -fsS "https://registry.npmjs.org/thai-baht-text/${VERSION}" >/dev/null 2>&1; then
+            echo "thai-baht-text@${VERSION} is already published on npm — skipping."
+          else
+            npm publish --provenance --access public
+          fi
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
   publish-jsr:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
       - name: Publish to JSR (OIDC Trusted Publishing)
-        run: npx jsr publish
+        run: |
+          VERSION=$(node -p "require('./jsr.json').version")
+          if curl -fsS "https://jsr.io/@antronic/thai-baht-text/meta.json" | node -e "const fs=require('fs');const d=JSON.parse(fs.readFileSync(0,'utf8'));process.exit(d.versions && d.versions[process.argv[1]] ? 0 : 1)" "${VERSION}"; then
+            echo "@antronic/thai-baht-text@${VERSION} is already published on JSR — skipping."
+          else
+            npx --yes jsr publish
+          fi
