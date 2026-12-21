@@ -8,6 +8,14 @@ export default [
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
+    files: ['scripts/**/*.mjs'],
+    languageOptions: {
+      globals: {
+        console: 'readonly',
+      },
+    },
+  },
+  {
     rules: {
       indent: ['error', 'tab'],
       quotes: ['error', 'single', { avoidEscape: true }],
