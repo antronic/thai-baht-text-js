@@ -5,7 +5,7 @@
 ## Install
 
 - npm: `npm install thai-baht-text`
-- JSR: `npx jsr add @antronic/thai-baht-text` or `deno add jsr:@antronic/thai-baht-text`
+- JSR: `deno add jsr:@antronic/thai-baht-text`, `bunx jsr add @antronic/thai-baht-text`, or `npx jsr add @antronic/thai-baht-text`
 - CDN (UMD): `https://cdn.jsdelivr.net/npm/thai-baht-text/dist/thai-baht-text.min.js`
 
 ## API
@@ -20,7 +20,7 @@
 - Handles scientific notation (`1e-7`, `1e21`) and negative numbers (`ลบ...`).
 - Truncates (does not round) beyond 2 decimal places (`0.255` -> `ยี่สิบห้าสตางค์`).
 - Zero and sub-satang values (`< 0.01`) return `""`.
-- Rejects `""`, whitespace, `NaN`, `Infinity`, `0x10`, `0b101`, `0o10`, and non-string/non-number types with `TypeError`.
+- Rejects `""`, whitespace, `NaN`, `Infinity`, `0x10`, `0b101`, `0o10`, commas (`'1,000'`), and non-string/non-number types with `TypeError`; rejects inputs > 1,000 chars or `|exp| > 1000` with `RangeError`.
 
 ## Key Documentation
 

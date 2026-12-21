@@ -21,7 +21,7 @@ Zero-dependency TypeScript library converting numbers or numeric strings into Th
 1. **Zero runtime dependencies** — never add entries to `dependencies` in `package.json`.
 2. **Royal Society of Thailand 6-digit grouping** (`สำนักงานราชบัณฑิตยสภา`):
    - Group digits right-to-left in cycles of 6 (`สิบ`, `ร้อย`, `พัน`, `หมื่น`, `แสน`, `ล้าน`).
-   - `12,345,678,988,888.50` groups as `(12,345,678)ล้าน(988,888)` — **not** `สิบสองล้านล้าน...`.
+   - `12,345,678,988,888.50` groups right-to-left in 6-digit chunks as `(12)ล้าน(345,678)ล้าน(988,888)` — **not** `สิบสองล้านล้าน...`.
    - `1` in tens place is silent (`สิบ`), `2` in tens place is `ยี่` (`ยี่สิบ`), `1` in unit/million position after a higher digit is `เอ็ด`.
 3. **v2.x compatibility:**
    - `0`, `-0`, and sub-satang values (`< 0.01`) return `""`.

@@ -1,21 +1,17 @@
-/* eslint-disable import/no-extraneous-dependencies */
+const ThaiBahtText = require('../dist/thai-baht-text.min')
+const { THBText } = require('../dist/thai-baht-text.min')
 
-const ThaiBahtText = require('../dist/thai-baht-text.min') // for ES5
+// Pass a finite number or base-10 numeric string: ThaiBahtText(input)
+console.log(ThaiBahtText(10050))
+// => 'หนึ่งหมื่นห้าสิบบาทถ้วน'
 
-// This module is very simple to use
-// You just put the number that you want to convert into the first parameter
-// LIKE THIS --> THBText(Number)
+console.log(ThaiBahtText(-250.5))
+// => 'ลบสองร้อยห้าสิบบาทห้าสิบสตางค์'
 
-let money = 10050
-const moneyText = ThaiBahtText(money)
+console.log(ThaiBahtText(12345678988888.50))
+// => 'สิบสองล้านสามแสนสี่หมื่นห้าพันหกร้อยเจ็ดสิบแปดล้านเก้าแสนแปดหมื่นแปดพันแปดร้อยแปดสิบแปดบาทห้าสิบสตางค์'
 
-console.log(moneyText)
-// OUTPUT: หนึ่งหมื่นห้าสิบบาทถ้วน
-
-money = 12345678988888.50
-
-console.log(ThaiBahtText(money))
-// OUTPUT: สิบสองล้านสามแสนสี่หมื่นห้าพันหกร้อยเจ็ดสิบแปดล้านเก้าแสนแปดหมื่นแปดพันแปดร้อยแปดสิบแปดบาทห้าสิบสตางค์
-
-// You can see that this module can handle big number, but
-// it must not over than 9007199254740991 that is MAX_SAFE_INTEGER of javascript.
+// For integers past Number.MAX_SAFE_INTEGER (9007199254740991), pass a string
+// to preserve exact digit-by-digit precision.
+console.log(THBText('9007199254740993'))
+// => 'เก้าพันเจ็ดล้านหนึ่งแสนเก้าหมื่นเก้าพันสองร้อยห้าสิบสี่ล้านเจ็ดแสนสี่หมื่นเก้าร้อยเก้าสิบสามบาทถ้วน'

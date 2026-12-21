@@ -1,16 +1,21 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="th">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
+  <title>Thai Baht Text JS — CDN Example</title>
 </head>
 <body>
-
-  <script src="https://cdn.jsdelivr.net/npm/thai-baht-text/dist/thai-baht-text.min.js"></script>
+  <pre id="output"></pre>
+  <script src="https://cdn.jsdelivr.net/npm/thai-baht-text@2/dist/thai-baht-text.min.js"></script>
   <script>
-    console.log(ThaiBahtText(12500.25))
-    // หนึ่งหมื่นสองพันห้าร้อยบาทยี่สิบห้าสตางค์
+    const lines = [
+      `12500.25 => ${ThaiBahtText(12500.25)}`,
+      `-250.5 => ${THBText(-250.5)}`,
+      `10000000000000001 => ${ThaiBahtText('10000000000000001')}`,
+    ]
+    lines.forEach((line) => console.log(line))
+    document.getElementById('output').textContent = lines.join('\n')
   </script>
 </body>
 </html>

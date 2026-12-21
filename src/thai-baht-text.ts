@@ -9,11 +9,12 @@
  *
  * @example
  * ```ts
- * import ThaiBahtText, { THBText } from 'thai-baht-text'
+ * import ThaiBahtText, { THBText } from '@antronic/thai-baht-text' // or 'thai-baht-text' on npm
  *
- * ThaiBahtText(10050)     // 'หนึ่งหมื่นห้าสิบบาทถ้วน'
- * THBText('895.75')       // 'แปดร้อยเก้าสิบห้าบาทเจ็ดสิบห้าสตางค์'
- * ThaiBahtText(-250.5)    // 'ลบสองร้อยห้าสิบบาทห้าสิบสตางค์'
+ * ThaiBahtText(10050)                 // 'หนึ่งหมื่นห้าสิบบาทถ้วน'
+ * THBText('895.75')                   // 'แปดร้อยเก้าสิบห้าบาทเจ็ดสิบห้าสตางค์'
+ * ThaiBahtText(-250.5)                // 'ลบสองร้อยห้าสิบบาทห้าสิบสตางค์'
+ * ThaiBahtText('10000000000000001')   // 'หนึ่งหมื่นล้านล้านเอ็ดบาทถ้วน'
  * ```
  *
  * @author Jirachai Chansivanon <jirachai.c@outlook.com>
