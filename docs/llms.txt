@@ -13,7 +13,7 @@
 - `ThaiBahtText(input: string | number): string` (default and named export)
 - `THBText(input: string | number): string` (legacy alias)
 
-## Semantics (v2.1.0)
+## Semantics (v2.1.1)
 
 - Follows Royal Society of Thailand 6-digit grouping (`ล้าน` every 6 digits).
 - Preserves arbitrary decimal string precision past `Number.MAX_SAFE_INTEGER`.

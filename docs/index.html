@@ -3,11 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thai Baht Text JS — Documentation & Live Playground</title>
+  <meta name="theme-color" content="#fbf9f4" id="meta-theme-color" />
+  <title>Thai Baht Text JS — Documentation &amp; Live Playground</title>
   <meta name="description" content="Zero-dependency TypeScript library converting numbers and numeric strings into Thai Baht currency text for Node.js, Deno, Bun, and browsers. Published on npm and JSR." />
   <meta property="og:title" content="Thai Baht Text JS" />
   <meta property="og:description" content="Convert numbers into Thai Baht currency text with full precision, zero dependencies, and interactive documentation." />
   <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23eab308'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='system-ui,sans-serif' font-size='38' font-weight='800' fill='%2317150e'%3E%E0%B8%BF%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" media="print" onload="this.media='all'" />
@@ -17,20 +19,31 @@
 <body>
   <div id="progress-bar" class="progress-bar" aria-hidden="true"></div>
 
-  <header class="site-header">
+  <header id="site-header" class="site-header">
     <div class="header-inner">
       <a class="brand" href="#top">
         <span class="brand-mark" aria-hidden="true">฿</span>
-        <span>Thai Baht Text JS</span>
+        <span class="brand-name">Thai Baht Text JS</span>
       </a>
+      <nav class="header-nav" aria-label="Quick navigation">
+        <a href="#how-it-works" data-i18n="navFlow">Pipeline</a>
+        <a href="#install" data-i18n="navInstall">Install</a>
+        <a href="#performance" data-i18n="navPerf">Performance</a>
+        <a href="#rules" data-i18n="navRules">Rules</a>
+      </nav>
       <div class="header-actions">
         <div class="seg-toggle" role="group" aria-label="Language">
+          <span class="seg-thumb" aria-hidden="true"></span>
           <button type="button" class="seg-btn" data-lang-btn="en" aria-pressed="true">EN</button>
           <button type="button" class="seg-btn" data-lang-btn="th" aria-pressed="false">ไทย</button>
         </div>
-        <button id="theme-toggle" type="button" class="icon-btn" aria-label="Toggle theme">☾</button>
+        <button id="theme-toggle" type="button" class="icon-btn" aria-label="Toggle theme">
+          <svg class="theme-icon icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="theme-icon icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
         <a class="gh-link" href="https://github.com/antronic/thai-baht-text-js" target="_blank" rel="noopener noreferrer">
-          GitHub ↗
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02A9.56 9.56 0 0 1 12 6.84c.85 0 1.71.11 2.51.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.95.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
+          <span>GitHub</span>
         </a>
       </div>
     </div>
@@ -41,57 +54,140 @@
       <div class="hero-orb" aria-hidden="true"></div>
       <div class="hero-orb hero-orb-secondary" aria-hidden="true"></div>
 
+      <!-- Delicate Thai banknote typographic motif -->
+      <div class="hero-watermark" aria-hidden="true">
+        <span class="wm-glyph wm-baht">฿</span>
+        <span class="wm-glyph wm-one">๑</span>
+        <span class="wm-glyph wm-two">๒</span>
+        <span class="wm-glyph wm-million">ล้าน</span>
+        <span class="wm-glyph wm-satang">สตางค์</span>
+      </div>
+
       <div class="hero-inner">
         <div class="hero-copy">
-          <h1 data-i18n="heroTitle">Numbers to Thai Baht text, cleanly and fast.</h1>
-          <p class="hero-lead" data-i18n="heroLead">Zero-dependency TypeScript library for Node.js (≥ 18), Deno, Bun, and browsers. Built for precision past MAX_SAFE_INTEGER and Royal Society 6-digit grouping.</p>
-          <div class="hero-ctas">
-            <a class="btn btn-primary" href="#install" data-i18n="ctaStart">Get Started</a>
-            <a class="btn btn-secondary" href="https://github.com/antronic/thai-baht-text-js" target="_blank" rel="noopener noreferrer" data-i18n="ctaGithub">View on GitHub</a>
+          <h1 class="hero-enter hero-enter-1" data-i18n="heroTitle">Numbers to Thai Baht text, cleanly and fast.</h1>
+          <p class="hero-lead hero-enter hero-enter-2" data-i18n="heroLead">Zero-dependency TypeScript library for Node.js (≥ 18), Deno, Bun, and browsers. Built for precision past MAX_SAFE_INTEGER and Royal Society 6-digit grouping.</p>
+
+          <div class="hero-ctas hero-enter hero-enter-3">
+            <a class="btn btn-primary" href="#install">
+              <span data-i18n="ctaStart">Get Started</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+            </a>
+            <a class="btn btn-secondary" href="#how-it-works" data-i18n="ctaExplore">Explore Pipeline</a>
           </div>
-          <div class="hero-stats">
-            <div>
-              <div class="stat-value">0</div>
+
+          <div class="quick-install hero-enter hero-enter-3">
+            <div class="quick-install-cmd">
+              <span class="qi-prompt" aria-hidden="true">$</span>
+              <code id="hero-install-cmd">npm install thai-baht-text</code>
+            </div>
+            <button id="hero-install-copy" type="button" class="copy-btn qi-copy" data-copy-target="hero-install-cmd" data-i18n="copy">Copy</button>
+          </div>
+
+          <div class="hero-stats hero-enter hero-enter-4">
+            <div class="stat-item">
+              <div class="stat-value" data-count-to="0" data-count-suffix="" data-count-decimals="0">0</div>
               <div class="stat-label" data-i18n="statDeps">runtime deps</div>
             </div>
-            <div>
-              <div class="stat-value">2.30M/s</div>
-              <div class="stat-label" data-i18n="statSpeed">throughput (v2.1.0)</div>
+            <div class="stat-item">
+              <div class="stat-value" data-count-to="2.30" data-count-suffix="M/s" data-count-decimals="2">2.30M/s</div>
+              <div class="stat-label" data-i18n="statSpeed">throughput (v2.1.0 bench)</div>
             </div>
-            <div>
-              <div class="stat-value">2.22 KB</div>
+            <div class="stat-item">
+              <div class="stat-value" data-count-to="2.22" data-count-suffix=" KB" data-count-decimals="2">2.22 KB</div>
               <div class="stat-label" data-i18n="statBundle">min UMD bundle</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value" data-count-to="1.01" data-count-suffix=" KB" data-count-decimals="2">1.01 KB</div>
+              <div class="stat-label" data-i18n="statBrotli">brotli size</div>
             </div>
           </div>
         </div>
 
-        <div class="playground" aria-label="Interactive Thai Baht Text converter">
+        <div id="playground" class="playground hero-enter hero-enter-2" aria-label="Interactive Thai Baht Text converter">
           <div class="playground-head">
-            <span class="playground-title" data-i18n="playgroundTitle">Live Playground</span>
-            <span class="mono" style="font-size:0.75rem;color:var(--text-soft)">v2.1.1</span>
+            <div class="playground-title-wrap">
+              <span class="playground-title" data-i18n="playgroundTitle">Live Playground</span>
+              <span class="version-label mono">v2.1.1</span>
+            </div>
+            <div class="playground-head-actions">
+              <button id="pg-listen" type="button" class="mini-action-btn" aria-label="Listen to Thai pronunciation" title="Listen (Thai)">
+                <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="listen-label" data-i18n="listen">Listen</span>
+              </button>
+            </div>
           </div>
+
           <div class="playground-input-row">
             <span class="baht-prefix" aria-hidden="true">฿</span>
             <input id="pg-input" class="playground-input" type="text" inputmode="decimal" value="1234567.255" aria-label="Amount to convert" autocomplete="off" spellcheck="false" />
             <button id="pg-copy" type="button" class="copy-btn" data-i18n="copy">Copy</button>
           </div>
+
           <div class="presets" aria-label="Preset amounts">
+            <button type="button" class="preset-chip" data-preset="1234567.255">1234567.255</button>
             <button type="button" class="preset-chip" data-preset="10050">10050</button>
-            <button type="button" class="preset-chip" data-preset="895.75">895.75</button>
             <button type="button" class="preset-chip" data-preset="1000001">1000001</button>
             <button type="button" class="preset-chip" data-preset="-250.5">-250.5</button>
-            <button type="button" class="preset-chip" data-preset="9007199254740993">9007199254740993</button>
+            <button type="button" class="preset-chip" data-preset="12345678988888.50">12.3T</button>
+            <button type="button" class="preset-chip" data-preset="9007199254740993">2⁵³+2</button>
             <button type="button" class="preset-chip" data-preset="1e21">1e21</button>
             <button type="button" class="preset-chip" data-preset="0.255">0.255</button>
           </div>
+
+          <!-- Live 6-Digit Million Cycle Grouping Strip -->
+          <div id="pg-cycles" class="cycle-strip" aria-label="6-digit Royal Society grouping preview"></div>
+
           <div class="output-panel">
             <div class="output-meta">
-              <span>ThaiBahtText(input)</span>
+              <span class="output-call">ThaiBahtText(input)</span>
               <span id="pg-meta"></span>
             </div>
             <div id="pg-output" class="output-text" aria-live="polite"></div>
+            <div id="pg-badges" class="output-badges" aria-live="polite"></div>
           </div>
-          <div id="pg-breakdown" class="breakdown" aria-label="Digit-by-digit Thai breakdown"></div>
+
+          <div class="pg-views">
+            <div class="pg-view-tabs" role="tablist" aria-label="Playground inspection view">
+              <span class="pg-view-thumb" aria-hidden="true"></span>
+              <button type="button" class="pg-view-btn" role="tab" aria-selected="true" data-pg-view="breakdown" data-i18n="viewBreakdown">Digit Breakdown</button>
+              <button type="button" class="pg-view-btn" role="tab" aria-selected="false" data-pg-view="receipt" data-i18n="viewReceipt">Cheque / Slip Preview</button>
+            </div>
+
+            <div class="pg-view-panel active" data-pg-panel="breakdown">
+              <div id="pg-breakdown" class="breakdown" aria-label="Digit-by-digit Thai breakdown"></div>
+              <p id="pg-rule-caption" class="rule-caption" data-i18n="ruleCaptionDefault">Hover or tap any highlighted tile to inspect the Thai reading rule.</p>
+            </div>
+
+            <div class="pg-view-panel" data-pg-panel="receipt">
+              <div class="cheque-card" aria-label="Stylized Thai Baht payment slip preview">
+                <div class="cheque-perf cheque-perf-top" aria-hidden="true"></div>
+                <div class="cheque-head">
+                  <div>
+                    <div class="cheque-bank" data-i18n="chequeBank">Thai Baht Payment Slip · ใบสำคัญจ่าย</div>
+                    <div class="cheque-sub mono">ROYAL SOCIETY 6-DIGIT FORMAT</div>
+                  </div>
+                  <svg class="cheque-seal" viewBox="0 0 56 56" width="44" height="44" aria-hidden="true">
+                    <circle cx="28" cy="28" r="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2.5"/>
+                    <circle cx="28" cy="28" r="18" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="1.4"/>
+                    <text x="28" y="34" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="20" font-weight="700" fill="currentColor">฿</text>
+                  </svg>
+                </div>
+                <div class="cheque-row">
+                  <span class="cheque-label" data-i18n="chequeWordsLabel">Amount in Thai words</span>
+                  <div id="rc-text" class="cheque-words"></div>
+                </div>
+                <div class="cheque-bottom">
+                  <div class="cheque-num-box">
+                    <span class="cheque-currency">THB ฿</span>
+                    <span id="rc-amount" class="cheque-num mono">1,234,567.25</span>
+                  </div>
+                  <div class="cheque-note" id="rc-note"></div>
+                </div>
+                <div class="cheque-perf cheque-perf-bottom" aria-hidden="true"></div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -111,47 +207,73 @@
 
       <div class="docs-content">
         <section id="how-it-works" class="section reveal">
-          <h2 data-i18n="flowTitle">How It Works</h2>
-          <p class="section-intro" data-i18n="flowIntro">A single forward pass over ASCII digit characters — no string reversal, no float rounding past 2⁵³, and no duplicate satang conversion.</p>
-          <div class="flow-frame">
-            <svg class="flow-svg" viewBox="0 0 880 156" role="img" aria-label="4-step Thai Baht conversion pipeline">
-              <defs>
-                <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                  <path d="M0 1 L10 5 L0 9 z" fill="currentColor"/>
-                </marker>
-              </defs>
-              <g style="color:var(--text)">
-                <rect x="8" y="20" width="188" height="114" rx="14" fill="var(--bg-subtle)" stroke="var(--line)"/>
-                <text x="26" y="48" font-size="11" font-weight="700" fill="var(--text-soft)">01 · VALIDATE</text>
-                <text x="26" y="72" font-size="15" font-weight="700" fill="var(--text)">Strict Decimal Regex</text>
-                <text x="26" y="94" font-size="12" fill="var(--text-muted)">Rejects NaN, 0x, empty</text>
-                <text x="26" y="114" font-size="12" font-family="JetBrains Mono, monospace" fill="var(--gold-deep)">"1234567.255"</text>
+          <div class="section-head-row">
+            <div>
+              <h2 data-i18n="flowTitle">How It Works</h2>
+              <p class="section-intro" data-i18n="flowIntro">A single forward pass over ASCII digit characters — no string reversal, no float rounding past 2⁵³, and no duplicate satang conversion.</p>
+            </div>
+            <button id="flow-replay" type="button" class="replay-btn">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+              <span data-i18n="replayFlow">Replay flow</span>
+            </button>
+          </div>
 
-                <line x1="198" y1="77" x2="232" y2="77" stroke="var(--gold)" stroke-width="2.5" class="flow-line" marker-end="url(#arr)"/>
+          <div class="pipeline-wrap">
+            <div class="pipeline-grid" role="group" aria-label="Live 4-step conversion pipeline">
+              <button type="button" class="pipe-stage is-active" data-stage="0">
+                <span class="pipe-step mono">01 · VALIDATE</span>
+                <strong class="pipe-title" data-i18n="stage0Title">Strict Decimal Regex</strong>
+                <span class="pipe-desc" data-i18n="stage0Desc">Rejects NaN, 0x, empty</span>
+                <code class="pipe-val" id="pipe-val-0">"1234567.255"</code>
+              </button>
 
-                <rect x="236" y="20" width="188" height="114" rx="14" fill="var(--bg-subtle)" stroke="var(--line)"/>
-                <text x="254" y="48" font-size="11" font-weight="700" fill="var(--text-soft)">02 · NORMALIZE</text>
-                <text x="254" y="72" font-size="15" font-weight="700" fill="var(--text)">Expand &amp; Truncate</text>
-                <text x="254" y="94" font-size="12" fill="var(--text-muted)">No float cast, keeps sign</text>
-                <text x="254" y="114" font-size="12" font-family="JetBrains Mono, monospace" fill="var(--gold-deep)">1234567 | .25</text>
+              <div class="pipe-connector" aria-hidden="true">
+                <svg viewBox="0 0 40 20" width="40" height="20">
+                  <line x1="0" y1="10" x2="32" y2="10" class="pipe-rail" />
+                  <polygon points="30,5 39,10 30,15" class="pipe-arrow" />
+                  <circle r="3.5" cy="10" cx="0" class="pipe-pulse pipe-pulse-1" />
+                </svg>
+              </div>
 
-                <line x1="426" y1="77" x2="460" y2="77" stroke="var(--gold)" stroke-width="2.5" class="flow-line" marker-end="url(#arr)"/>
+              <button type="button" class="pipe-stage" data-stage="1">
+                <span class="pipe-step mono">02 · NORMALIZE</span>
+                <strong class="pipe-title" data-i18n="stage1Title">Expand &amp; Truncate</strong>
+                <span class="pipe-desc" data-i18n="stage1Desc">No float cast, keeps sign</span>
+                <code class="pipe-val" id="pipe-val-1">1234567 | .25</code>
+              </button>
 
-                <rect x="464" y="20" width="188" height="114" rx="14" fill="var(--bg-subtle)" stroke="var(--line)"/>
-                <text x="482" y="48" font-size="11" font-weight="700" fill="var(--text-soft)">03 · READ DIGITS</text>
-                <text x="482" y="72" font-size="15" font-weight="700" fill="var(--text)">6-Digit Million Cycle</text>
-                <text x="482" y="94" font-size="12" fill="var(--text-muted)">charCodeAt forward loop</text>
-                <text x="482" y="114" font-size="12" fill="var(--gold-deep)">1 → เอ็ด · 2 → ยี่ · 10⁶ ล้าน</text>
+              <div class="pipe-connector" aria-hidden="true">
+                <svg viewBox="0 0 40 20" width="40" height="20">
+                  <line x1="0" y1="10" x2="32" y2="10" class="pipe-rail" />
+                  <polygon points="30,5 39,10 30,15" class="pipe-arrow" />
+                  <circle r="3.5" cy="10" cx="0" class="pipe-pulse pipe-pulse-2" />
+                </svg>
+              </div>
 
-                <line x1="654" y1="77" x2="688" y2="77" stroke="var(--gold)" stroke-width="2.5" class="flow-line" marker-end="url(#arr)"/>
+              <button type="button" class="pipe-stage" data-stage="2">
+                <span class="pipe-step mono">03 · READ DIGITS</span>
+                <strong class="pipe-title" data-i18n="stage2Title">6-Digit Million Cycle</strong>
+                <span class="pipe-desc" data-i18n="stage2Desc">charCodeAt forward loop</span>
+                <code class="pipe-val" id="pipe-val-2">2 groups · 7 digits</code>
+              </button>
 
-                <rect x="692" y="20" width="180" height="114" rx="14" fill="var(--bg-code)"/>
-                <text x="710" y="48" font-size="11" font-weight="700" fill="#a8a293">04 · FORMAT</text>
-                <text x="710" y="72" font-size="15" font-weight="700" fill="#f4f1e8">Attach Units</text>
-                <text x="710" y="94" font-size="12" fill="#b8b2a2">ลบ / บาท / ถ้วน / สตางค์</text>
-                <text x="710" y="114" font-size="12" font-weight="600" fill="#f5c400">...บาทยี่สิบห้าสตางค์</text>
-              </g>
-            </svg>
+              <div class="pipe-connector" aria-hidden="true">
+                <svg viewBox="0 0 40 20" width="40" height="20">
+                  <line x1="0" y1="10" x2="32" y2="10" class="pipe-rail" />
+                  <polygon points="30,5 39,10 30,15" class="pipe-arrow" />
+                  <circle r="3.5" cy="10" cx="0" class="pipe-pulse pipe-pulse-3" />
+                </svg>
+              </div>
+
+              <button type="button" class="pipe-stage pipe-stage-out" data-stage="3">
+                <span class="pipe-step mono">04 · FORMAT</span>
+                <strong class="pipe-title" data-i18n="stage3Title">Attach Units</strong>
+                <span class="pipe-desc" data-i18n="stage3Desc">ลบ / บาท / ถ้วน / สตางค์</span>
+                <code class="pipe-val" id="pipe-val-3">...บาทยี่สิบห้าสตางค์</code>
+              </button>
+            </div>
+
+            <div id="flow-detail" class="flow-detail" aria-live="polite"></div>
           </div>
         </section>
 
@@ -159,11 +281,12 @@
           <h2 data-i18n="installTitle">Install &amp; Usage</h2>
           <p class="section-intro" data-i18n="installIntro">Works seamlessly across npm (CommonJS, ESM, TypeScript), JSR (Deno, Bun, Node), and browser UMD globals.</p>
 
-          <div class="tabs" role="tablist" aria-label="Usage formats">
+          <div class="tabs" id="install-tabs" role="tablist" aria-label="Usage formats">
             <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab="npm-esm">npm (ESM / TS)</button>
             <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="npm-cjs">npm (CommonJS)</button>
             <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="jsr">JSR (Deno / Bun)</button>
             <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="cdn">Browser (CDN)</button>
+            <span class="tab-indicator" aria-hidden="true"></span>
           </div>
 
           <div class="tab-panel active" data-panel="npm-esm">
@@ -179,7 +302,7 @@ ThaiBahtText('9007199254740993') // '...เก้าร้อยเก้าส�
 
           <div class="tab-panel" data-panel="npm-cjs">
             <div class="code-card">
-              <div class="code-head"><span>CommonJS (default &amp; named exports fixed in v2.1.0)</span><button type="button" class="copy-btn" data-copy-target="code-cjs" data-i18n="copy">Copy</button></div>
+              <div class="code-head"><span>CommonJS (default &amp; named exports)</span><button type="button" class="copy-btn" data-copy-target="code-cjs" data-i18n="copy">Copy</button></div>
               <pre><code id="code-cjs" class="language-js" data-lang="js">const ThaiBahtText = require('thai-baht-text')
 const { THBText } = require('thai-baht-text')
 
@@ -204,7 +327,7 @@ console.log(ThaiBahtText(12500.25))
           <div class="tab-panel" data-panel="cdn">
             <div class="code-card">
               <div class="code-head"><span>HTML &lt;script&gt; (UMD global)</span><button type="button" class="copy-btn" data-copy-target="code-cdn" data-i18n="copy">Copy</button></div>
-              <pre><code id="code-cdn" class="language-html" data-lang="html">&lt;script src="https://cdn.jsdelivr.net/npm/thai-baht-text/dist/thai-baht-text.min.js"&gt;&lt;/script&gt;
+              <pre><code id="code-cdn" class="language-html" data-lang="html">&lt;script src="https://cdn.jsdelivr.net/npm/thai-baht-text@2/dist/thai-baht-text.min.js"&gt;&lt;/script&gt;
 &lt;script&gt;
   console.log(ThaiBahtText(12500.25))
   // หนึ่งหมื่นสองพันห้าร้อยบาทยี่สิบห้าสตางค์
@@ -215,20 +338,45 @@ console.log(ThaiBahtText(12500.25))
 
         <section id="performance" class="section reveal">
           <h2 data-i18n="perfTitle">Performance &amp; Bundle</h2>
-          <p class="section-intro" data-i18n="perfIntro">Measured on Node v24.22.3 across 500,000 mixed calls against the previous v2.0.6 minified bundle.</p>
+          <p class="section-intro" data-i18n="perfIntro">Measured on Node v24.22.3 across 500,000 mixed calls against the previous v2.0.6 minified bundle (v2.1.0 benchmark).</p>
           <div class="metrics-grid">
             <div class="metric-card">
-              <h3 data-i18n="speedTitle">Throughput (ops/sec)</h3>
-              <p class="metric-sub" data-i18n="speedSub">Higher is better · 500k calls, identical output checksum</p>
+              <div class="metric-card-head">
+                <div>
+                  <h3 data-i18n="speedTitle">Throughput (ops/sec)</h3>
+                  <p class="metric-sub" data-i18n="speedSub">Higher is better · 500k calls, identical output checksum</p>
+                </div>
+                <button id="race-replay" type="button" class="replay-btn replay-btn-sm">
+                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                  <span data-i18n="runRace">Race</span>
+                </button>
+              </div>
+
               <div class="bar-row">
                 <div class="bar-label"><span>v2.0.6</span><span class="mono">327,089 ops/s</span></div>
                 <div class="bar-track"><div class="bar-fill is-old" style="--target:14.2%"></div></div>
               </div>
               <div class="bar-row">
-                <div class="bar-label"><strong>v2.1.0 (7.04× faster)</strong><strong class="mono">2,304,227 ops/s</strong></div>
+                <div class="bar-label"><strong>v2.1.x (7.04× faster)</strong><strong class="mono">2,304,227 ops/s</strong></div>
                 <div class="bar-track"><div class="bar-fill is-new" style="--target:100%"></div></div>
               </div>
+
+              <div class="race-box" aria-label="Relative speed race simulation (7.04x ratio)">
+                <div class="race-meta">
+                  <span data-i18n="raceLabel">Relative time for identical 500k-call batch</span>
+                  <span id="race-status" class="mono">1.53s vs 0.22s</span>
+                </div>
+                <div class="race-lane">
+                  <span class="race-tag mono">v2.1.x</span>
+                  <div class="race-track"><div id="race-v210" class="race-runner is-new"></div></div>
+                </div>
+                <div class="race-lane">
+                  <span class="race-tag mono">v2.0.6</span>
+                  <div class="race-track"><div id="race-v206" class="race-runner is-old"></div></div>
+                </div>
+              </div>
             </div>
+
             <div class="metric-card">
               <h3 data-i18n="bundleTitle">Minified UMD Bundle (bytes)</h3>
               <p class="metric-sub" data-i18n="bundleSub">Smaller raw bundle even with precision, sign &amp; export fixes</p>
@@ -237,8 +385,35 @@ console.log(ThaiBahtText(12500.25))
                 <div class="bar-track"><div class="bar-fill is-old" style="--target:100%"></div></div>
               </div>
               <div class="bar-row">
-                <div class="bar-label"><strong>v2.1.0 (raw, −20.1%)</strong><strong class="mono">2,219 B</strong></div>
+                <div class="bar-label"><strong>v2.1.1 (raw, −20.1%)</strong><strong class="mono">2,219 B</strong></div>
                 <div class="bar-track"><div class="bar-fill is-new" style="--target:79.9%"></div></div>
+              </div>
+
+              <div class="rings-row" aria-label="Compression ratios against v2.0.6 raw bundle">
+                <div class="ring-item">
+                  <svg class="ring-svg" viewBox="0 0 80 80" width="76" height="76" aria-hidden="true">
+                    <circle class="ring-bg" cx="40" cy="40" r="32" />
+                    <circle class="ring-fg is-raw" cx="40" cy="40" r="32" style="--pct:79.9" />
+                  </svg>
+                  <div class="ring-center mono">2.22K</div>
+                  <div class="ring-label">Raw UMD</div>
+                </div>
+                <div class="ring-item">
+                  <svg class="ring-svg" viewBox="0 0 80 80" width="76" height="76" aria-hidden="true">
+                    <circle class="ring-bg" cx="40" cy="40" r="32" />
+                    <circle class="ring-fg is-gzip" cx="40" cy="40" r="32" style="--pct:41.8" />
+                  </svg>
+                  <div class="ring-center mono">1.16K</div>
+                  <div class="ring-label">Gzip</div>
+                </div>
+                <div class="ring-item">
+                  <svg class="ring-svg" viewBox="0 0 80 80" width="76" height="76" aria-hidden="true">
+                    <circle class="ring-bg" cx="40" cy="40" r="32" />
+                    <circle class="ring-fg is-brotli" cx="40" cy="40" r="32" style="--pct:36.4" />
+                  </svg>
+                  <div class="ring-center mono">1.01K</div>
+                  <div class="ring-label">Brotli</div>
+                </div>
               </div>
             </div>
           </div>
@@ -246,19 +421,38 @@ console.log(ThaiBahtText(12500.25))
 
         <section id="rules" class="section reveal">
           <h2 data-i18n="rulesTitle">Thai Reading Rules</h2>
-          <p class="section-intro" data-i18n="rulesIntro">Follows the Royal Society of Thailand (สำนักงานราชบัณฑิตยสภา) 6-digit million grouping cycle.</p>
+          <p class="section-intro" data-i18n="rulesIntro">Follows the Royal Society of Thailand (สำนักงานราชบัณฑิตยสภา) 6-digit million grouping cycle. Click any row to load it in the playground.</p>
+
+          <!-- Interactive 6-digit vs 3-digit ruler -->
+          <div class="ruler-card">
+            <div class="ruler-head">
+              <div>
+                <h3 data-i18n="rulerTitle">Why 6-Digit Grouping Matters</h3>
+                <p class="ruler-sub" data-i18n="rulerSub">Thai repeats ล้าน every 6 digits right-to-left — not every 3 comma-separated digits.</p>
+              </div>
+              <div class="ruler-pills" role="group" aria-label="Ruler sample numbers">
+                <button type="button" class="preset-chip is-selected" data-ruler="12345678988888.50">12.3T</button>
+                <button type="button" class="preset-chip" data-ruler="9007199254740993">2⁵³+2</button>
+                <button type="button" class="preset-chip" data-ruler="11000000">11M</button>
+                <button type="button" class="preset-chip" data-ruler="1000001">1M+1</button>
+              </div>
+            </div>
+            <div id="ruler-visual" class="ruler-visual" aria-live="polite"></div>
+            <div id="ruler-output" class="ruler-output"></div>
+          </div>
+
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th data-i18n="thInput">Input</th><th data-i18n="thOutput">Output</th><th data-i18n="thRule">Rule</th></tr>
+                <tr><th data-i18n="thInput">Input</th><th data-i18n="thOutput">Output</th><th data-i18n="thRule">Rule</th><th></th></tr>
               </thead>
               <tbody>
-                <tr><td class="mono">0.01</td><td>หนึ่งสตางค์</td><td>Single-digit 1 → หนึ่ง</td></tr>
-                <tr><td class="mono">0.11</td><td>สิบเอ็ดสตางค์</td><td>Trailing 1 after tens → เอ็ด</td></tr>
-                <tr><td class="mono">0.21</td><td>ยี่สิบเอ็ดสตางค์</td><td>Tens-place 2 → ยี่</td></tr>
-                <tr><td class="mono">1000001</td><td>หนึ่งล้านเอ็ดบาทถ้วน</td><td>Unit 1 after higher group → เอ็ด</td></tr>
-                <tr><td class="mono">11000000</td><td>สิบเอ็ดล้านบาทถ้วน</td><td>1 at 10⁶ after higher digit → เอ็ดล้าน</td></tr>
-                <tr><td class="mono">1000000000000</td><td>หนึ่งล้านล้านบาทถ้วน</td><td>Repeats ล้าน every 6 digits</td></tr>
+                <tr class="try-row" data-try="0.01"><td class="mono">0.01</td><td>หนึ่งสตางค์</td><td data-i18n="r0">Single-digit 1 → หนึ่ง</td><td class="try-cell"><button type="button" class="try-btn" data-try-btn="0.01" data-i18n="tryIt">Try ↗</button></td></tr>
+                <tr class="try-row" data-try="0.11"><td class="mono">0.11</td><td>สิบเอ็ดสตางค์</td><td data-i18n="r1">Trailing 1 after tens → เอ็ด</td><td class="try-cell"><button type="button" class="try-btn" data-try-btn="0.11" data-i18n="tryIt">Try ↗</button></td></tr>
+                <tr class="try-row" data-try="0.21"><td class="mono">0.21</td><td>ยี่สิบเอ็ดสตางค์</td><td data-i18n="r2">Tens-place 2 → ยี่</td><td class="try-cell"><button type="button" class="try-btn" data-try-btn="0.21" data-i18n="tryIt">Try ↗</button></td></tr>
+                <tr class="try-row" data-try="1000001"><td class="mono">1000001</td><td>หนึ่งล้านเอ็ดบาทถ้วน</td><td data-i18n="r3">Unit 1 after higher group → เอ็ด</td><td class="try-cell"><button type="button" class="try-btn" data-try-btn="1000001" data-i18n="tryIt">Try ↗</button></td></tr>
+                <tr class="try-row" data-try="11000000"><td class="mono">11000000</td><td>สิบเอ็ดล้านบาทถ้วน</td><td data-i18n="r4">1 at 10⁶ after higher digit → เอ็ดล้าน</td><td class="try-cell"><button type="button" class="try-btn" data-try-btn="11000000" data-i18n="tryIt">Try ↗</button></td></tr>
+                <tr class="try-row" data-try="1000000000000"><td class="mono">1000000000000</td><td>หนึ่งล้านล้านบาทถ้วน</td><td data-i18n="r5">Repeats ล้าน every 6 digits</td><td class="try-cell"><button type="button" class="try-btn" data-try-btn="1000000000000" data-i18n="tryIt">Try ↗</button></td></tr>
               </tbody>
             </table>
           </div>
@@ -266,20 +460,20 @@ console.log(ThaiBahtText(12500.25))
 
         <section id="edge-cases" class="section reveal">
           <h2 data-i18n="edgesTitle">Edge Cases &amp; Safeguards</h2>
-          <p class="section-intro" data-i18n="edgesIntro">Empirical v2.1.0 behavior across tricky numeric, string, and runtime boundaries.</p>
+          <p class="section-intro" data-i18n="edgesIntro">Empirical v2.1.1 behavior across tricky numeric, string, and runtime boundaries. Click any row to test it live.</p>
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th data-i18n="thCase">Case</th><th data-i18n="thInput">Input</th><th data-i18n="thOutput">Output</th><th data-i18n="thStatus">Status</th></tr>
+                <tr><th data-i18n="thCase">Case</th><th data-i18n="thInput">Input</th><th data-i18n="thOutput">Output</th><th data-i18n="thStatus">Status</th><th></th></tr>
               </thead>
               <tbody>
-                <tr><td>Zero &amp; sub-satang</td><td class="mono">0, 0.009, 1e-7</td><td class="mono">""</td><td><span class="status-tag status-ok">v2.x compat</span></td></tr>
-                <tr><td>Decimal truncation</td><td class="mono">0.255, 0.999</td><td>ยี่สิบห้า / เก้าสิบเก้าสตางค์</td><td><span class="status-tag status-ok">v2.x compat</span></td></tr>
-                <tr><td>Negative amounts</td><td class="mono">-1, -0.25</td><td>ลบหนึ่งบาทถ้วน, ลบยี่สิบห้าสตางค์</td><td><span class="status-tag status-fix">Fixed in 2.1</span></td></tr>
-                <tr><td>Beyond MAX_SAFE_INTEGER</td><td class="mono">'9007199254740993'</td><td>...เก้าร้อยเก้าสิบสามบาทถ้วน</td><td><span class="status-tag status-fix">Fixed in 2.1</span></td></tr>
-                <tr><td>Scientific notation</td><td class="mono">1e21, '1.2345e2'</td><td>หนึ่งพันล้านล้านล้านบาทถ้วน</td><td><span class="status-tag status-fix">Fixed in 2.1</span></td></tr>
-                <tr><td>Empty / hex / Infinity</td><td class="mono">"", "0x10", Infinity</td><td>Throws <code>TypeError</code></td><td><span class="status-tag status-err">Strict reject</span></td></tr>
-                <tr><td>Safety cap (DoS)</td><td class="mono">'1'.repeat(1001), '1e1001'</td><td>Throws <code>RangeError</code></td><td><span class="status-tag status-err">Guarded</span></td></tr>
+                <tr class="try-row" data-try="0.009"><td data-i18n="ec0">Zero &amp; sub-satang</td><td class="mono">0, 0.009, 1e-7</td><td class="mono">""</td><td><span class="status-tag status-ok" data-i18n="stCompat">v2.x compat</span></td><td class="try-cell"><button type="button" class="try-btn" data-try-btn="0.009" data-i18n="tryIt">Try ↗</button></td></tr>
+                <tr class="try-row" data-try="0.255"><td data-i18n="ec1">Decimal truncation</td><td class="mono">0.255, 0.999</td><td data-i18n="ec1Out">ยี่สิบห้า / เก้าสิบเก้าสตางค์</td><td><span class="status-tag status-ok" data-i18n="stCompat">v2.x compat</span></td><td class="try-cell"><button type="button" class="try-btn" data-try-btn="0.255" data-i18n="tryIt">Try ↗</button></td></tr>
+                <tr class="try-row" data-try="-250.5"><td data-i18n="ec2">Negative amounts</td><td class="mono">-1, -0.25</td><td>ลบหนึ่งบาทถ้วน, ลบยี่สิบห้าสตางค์</td><td><span class="status-tag status-fix" data-i18n="stFixed">Fixed in 2.1</span></td><td class="try-cell"><button type="button" class="try-btn" data-try-btn="-0.25" data-i18n="tryIt">Try ↗</button></td></tr>
+                <tr class="try-row" data-try="9007199254740993"><td data-i18n="ec3">Beyond MAX_SAFE_INTEGER</td><td class="mono">'9007199254740993'</td><td>...เก้าร้อยเก้าสิบสามบาทถ้วน</td><td><span class="status-tag status-fix" data-i18n="stFixed">Fixed in 2.1</span></td><td class="try-cell"><button type="button" class="try-btn" data-try-btn="9007199254740993" data-i18n="tryIt">Try ↗</button></td></tr>
+                <tr class="try-row" data-try="1e21"><td data-i18n="ec4">Scientific notation</td><td class="mono">1e21, '1.2345e2'</td><td>หนึ่งพันล้านล้านล้านบาทถ้วน</td><td><span class="status-tag status-fix" data-i18n="stFixed">Fixed in 2.1</span></td><td class="try-cell"><button type="button" class="try-btn" data-try-btn="1e21" data-i18n="tryIt">Try ↗</button></td></tr>
+                <tr class="try-row" data-try="0x10"><td data-i18n="ec5">Empty / hex / Infinity</td><td class="mono">"", "0x10", Infinity</td><td>Throws <code>TypeError</code></td><td><span class="status-tag status-err" data-i18n="stStrict">Strict reject</span></td><td class="try-cell"><button type="button" class="try-btn" data-try-btn="0x10" data-i18n="tryIt">Try ↗</button></td></tr>
+                <tr class="try-row" data-try="1e1001"><td data-i18n="ec6">Safety cap (DoS)</td><td class="mono">'1'.repeat(1001), '1e1001'</td><td>Throws <code>RangeError</code></td><td><span class="status-tag status-err" data-i18n="stGuard">Guarded</span></td><td class="try-cell"><button type="button" class="try-btn" data-try-btn="1e1001" data-i18n="tryIt">Try ↗</button></td></tr>
               </tbody>
             </table>
           </div>
@@ -287,24 +481,28 @@ console.log(ThaiBahtText(12500.25))
 
         <section id="ai-publish" class="section reveal">
           <h2 data-i18n="aiTitle">AI-Friendly &amp; Publishing</h2>
-          <p class="section-intro" data-i18n="aiIntro">Ready for coding agents, LLM indexing, and automated OIDC publishing to both npm and JSR.</p>
+          <p class="section-intro" data-i18n="aiIntro">Ready for coding agents, LLM indexing, and automated OIDC Trusted Publishing to both npm and JSR.</p>
           <div class="two-col">
             <div class="info-card">
+              <div class="info-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+              </div>
               <h3>AGENTS.md &amp; llms.txt</h3>
-              <p>Concise machine-readable repository invariants, Thai linguistic rules, build/test commands, and dual-registry metadata.</p>
-              <p>
+              <p data-i18n="aiCard1">Concise machine-readable repository invariants, Thai linguistic rules, build/test commands, and dual-registry metadata.</p>
+              <p class="card-links">
                 <a href="https://github.com/antronic/thai-baht-text-js/blob/master/AGENTS.md" target="_blank" rel="noopener noreferrer">AGENTS.md ↗</a>
-                &nbsp;·&nbsp;
                 <a href="./llms.txt">llms.txt ↗</a>
               </p>
             </div>
             <div class="info-card">
-              <h3>Dual Registry (npm + JSR)</h3>
-              <p>GitHub Actions publishes tagged releases (<code>v*</code>) with provenance to npm and directly from TypeScript source to JSR.</p>
-              <p>
-                <a href="https://www.npmjs.com/settings/" target="_blank" rel="noopener noreferrer">npm Tokens / Auth ↗</a>
-                &nbsp;·&nbsp;
-                <a href="https://jsr.io/account/tokens" target="_blank" rel="noopener noreferrer">JSR Tokens / Auth ↗</a>
+              <div class="info-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+              </div>
+              <h3 data-i18n="aiCard2Title">OIDC Trusted Publishing</h3>
+              <p data-i18n="aiCard2">GitHub Actions publishes tagged releases (v*) with provenance to npm and directly from TypeScript source to JSR — zero long-lived tokens stored.</p>
+              <p class="card-links">
+                <a href="https://www.npmjs.com/package/thai-baht-text" target="_blank" rel="noopener noreferrer">npm package ↗</a>
+                <a href="https://jsr.io/@antronic/thai-baht-text" target="_blank" rel="noopener noreferrer">JSR package ↗</a>
               </p>
             </div>
           </div>
@@ -315,7 +513,7 @@ console.log(ThaiBahtText(12500.25))
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>MIT License · © Jirachai Chansivanon · Node.js ≥ 18</span>
+      <span data-i18n="footerCopy">MIT License · © Jirachai Chansivanon · Node.js ≥ 18</span>
       <div class="footer-links">
         <a href="https://github.com/antronic/thai-baht-text-js/blob/master/README.md" target="_blank" rel="noopener noreferrer">README (EN)</a>
         <a href="https://github.com/antronic/thai-baht-text-js/blob/master/README.th.md" target="_blank" rel="noopener noreferrer">README (ไทย)</a>
@@ -325,6 +523,10 @@ console.log(ThaiBahtText(12500.25))
       </div>
     </div>
   </footer>
+
+  <button id="back-to-top" type="button" class="back-top-btn" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="./app.js" defer></script>
