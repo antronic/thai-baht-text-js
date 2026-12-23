@@ -1,12 +1,10 @@
 <div align="center">
 
-**English** · [ภาษาไทย](https://github.com/antronic/thai-baht-text-js/blob/master/README.th.md)
+<a href="https://profile.jirachai.me/thai-baht-text-js/">
+  <img src="https://raw.githubusercontent.com/antronic/thai-baht-text-js/master/content/readme-banner.png" alt="Thai Baht Text JS — Zero-dependency TypeScript library converting numbers and numeric strings into Thai Baht currency text following the Royal Society of Thailand 6-digit grouping convention" width="100%" />
+</a>
 
-# Thai Baht Text JS
-
-Convert numbers and numeric strings into Thai Baht currency text following the Royal Society of Thailand 6-digit grouping convention — zero dependencies, TypeScript-native, built for Node.js, Deno, Bun, and browsers.
-
-**[Live Playground & Docs ↗](https://profile.jirachai.me/thai-baht-text-js/)** · [npm](https://www.npmjs.com/package/thai-baht-text) · [JSR](https://jsr.io/@antronic/thai-baht-text) · [API Reference](#api-reference)
+**English** · [ภาษาไทย](https://github.com/antronic/thai-baht-text-js/blob/master/README.th.md) · **[Live Playground & Docs ↗](https://profile.jirachai.me/thai-baht-text-js/)** · [API Reference](#api-reference)
 
 [![npm version](https://img.shields.io/npm/v/thai-baht-text?style=flat-square&logo=npm&label=npm&color=cb3837)](https://www.npmjs.com/package/thai-baht-text)
 [![JSR version](https://img.shields.io/jsr/v/%40antronic/thai-baht-text?style=flat-square&logo=jsr&label=jsr&color=eab308)](https://jsr.io/@antronic/thai-baht-text)
