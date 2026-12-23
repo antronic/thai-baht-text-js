@@ -2,7 +2,7 @@
   'use strict'
 
   /* --------------------------------------------------------------------------
-     Core converter (kept in sync with src/thai-baht-text.ts v2.1.2)
+     Core converter + v2.2.0 options, i18n & reverse parser (synced with src/)
      -------------------------------------------------------------------------- */
   const GROUP_SIZE = 6
   const MAX_INPUT_LENGTH = 1000
@@ -14,10 +14,10 @@
   const INVALID_MSG = 'Invalid input. Expected a number or a string representing a number.'
   const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
+  const pgOpts = { rounding: 'truncate', zeroText: '', edRule: 'royal', lenient: false }
+
   function zeros(count) {
-    let result = ''
-    for (let i = 0; i < count; i += 1) result += '0'
-    return result
+    return '0'.repeat(count)
   }
 
   function expandDecimal(intDigits, fracDigits, exponentText) {
@@ -33,8 +33,30 @@
     return { intPart: digits.slice(0, decimalPoint), fracPart: digits.slice(decimalPoint) }
   }
 
-  function normalizeAmount(input) {
-    const trimmed = String(input).trim()
+  function applyRounding(neg, intPart, fullFrac, mode) {
+    let satang = +(fullFrac + '00').slice(0, 2)
+    let outInt = intPart
+    if (mode !== 'truncate' && fullFrac.length > 2) {
+      const next = +fullFrac[2]
+      const tail = /[^0]/.test(fullFrac.slice(3))
+      const rem = next > 0 || tail
+      const up =
+        mode === 'half-up' ? next >= 5
+        : mode === 'half-even' ? next > 5 || (next === 5 && (tail || (satang & 1) === 1))
+        : mode === 'ceil' ? !neg && rem
+        : neg && rem
+      if (up && ++satang === 100) {
+        outInt = intPart.replace(/(?:^|[^9])9*$/, (seg) =>
+          seg[0] === '9' ? '1' + '0'.repeat(seg.length) : (+seg[0] + 1) + '0'.repeat(seg.length - 1),
+        )
+        satang = 0
+      }
+    }
+    return { intPart: outInt, fracPart: String(satang).padStart(2, '0'), satang }
+  }
+
+  function normalizeAmount(input, opts) {
+    let trimmed = String(input).trim()
     if (!trimmed.length) throw new TypeError(INVALID_MSG)
     if (trimmed.length > MAX_INPUT_LENGTH) {
       throw new RangeError(`Input exceeds maximum supported length (${MAX_INPUT_LENGTH} characters).`)
@@ -47,17 +69,19 @@
     const hasExponent = Boolean(match[5])
     const expanded = expandDecimal(rawInt, rawFrac, match[5])
     const fullFrac = expanded.fracPart
-    const fracPart = `${fullFrac}00`.slice(0, 2)
+    const mode = (opts && opts.rounding) || 'truncate'
+    const rounded = applyRounding(negative, expanded.intPart, fullFrac, mode)
     const truncatedDigits = fullFrac.length > 2 ? fullFrac.slice(2) : ''
-    const cleanInt = expanded.intPart.replace(/^0+(?=\d)/, '') || '0'
+    const cleanInt = rounded.intPart.replace(/^0+(?=\d)/, '') || '0'
     const isPastSafeInt = cleanInt.length > 16 || (cleanInt.length === 16 && cleanInt > '9007199254740991')
     return {
       trimmed,
       negative,
-      intPart: expanded.intPart,
+      intPart: rounded.intPart,
       cleanInt,
       fullFrac,
-      fracPart,
+      fracPart: rounded.fracPart,
+      satang: rounded.satang,
       truncatedDigits,
       hasExponent,
       exponentText: match[5] || '',
@@ -65,7 +89,7 @@
     }
   }
 
-  function readDigitsWithTrace(digits) {
+  function readDigitsWithTrace(digits, royalEd = true) {
     let start = 0
     while (start < digits.length && digits.charCodeAt(start) === 48) start += 1
     const length = digits.length - start
@@ -92,9 +116,14 @@
             chunk = DIGIT_TEXTS[digit]
           }
         } else if (place === 0 && digit === 1 && i > 0) {
-          chunk = 'เอ็ด'
-          isRule = true
-          ruleKey = 'ed'
+          const prevTens = i > 0 ? digits.charCodeAt(start + i - 1) - 48 : 0
+          if (royalEd || prevTens !== 0) {
+            chunk = 'เอ็ด'
+            isRule = true
+            ruleKey = 'ed'
+          } else {
+            chunk = 'หนึ่ง'
+          }
         } else {
           chunk = DIGIT_TEXTS[digit]
         }
@@ -103,7 +132,7 @@
       if (place === 0 && remaining > 0) {
         chunk += 'ล้าน'
         isRule = true
-        ruleKey = digit === 1 && i > 0 ? 'edMillion' : 'million'
+        ruleKey = digit === 1 && i > 0 && royalEd ? 'edMillion' : 'million'
       }
       if (chunk) {
         output += chunk
@@ -113,12 +142,13 @@
     return { text: output, trace, groups: Math.ceil(length / GROUP_SIZE), digitCount: length }
   }
 
-  function convert(input) {
-    const norm = normalizeAmount(input)
-    const baht = readDigitsWithTrace(norm.intPart)
-    const satang = readDigitsWithTrace(norm.fracPart)
+  function convert(input, opts = pgOpts) {
+    const norm = normalizeAmount(input, opts)
+    const royalEd = opts.edRule !== 'tens-only'
+    const baht = readDigitsWithTrace(norm.intPart, royalEd)
+    const satang = readDigitsWithTrace(norm.fracPart, true)
     if (!baht.text && !satang.text) {
-      return { text: '', trace: [], norm, baht, satang }
+      return { text: opts.zeroText || '', trace: [], norm, baht, satang }
     }
     let text = norm.negative ? 'ลบ' : ''
     const trace = norm.negative ? [{ digit: '−', word: 'ลบ', isRule: true, ruleKey: 'negative' }] : []
@@ -135,6 +165,195 @@
       trace.push(...satang.trace, { digit: 'ส.', word: 'สตางค์', isRule: false, ruleKey: 'satang' })
     }
     return { text, trace, norm, baht, satang }
+  }
+
+  /* Compact v2.2.0 mirrors for i18n (EN/ZH/JA/LO), Thai numerals, and reverse parser */
+  const EN_ONES = 'Zero One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen'.split(' ')
+  const EN_TENS = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety']
+  const EN_SCALES = ' Thousand Million Billion Trillion Quadrillion Quintillion Sextillion Septillion Octillion Nonillion Decillion Undecillion Duodecillion Tredecillion Quattuordecillion Quindecillion Sexdecillion Septendecillion Octodecillion Novemdecillion Vigintillion'.split(' ')
+  function enUnder100(n) { return n < 20 ? EN_ONES[n] : EN_TENS[(n / 10) | 0] + (n % 10 ? '-' + EN_ONES[n % 10] : '') }
+  function enFormat(norm) {
+    const d = norm.cleanInt
+    if (d.length > EN_SCALES.length * 3) return '(exceeds vigintillion scale)'
+    let intOut = ''
+    if (d !== '0') {
+      const gs = Math.ceil(d.length / 3)
+      let pos = 0, cl = ((d.length - 1) % 3) + 1
+      for (let g = gs - 1; g >= 0; g -= 1) {
+        const v = parseInt(d.slice(pos, pos + cl), 10)
+        if (v) {
+          const h = (v / 100) | 0, rem = v % 100
+          const w = (h ? EN_ONES[h] + ' Hundred' + (rem ? ' ' + enUnder100(rem) : '') : enUnder100(rem)) + (g ? ' ' + EN_SCALES[g] : '')
+          intOut = intOut ? intOut + ' ' + w : w
+        }
+        pos += cl; cl = 3
+      }
+    }
+    const sat = norm.satang ? enUnder100(norm.satang) : ''
+    if (!intOut && !sat) return 'Zero Baht Only'
+    return (norm.negative ? 'Minus ' : '') + (intOut ? intOut + ' Baht' + (sat ? '' : ' Only') : '') + (sat ? (intOut ? ' and ' : '') + sat + ' Satang' : '')
+  }
+
+  function zhFormat(norm, fin) {
+    const D = fin ? '零壹贰叁肆伍陆柒捌玖' : '零一二三四五六七八九'
+    const P = fin ? ['', '拾', '佰', '仟'] : ['', '十', '百', '千']
+    const M = ['', '万', '亿', '兆', '京', '垓', '秭', '穰', '沟', '涧', '正', '载']
+    const g4 = (v, lead) => {
+      const a = [(v / 1000) | 0, ((v / 100) | 0) % 10, ((v / 10) | 0) % 10, v % 10]
+      let o = '', seen = false, pz = false
+      for (let i = 0; i < 4; i += 1) {
+        if (!a[i]) { if (seen) pz = true }
+        else {
+          if (pz) { o += D[0]; pz = false }
+          if (!(3 - i === 1 && a[i] === 1 && !seen && lead && !fin)) o += D[a[i]]
+          o += P[3 - i]; seen = true
+        }
+      }
+      return o
+    }
+    const d = norm.cleanInt
+    if (d.length > M.length * 4) return '(exceeds 48 digits)'
+    let intOut = '', needZero = false
+    if (d !== '0') {
+      const gs = Math.ceil(d.length / 4)
+      let pos = 0, cl = ((d.length - 1) % 4) + 1
+      for (let g = gs - 1; g >= 0; g -= 1) {
+        const v = parseInt(d.slice(pos, pos + cl), 10)
+        if (!v) { if (intOut) needZero = true }
+        else {
+          if (intOut && (needZero || v < 1000)) intOut += D[0]
+          intOut += g4(v, !intOut) + M[g]; needZero = false
+        }
+        pos += cl; cl = 4
+      }
+    }
+    const sat = norm.satang ? g4(norm.satang, true) : ''
+    if (!intOut && !sat) return D[0] + '泰铢整'
+    return (norm.negative ? '负' : '') + (intOut ? intOut + '泰铢' + (sat ? '' : '整') : '') + (sat ? sat + '萨当' : '')
+  }
+
+  function jaFormat(norm) {
+    const D = '零一二三四五六七八九', P = ['', '十', '百', '千'], M = ['', '万', '億', '兆', '京', '垓', '𥝱', '穣', '溝', '澗', '正', '載']
+    const g4 = (v, mi, hi) => {
+      const d3 = (v / 1000) | 0, d2 = ((v / 100) | 0) % 10, d1 = ((v / 10) | 0) % 10, d0 = v % 10
+      return (d3 ? (d3 === 1 && !mi && !hi ? '' : D[d3]) + P[3] : '') + (d2 ? (d2 === 1 ? '' : D[d2]) + P[2] : '') + (d1 ? (d1 === 1 ? '' : D[d1]) + P[1] : '') + (d0 ? D[d0] : '')
+    }
+    const d = norm.cleanInt
+    if (d.length > M.length * 4) return '(exceeds 48 digits)'
+    let intOut = ''
+    if (d !== '0') {
+      const gs = Math.ceil(d.length / 4)
+      let pos = 0, cl = ((d.length - 1) % 4) + 1
+      for (let g = gs - 1; g >= 0; g -= 1) {
+        const v = parseInt(d.slice(pos, pos + cl), 10)
+        if (v) intOut += g4(v, g, Boolean(intOut)) + M[g]
+        pos += cl; cl = 4
+      }
+    }
+    const sat = norm.satang ? g4(norm.satang, 0, false) : ''
+    if (!intOut && !sat) return '零バーツ'
+    return (norm.negative ? 'マイナス' : '') + (intOut ? intOut + 'バーツ' : '') + (sat ? sat + 'サタン' : '')
+  }
+
+  function loFormat(norm) {
+    const D = ['ສູນ', 'ໜຶ່ງ', 'ສອງ', 'ສາມ', 'ສີ່', 'ຫ້າ', 'ຫົກ', 'ເຈັດ', 'ແປດ', 'ເກົ້າ']
+    const PN = ['ແສນ', 'ໝື່ນ', 'ພັນ', 'ຮ້ອຍ']
+    const u100 = (n) => n < 10 ? D[n] : ((((n / 10) | 0) === 1 ? 'ສິບ' : ((n / 10) | 0) === 2 ? 'ຊາວ' : D[(n / 10) | 0] + 'ສິບ') + (n % 10 === 0 ? '' : n % 10 === 1 ? 'ເອັດ' : D[n % 10]))
+    const g6 = (v, hi) => {
+      let o = '', r = v
+      for (let i = 0, m = 1e5; i < 4; i += 1, m /= 10) if (r >= m) { const q = (r / m) | 0; o += D[q] + PN[i]; r -= q * m }
+      return r === 1 ? o + (hi || o ? 'ເອັດ' : 'ໜຶ່ງ') : r > 1 ? o + u100(r) : o
+    }
+    const d = norm.cleanInt
+    let intOut = ''
+    if (d !== '0') {
+      let pos = 0, cl = ((d.length - 1) % 6) + 1, hi = false
+      while (pos < d.length) {
+        const v = parseInt(d.slice(pos, pos + cl), 10)
+        if (v) intOut += g6(v, hi)
+        pos += cl; cl = 6
+        if (pos < d.length) { intOut += 'ລ້ານ'; hi = true }
+      }
+    }
+    const sat = norm.satang ? u100(norm.satang) : ''
+    if (!intOut && !sat) return 'ສູນບາດຖ້ວນ'
+    return (norm.negative ? 'ລົບ' : '') + (intOut ? intOut + 'ບາດ' + (sat ? '' : 'ຖ້ວນ') : '') + (sat ? sat + 'ສະຕາງ' : '')
+  }
+
+  function toThaiNumeralsDemo(str) {
+    return String(str).replace(/[0-9]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 3616))
+  }
+
+  const PARSE_WORDS = 'ศูนย์,หนึ่ง,สอง,สาม,สี่,ห้า,หก,เจ็ด,แปด,เก้า,ยี่,เอ็ด,สิบ,ร้อย,พัน,หมื่น,แสน,ล้าน'.split(',')
+  const PARSE_KINDS = [0x00, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x22, 0x31, 0x41, 0x42, 0x43, 0x44, 0x45, 0x56]
+  const PARSE_MULT = [1, 10, 100, 1000, 10000, 100000]
+  function parseThaiDemo(input, lenient) {
+    let s = String(input).trim()
+    if (!s) throw new TypeError('Invalid Thai text.')
+    if (lenient && s[0] === '(' && s[s.length - 1] === ')') s = s.slice(1, -1).trim()
+    const skip = (p, e) => { if (lenient) while (p < e && s.charCodeAt(p) <= 32) p += 1; return p }
+    let neg = false, start = 0
+    if (s.startsWith('ลบ')) { neg = true; start = skip(2, s.length) }
+    else if (lenient && s.startsWith('ติดลบ')) { neg = true; start = skip(5, s.length) }
+    const matchW = (p) => {
+      for (let i = 0; i < PARSE_WORDS.length; i += 1) {
+        if (s.startsWith(PARSE_WORDS[i], p)) return (PARSE_KINDS[i] << 4) | PARSE_WORDS[i].length
+      }
+      return -1
+    }
+    const parseIntPart = (a, b) => {
+      let pos = skip(a, b)
+      if (pos >= b) throw new TypeError('Invalid Thai text.')
+      if (matchW(pos) === 5) { if (skip(pos + 5, b) !== b) throw new TypeError('Invalid Thai text.'); return '0' }
+      let groups = null, grp = 0, pend = -1, yi = false, mp = 6, tok = false
+      while (pos < b) {
+        const pk = matchW(pos)
+        if (pk <= 5) throw new TypeError('Invalid Thai text.')
+        const k = pk >> 8, v = (pk >> 4) & 15
+        pos = skip(pos + (pk & 15), b)
+        if (k <= 2) { if (pend !== -1 || mp <= k - 1) throw new TypeError('Invalid Thai text.'); pend = v; yi = k === 2; tok = true }
+        else if (k === 3) { if (pend !== -1 || !mp || (!grp && !groups)) throw new TypeError('Invalid Thai text.'); grp += 1; mp = 0; tok = true }
+        else if (k === 4) {
+          if (v >= mp || (yi && v !== 1)) throw new TypeError('Invalid Thai text.')
+          if (pend === -1) { if (v > 1 && !lenient) throw new TypeError('Invalid Thai text.'); grp += PARSE_MULT[v] }
+          else { if (v === 1 && !yi && !lenient && pend <= 2) throw new TypeError('Invalid Thai text.'); grp += pend * PARSE_MULT[v]; pend = -1; yi = false }
+          mp = v; tok = true
+        } else {
+          if (yi) throw new TypeError('Invalid Thai text.')
+          if (pend !== -1) { if (!lenient && pend === 1 && (grp || groups)) throw new TypeError('Invalid Thai text.'); grp += pend; pend = -1 }
+          if (!tok && !groups) { if (!lenient) throw new TypeError('Invalid Thai text.'); grp = 1 }
+          ;(groups || (groups = [])).push(grp); grp = 0; mp = 6; tok = false
+        }
+      }
+      if (yi) throw new TypeError('Invalid Thai text.')
+      if (pend !== -1) { if (!lenient && pend === 1 && (grp || groups)) throw new TypeError('Invalid Thai text.'); grp += pend }
+      if (!groups) return String(grp)
+      groups.push(grp)
+      return groups[0] + groups.slice(1).map((g) => String(g).padStart(6, '0')).join('')
+    }
+    const bi = s.indexOf('บาท', start)
+    let ip = '0', sat = 0
+    if (bi !== -1) {
+      ip = parseIntPart(start, bi)
+      const after = skip(bi + 3, s.length)
+      if (after === s.length) { if (!lenient) throw new TypeError('Invalid Thai text.') }
+      else if (s.startsWith('ถ้วน', after)) { if (skip(after + 4, s.length) !== s.length) throw new TypeError('Invalid Thai text.') }
+      else {
+        const si = s.indexOf('สตางค์', after)
+        if (si === -1 || skip(si + 6, s.length) !== s.length) throw new TypeError('Invalid Thai text.')
+        const ss = parseIntPart(after, si)
+        if (ss.length > 2 || (+ss === 0 && !lenient)) throw new TypeError('Invalid Thai text.')
+        sat = +ss
+      }
+    } else {
+      const si = s.indexOf('สตางค์', start)
+      if (si === -1 || skip(si + 6, s.length) !== s.length) throw new TypeError('Invalid Thai text.')
+      const ss = parseIntPart(start, si)
+      if (ss.length > 2 || (+ss === 0 && !lenient)) throw new TypeError('Invalid Thai text.')
+      sat = +ss
+    }
+    if (ip === '0' && !sat) { if (neg && !lenient) throw new TypeError('Invalid Thai text.'); return '0' }
+    return (neg ? '-' : '') + (sat ? ip + '.' + String(sat).padStart(2, '0') : ip)
   }
 
   function splitSixDigitGroups(intStr) {
@@ -165,9 +384,9 @@
       ctaStart: 'Get Started',
       ctaExplore: 'Explore Pipeline',
       statDeps: 'runtime deps',
-      statSpeed: 'throughput (v2.1.0 bench)',
+      statSpeed: 'safe-int throughput (v2.2)',
       statBundle: 'min UMD bundle',
-      statBrotli: 'brotli size',
+      statBrotli: 'root brotli size',
       playgroundTitle: 'Live Playground',
       listen: 'Listen',
       listening: 'Speaking',
@@ -208,13 +427,13 @@
       installTitle: 'Install & Usage',
       installIntro: 'Works seamlessly across npm (CommonJS, ESM, TypeScript), JSR (Deno, Bun, Node), and browser UMD globals.',
       perfTitle: 'Performance & Bundle',
-      perfIntro: 'Measured on Node v24.22.3 across 500,000 mixed calls against the previous v2.0.6 minified bundle (v2.1.0 benchmark).',
+      perfIntro: 'Measured on Node v24.22.3 across 500,000 calls (v2.2.0 benchmark) against the previous v2.0.6 minified bundle.',
       speedTitle: 'Throughput (ops/sec)',
       speedSub: 'Higher is better · 500k calls, identical output checksum',
       runRace: 'Race',
-      raceLabel: 'Relative time for identical 500k-call batch',
-      bundleTitle: 'Minified UMD Bundle (bytes)',
-      bundleSub: 'Smaller raw bundle even with precision, sign & export fixes',
+      raceLabel: 'Relative time for identical 500k-call mixed batch',
+      bundleTitle: 'Minified UMD & Subpath Bundles (bytes)',
+      bundleSub: 'Ultra-minimal root (≤ 1.50 kB brotli) with 10 tree-shakeable subpaths',
       rulesTitle: 'Thai Reading Rules',
       rulesIntro: 'Follows the Royal Society of Thailand (สำนักงานราชบัณฑิตยสภา) 6-digit million grouping cycle. Click any row to load it in the playground.',
       rulerTitle: 'Why 6-Digit Grouping Matters',
@@ -227,7 +446,7 @@
       r4: '1 at 10⁶ after higher digit → เอ็ดล้าน',
       r5: 'Repeats ล้าน every 6 digits',
       edgesTitle: 'Edge Cases & Safeguards',
-      edgesIntro: 'Empirical v2.1.2 behavior across tricky numeric, string, and runtime boundaries. Click any row to test it live.',
+      edgesIntro: 'Empirical v2.2.0 behavior across tricky numeric, string, and runtime boundaries. Click any row to test it live.',
       ec0: 'Zero & sub-satang',
       ec1: 'Decimal truncation',
       ec1Out: 'ยี่สิบห้า / เก้าสิบเก้าสตางค์',
@@ -287,9 +506,9 @@
       ctaStart: 'เริ่มต้นใช้งาน',
       ctaExplore: 'ดูขั้นตอนการทำงาน',
       statDeps: 'runtime deps',
-      statSpeed: 'ความเร็ว (ผลวัด v2.1.0)',
+      statSpeed: 'ความเร็วจำนวนเต็ม (v2.2)',
       statBundle: 'ขนาด UMD ย่อแล้ว',
-      statBrotli: 'ขนาด brotli',
+      statBrotli: 'ขนาด root brotli',
       playgroundTitle: 'ทดลองใช้งานจริง',
       listen: 'ฟังเสียง',
       listening: 'กำลังอ่าน',
@@ -330,13 +549,13 @@
       installTitle: 'การติดตั้งและใช้งาน',
       installIntro: 'รองรับครบทั้ง npm (CommonJS, ESM, TypeScript), JSR (Deno, Bun, Node) และเบราว์เซอร์ผ่าน UMD',
       perfTitle: 'ประสิทธิภาพและขนาดไฟล์',
-      perfIntro: 'วัดผลจริงบน Node v24.22.3 จำนวน 500,000 รอบ เทียบกับไฟล์ minify เดิมของ v2.0.6 (ผลวัด v2.1.0)',
+      perfIntro: 'วัดผลจริงบน Node v24.22.3 จำนวน 500,000 รอบ (ผลวัด v2.2.0) เทียบกับไฟล์ minify เดิมของ v2.0.6',
       speedTitle: 'ความเร็วในการประมวลผล (ops/sec)',
       speedSub: 'ยิ่งสูงยิ่งดี · 500k รอบ ผลลัพธ์ตรวจสอบตรงกันทุกไบต์',
       runRace: 'แข่งความเร็ว',
-      raceLabel: 'เวลาเปรียบเทียบสำหรับชุดทดสอบ 500k รอบเท่ากัน',
-      bundleTitle: 'ขนาดไฟล์ UMD ย่อแล้ว (ไบต์)',
-      bundleSub: 'ขนาด raw เล็กลง แม้เพิ่มรองรับเลขลบ เลขยาวเกิน 2⁵³ และ named exports',
+      raceLabel: 'เวลาเปรียบเทียบสำหรับชุดทดสอบผสม 500k รอบเท่ากัน',
+      bundleTitle: 'ขนาดไฟล์ UMD และ Subpath ย่อแล้ว (ไบต์)',
+      bundleSub: 'ไฟล์หลักบางเบาพิเศษ (≤ 1.50 kB brotli) แยก 10 subpath แบบ tree-shake ได้',
       rulesTitle: 'หลักการอ่านภาษาไทย',
       rulesIntro: 'จัดกลุ่มตัวเลขละ 6 หลักตามหลักเกณฑ์ของสำนักงานราชบัณฑิตยสภา คลิกแถวใดก็ได้เพื่อทดลองจริงใน Playground',
       rulerTitle: 'ทำไมต้องจัดกลุ่มละ 6 หลัก',
@@ -349,7 +568,7 @@
       r4: 'เลข 1 ที่ 10⁶ หลังหลักสูงกว่า → เอ็ดล้าน',
       r5: 'เติม "ล้าน" ซ้ำทุก 6 หลัก',
       edgesTitle: 'กรณีขอบและการป้องกัน',
-      edgesIntro: 'ผลลัพธ์จริงที่ตรวจสอบแล้วใน v2.1.2 สำหรับอินพุตที่ซับซ้อนและกรณีผิดพลาด คลิกแถวใดก็ได้เพื่อทดสอบ',
+      edgesIntro: 'ผลลัพธ์จริงที่ตรวจสอบแล้วใน v2.2.0 สำหรับอินพุตที่ซับซ้อนและกรณีผิดพลาด คลิกแถวใดก็ได้เพื่อทดสอบ',
       ec0: 'ศูนย์และค่าน้อยกว่า 0.01',
       ec1: 'การตัดเศษทศนิยม',
       ec1Out: 'ยี่สิบห้า / เก้าสิบเก้าสตางค์',
@@ -557,7 +776,10 @@
     const items = []
     if (!result.text) items.push([dict.badgeZero, 'is-gold'])
     if (result.norm.negative && result.text) items.push([dict.badgeNeg, 'is-red'])
-    if (result.norm.truncatedDigits) items.push([dict.badgeTrunc(result.norm.truncatedDigits), 'is-red'])
+    if (result.norm.truncatedDigits) {
+      if (pgOpts.rounding === 'truncate') items.push([dict.badgeTrunc(result.norm.truncatedDigits), 'is-red'])
+      else items.push([`rounding: ${pgOpts.rounding}`, 'is-teal'])
+    }
     if (result.norm.hasExponent) items.push([dict.badgeSci, 'is-teal'])
     if (result.norm.isPastSafeInt) items.push([dict.badgeBig, 'is-gold'])
     items.forEach(([label, cls]) => {
@@ -685,6 +907,11 @@
       renderBadges(result)
       renderReceipt(result, null)
       renderPipeline(raw, result, null)
+      renderI18nPanel(result.norm)
+      if (reverseInputEl && result.text) {
+        reverseInputEl.value = result.text
+        renderReversePanel()
+      }
 
       breakdownEl.textContent = ''
       ruleCaptionEl.textContent = dict.ruleCaptionDefault
@@ -733,8 +960,81 @@
       ruleCaptionEl.textContent = ''
       renderReceipt(null, err)
       renderPipeline(raw, null, err)
+      renderI18nPanel(null)
     }
   }
+
+  const i18nGridEl = document.getElementById('pg-i18n-grid')
+  const reverseInputEl = document.getElementById('pg-reverse-input')
+  const reverseOutEl = document.getElementById('pg-reverse-out')
+
+  function renderI18nPanel(norm) {
+    if (!i18nGridEl) return
+    i18nGridEl.textContent = ''
+    if (!norm) return
+    const rows = [
+      ['EN', enFormat(norm)],
+      ['中文 (简体)', zhFormat(norm, false)],
+      ['中文 (大写)', zhFormat(norm, true)],
+      ['日本語', jaFormat(norm)],
+      ['ລາວ (LO)', loFormat(norm)],
+      ['๐–๙ (TH)', toThaiNumeralsDemo(`${norm.negative ? '-' : ''}${formatWithCommas(norm.cleanInt)}.${norm.fracPart}`)],
+    ]
+    rows.forEach(([lang, val]) => {
+      const row = document.createElement('div')
+      row.className = 'i18n-row'
+      const l = document.createElement('span')
+      l.className = 'i18n-lang'
+      l.textContent = lang
+      const v = document.createElement('span')
+      v.className = 'i18n-val'
+      v.textContent = val
+      row.append(l, v)
+      i18nGridEl.appendChild(row)
+    })
+  }
+
+  function renderReversePanel() {
+    if (!reverseInputEl || !reverseOutEl) return
+    try {
+      const dec = parseThaiDemo(reverseInputEl.value, pgOpts.lenient)
+      reverseOutEl.className = 'reverse-out-val'
+      reverseOutEl.textContent = `"${dec}"`
+    } catch (err) {
+      reverseOutEl.className = 'reverse-out-val is-error'
+      reverseOutEl.textContent = `${err.name}: ${err.message}`
+    }
+  }
+
+  document.getElementById('pg-rounding')?.addEventListener('change', (e) => {
+    pgOpts.rounding = e.target.value
+    renderPlayground(true)
+  })
+  const zeroBtn = document.getElementById('pg-zero-btn')
+  zeroBtn?.addEventListener('click', () => {
+    pgOpts.zeroText = pgOpts.zeroText ? '' : 'ศูนย์บาทถ้วน'
+    zeroBtn.classList.toggle('is-on', Boolean(pgOpts.zeroText))
+    zeroBtn.setAttribute('aria-pressed', String(Boolean(pgOpts.zeroText)))
+    zeroBtn.textContent = pgOpts.zeroText ? 'zeroText: ศูนย์บาทถ้วน' : 'zeroText: ""'
+    renderPlayground(true)
+  })
+  const edBtn = document.getElementById('pg-ed-btn')
+  edBtn?.addEventListener('click', () => {
+    pgOpts.edRule = pgOpts.edRule === 'royal' ? 'tens-only' : 'royal'
+    edBtn.classList.toggle('is-on', pgOpts.edRule === 'tens-only')
+    edBtn.setAttribute('aria-pressed', String(pgOpts.edRule === 'tens-only'))
+    edBtn.textContent = `edRule: ${pgOpts.edRule}`
+    renderPlayground(true)
+  })
+  const lenientBtn = document.getElementById('pg-lenient-btn')
+  lenientBtn?.addEventListener('click', () => {
+    pgOpts.lenient = !pgOpts.lenient
+    lenientBtn.classList.toggle('is-on', pgOpts.lenient)
+    lenientBtn.setAttribute('aria-pressed', String(pgOpts.lenient))
+    lenientBtn.textContent = `lenient: ${pgOpts.lenient}`
+    renderReversePanel()
+  })
+  reverseInputEl?.addEventListener('input', renderReversePanel)
 
   function loadIntoPlayground(value, scrollToPg = false) {
     inputEl.value = value

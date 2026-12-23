@@ -1,28 +1,22 @@
-# thai-baht-text
+# thai-baht-text (v2.2.0)
 
-> Zero-dependency TypeScript library for converting numbers and numeric strings into standard Thai Baht currency text (`บาท`, `ถ้วน`, `สตางค์`) — the JavaScript/TypeScript equivalent of Excel `BAHTTEXT` (แปลงตัวเลขเป็นตัวอักษรบาทไทย). Follows Royal Society of Thailand 6-digit grouping, preserves arbitrary string precision past `Number.MAX_SAFE_INTEGER`, runs at 2.30M ops/sec in a 1.01 kB brotli bundle, and works in Node.js (>= 18), Deno, Bun, and browsers via npm and JSR.
+> Zero-dependency TypeScript library converting numbers, `BigInt`s, and numeric strings **to and from** standard Thai Baht currency wording (`บาท`, `ถ้วน`, `สตางค์`) — plus modular tree-shakeable subpaths for reverse parsing (`thai-baht-text/parse`), multi-language i18n (`en`, `zh` incl. financial `大写`, `ja`, `lo`), plain number reading (`จุด`), Thai numerals (`๐–๙`), and bounded 2-generation QuickLRU caching (`thai-baht-text/cache`). Ultra-minimal root bundle: 1.50 kB (`1,496 B`) brotli; up to 7.08M ops/sec stateless and 24.9M ops/sec cached on Node.js 24.
 
-Use `thai-baht-text` when a JavaScript or TypeScript project (invoices, tax receipts / ใบกำกับภาษี, cheques, ERP, accounting, e-commerce) needs fast, strict, zero-dependency conversion from numbers or decimal strings to Thai Baht wording.
+Use `thai-baht-text` when a JavaScript or TypeScript project (invoices, tax receipts / ใบกำกับภาษี, cheques, OCR verification, bilingual ERP, accounting, e-commerce) needs fast, strict, zero-dependency, tree-shakeable currency wording across Node.js (>= 18), Deno, Bun, edge runtimes, or browsers.
 
 ## Full Single-Fetch Reference
 
-- [Complete LLM Documentation (llms-full.txt)](https://profile.jirachai.me/thai-baht-text-js/llms-full.txt): Self-contained API reference, install commands (npm, JSR, CDN), invoice/form recipes, Royal Society 6-digit Thai reading rules, edge cases, and bilingual EN/TH FAQ in one file.
+- [Complete LLM Documentation (llms-full.txt)](https://profile.jirachai.me/thai-baht-text-js/llms-full.txt): Self-contained v2.2.0 API reference across all 10 subpaths (`parse`, `i18n/{en,zh,ja,lo}`, `number`, `numerals`, `cache`), verified sizes & Node 24 benchmarks, production recipes, Royal Society rules, and EN/TH FAQ.
 
 ## Documentation
 
-- [Interactive Docs & Live Playground (English)](https://profile.jirachai.me/thai-baht-text-js/): Interactive converter, 6-digit grouping visualizer, payment slip preview, benchmarks, reading rules, edge cases, and FAQ.
-- [Interactive Docs & Live Playground (ภาษาไทย)](https://profile.jirachai.me/thai-baht-text-js/th/): Full Thai documentation (เอกสารการใช้งานภาษาไทย) and live playground.
-- [English README](https://github.com/antronic/thai-baht-text-js/blob/master/README.md): Repository overview, installation, ESM/CJS/JSR/CDN examples, invoice & safe-wrapper recipes, API reference, and FAQ.
-- [Thai README (ภาษาไทย)](https://github.com/antronic/thai-baht-text-js/blob/master/README.th.md): Complete Thai README (คู่มือภาษาไทยสำหรับการติดตั้งและใช้งาน).
+- [Interactive Docs & Live Playground (English)](https://profile.jirachai.me/thai-baht-text-js/): Interactive forward converter + options, two-way TH → number parser, multi-language i18n preview, 6-digit grouping visualizer, and cheque preview.
+- [Interactive Docs & Live Playground (ภาษาไทย)](https://profile.jirachai.me/thai-baht-text-js/th/): เอกสารภาษาไทยและ Playground ทดลองแปลงไป-กลับและหลายภาษาแบบโต้ตอบ
+- [English README](https://github.com/antronic/thai-baht-text-js/blob/master/README.md) · [Thai README](https://github.com/antronic/thai-baht-text-js/blob/master/README.th.md)
 
 ## Packages & Source
 
-- [npm Package (`thai-baht-text`)](https://www.npmjs.com/package/thai-baht-text): CJS, ESM, UMD, minified bundle, and TypeScript declarations (`npm install thai-baht-text`).
-- [JSR Package (`@antronic/thai-baht-text`)](https://jsr.io/@antronic/thai-baht-text): Native TypeScript package for Deno, Bun, and Node.js (`npx jsr add @antronic/thai-baht-text`).
-- [Source Code (`src/thai-baht-text.ts`)](https://github.com/antronic/thai-baht-text-js/blob/master/src/thai-baht-text.ts): Single-file, zero-dependency TypeScript implementation (~240 lines).
-
-## Optional
-
-- [AI Coding Agent Guide (AGENTS.md)](https://github.com/antronic/thai-baht-text-js/blob/master/AGENTS.md): Repository architecture, invariants, and build/test commands for contributors and coding agents.
-- [GitHub Repository](https://github.com/antronic/thai-baht-text-js): Issues, releases, CI workflows, and examples.
-- [Sitemap](https://profile.jirachai.me/thai-baht-text-js/sitemap.xml): Bilingual URL index for search engines.
+- [npm Package (`thai-baht-text`)](https://www.npmjs.com/package/thai-baht-text) · [JSR Package (`@antronic/thai-baht-text`)](https://jsr.io/@antronic/thai-baht-text)
+- [AI Coding Agent Guide (AGENTS.md)](https://github.com/antronic/thai-baht-text-js/blob/master/AGENTS.md)
+- [GitHub Repository](https://github.com/antronic/thai-baht-text-js)
+- [Sitemap](https://profile.jirachai.me/thai-baht-text-js/sitemap.xml)

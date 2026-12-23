@@ -1007,8 +1007,9 @@ html[lang='th'] .section h2 {
 
 .pg-view-tabs {
   position: relative;
-  display: inline-grid;
-  grid-template-columns: 1fr 1fr;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
   background: var(--bg-subtle);
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -1017,20 +1018,7 @@ html[lang='th'] .section h2 {
 }
 
 .pg-view-thumb {
-  position: absolute;
-  top: 3px;
-  bottom: 3px;
-  left: 3px;
-  width: calc(50% - 3px);
-  border-radius: 7px;
-  background: var(--bg-elevated);
-  box-shadow: var(--shadow-sm);
-  transition: transform 0.28s var(--ease-spring);
-  pointer-events: none;
-}
-
-.pg-view-tabs[data-active='receipt'] .pg-view-thumb {
-  transform: translateX(100%);
+  display: none;
 }
 
 .pg-view-btn {
@@ -1042,14 +1030,123 @@ html[lang='th'] .section h2 {
   font-family: var(--font-sans);
   font-size: 0.76rem;
   font-weight: 600;
-  padding: 5px 12px;
+  padding: 5px 11px;
+  border-radius: 7px;
   cursor: pointer;
   white-space: nowrap;
-  transition: color 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .pg-view-btn[aria-selected='true'] {
   color: var(--text);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-sm);
+}
+
+/* v2.2.0 Playground options, i18n grid & two-way reverse panel */
+.pg-opts-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.pg-opt-select,
+.pg-opt-toggle {
+  border: 1px solid var(--line);
+  background: var(--bg-subtle);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 3px 8px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.pg-opt-toggle.is-on {
+  background: var(--teal-tint);
+  border-color: var(--teal);
+  color: var(--teal);
+  font-weight: 600;
+}
+
+.i18n-grid {
+  display: grid;
+  gap: 7px;
+}
+
+.i18n-row {
+  display: grid;
+  grid-template-columns: 82px 1fr;
+  gap: 10px;
+  align-items: baseline;
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 8px 11px;
+  font-size: 0.82rem;
+}
+
+.i18n-lang {
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  font-weight: 700;
+  color: var(--gold-deep);
+}
+
+.i18n-val {
+  color: var(--text);
+  word-break: break-word;
+}
+
+.reverse-box {
+  display: grid;
+  gap: 8px;
+}
+
+.reverse-input {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--bg-subtle);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  padding: 9px 12px;
+  border-radius: 9px;
+  outline: none;
+}
+
+.reverse-input:focus {
+  border-color: var(--line-strong);
+  box-shadow: 0 0 0 3px var(--gold-tint);
+}
+
+.reverse-out-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 9px 12px;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+}
+
+.reverse-out-val {
+  font-weight: 700;
+  color: var(--teal);
+  word-break: break-all;
+}
+
+.reverse-out-val.is-error {
+  color: var(--red);
+  font-weight: 500;
 }
 
 .pg-view-panel {

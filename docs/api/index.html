@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#fbf9f4" id="meta-theme-color" />
+  <title>API Reference (v2.2.0) — thai-baht-text | TypeScript &amp; JavaScript</title>
+  <meta name="description" content="Complete API reference for thai-baht-text v2.2.0 with runnable samples: ThaiBahtText, reverse parser (parseThaiBahtDecimal / parseThaiBahtText), plain Thai numbers, Thai numerals, QuickLRU cache, and EN/ZH/JA/LO i18n subpaths." />
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+  <meta name="author" content="Jirachai Chansivanon" />
+  <meta property="og:site_name" content="Thai Baht Text JS" />
+  <meta property="og:title" content="API Reference (v2.2.0) — thai-baht-text" />
+  <meta property="og:description" content="Signatures, options, error contracts, bundle sizes, and verified code samples for every tree-shakeable entrypoint in thai-baht-text v2.2.0." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://profile.jirachai.me/thai-baht-text-js/api/" />
+  <meta property="og:image" content="https://profile.jirachai.me/thai-baht-text-js/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Thai Baht Text JS API Reference — complete TypeScript and JavaScript documentation" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="th_TH" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="API Reference (v2.2.0) — thai-baht-text" />
+  <meta name="twitter:description" content="Every function, option, TypeScript type, error contract, and verified sample for thai-baht-text v2.2.0 (npm &amp; JSR)." />
+  <meta name="twitter:image" content="https://profile.jirachai.me/thai-baht-text-js/og-image.png" />
+  <meta name="twitter:image:alt" content="Thai Baht Text JS API Reference" />
+  <link rel="canonical" href="https://profile.jirachai.me/thai-baht-text-js/api/" />
+  <link rel="alternate" hreflang="en" href="https://profile.jirachai.me/thai-baht-text-js/api/" />
+  <link rel="alternate" hreflang="th" href="https://profile.jirachai.me/thai-baht-text-js/th/api/" />
+  <link rel="alternate" hreflang="x-default" href="https://profile.jirachai.me/thai-baht-text-js/api/" />
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="https://profile.jirachai.me/thai-baht-text-js/sitemap.xml" />
+  <link rel="alternate" type="text/markdown" title="LLMs concise index" href="https://profile.jirachai.me/thai-baht-text-js/llms.txt" />
+  <link rel="alternate" type="text/markdown" title="LLMs full documentation" href="https://profile.jirachai.me/thai-baht-text-js/llms-full.txt" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "@id": "https://profile.jirachai.me/thai-baht-text-js/api/#article",
+        "headline": "thai-baht-text v2.2.0 API Reference — TypeScript & JavaScript",
+        "description": "Complete API reference covering all 10 tree-shakeable entrypoints of thai-baht-text v2.2.0: ThaiBahtText, THBText, parseThaiBahtDecimal, parseThaiBahtText, parseThaiNumberText, ThaiNumberText, toThaiNumerals, fromThaiNumerals, createThaiBahtText, createCachedConverter, and i18n formatters for th, en, zh, ja, and lo.",
+        "url": "https://profile.jirachai.me/thai-baht-text-js/api/",
+        "inLanguage": "en",
+        "version": "2.2.0",
+        "dateModified": "2026-12-23",
+        "proficiencyLevel": "Beginner",
+        "author": {
+          "@type": "Person",
+          "name": "Jirachai Chansivanon",
+          "url": "https://github.com/antronic"
+        },
+        "about": {
+          "@type": "SoftwareSourceCode",
+          "@id": "https://profile.jirachai.me/thai-baht-text-js/#library",
+          "name": "thai-baht-text",
+          "version": "2.2.0",
+          "codeRepository": "https://github.com/antronic/thai-baht-text-js"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Thai Baht Text JS",
+            "item": "https://profile.jirachai.me/thai-baht-text-js/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "API Reference",
+            "item": "https://profile.jirachai.me/thai-baht-text-js/api/"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://profile.jirachai.me/thai-baht-text-js/api/#faq",
+        "inLanguage": "en",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How do I round past 2 decimal places or return 'ศูนย์บาทถ้วน' for zero in thai-baht-text?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Pass options to ThaiBahtText(input, { zeroText: 'ศูนย์บาทถ้วน', rounding: 'half-up' }). Supported rounding modes are 'truncate' (default), 'half-up', 'half-even', 'ceil', and 'floor'. Rounding is computed at the string level with exact carry into the integer baht part."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can thai-baht-text parse comma-formatted strings or Thai numerals (๐–๙)?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes via opt-in flags: pass { allowSeparators: true } to accept structurally valid ',' and '_' thousand separators (e.g. '1,250.50' or '1_000_000.50'), and { thaiNumerals: true } to accept Thai digits ๐–๙ (e.g. '๑๒๕๐.๕๐'). Both default to false so malformed strings still throw TypeError."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I convert Thai Baht words back into a number or exact decimal string?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Import from 'thai-baht-text/parse'. Use parseThaiBahtDecimal(text) for arbitrary-precision decimal strings (e.g. '10000000000000001'), parseThaiBahtText(text) for safe JS numbers (throws RangeError past MAX_SAFE_INTEGER unless allowUnsafeNumber: true), and parseThaiNumberText(text) for plain numbers with จุด. Pass { lenient: true } to accept parentheses, extra spaces, omitted ถ้วน, or ติดลบ."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do extra features like parse or i18n increase the root thai-baht-text bundle size?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. package.json sets sideEffects: false and ships 10 independent tree-shakeable subpaths (., ./parse, ./number, ./numerals, ./cache, ./i18n, ./i18n/en, ./i18n/zh, ./i18n/ja, ./i18n/lo). The standalone minified root UMD bundle (dist/thai-baht-text.min.js) is 1,496 B brotli, and the minified root ESM module alone is 387 B brotli."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I enable caching for high-throughput invoice batching or POS systems?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Import createThaiBahtText from 'thai-baht-text/cache' and pass { cache: true } or { cache: { maxSize: 2048, maxKeyLength: 64 } }. It captures formatting options once at creation time to prevent cross-option cache poisoning, uses a bounded 2-generation QuickLRU map, never caches thrown errors, and exposes .size and .clear()."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23eab308'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='system-ui,sans-serif' font-size='38' font-weight='800' fill='%2317150e'%3E%E0%B8%BF%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" /></noscript>
+  <link rel="stylesheet" href="../styles.css" />
+  <link rel="stylesheet" href="../api.css" />
+</head>
+<body>
+  <div id="progress-bar" class="progress-bar" aria-hidden="true"></div>
+
+  <header id="site-header" class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../">
+        <span class="brand-mark" aria-hidden="true">฿</span>
+        <span class="brand-name">Thai Baht Text JS</span>
+      </a>
+      <nav class="header-nav" aria-label="Primary navigation">
+        <a href="../#how-it-works">Pipeline</a>
+        <a href="../#install">Install</a>
+        <a href="../#rules">Rules</a>
+        <a href="./" class="active" aria-current="page">API Reference</a>
+      </nav>
+      <div class="header-actions">
+        <nav class="seg-toggle" data-active="en" aria-label="Language">
+          <span class="seg-thumb" aria-hidden="true"></span>
+          <a class="seg-btn" href="./" hreflang="en" lang="en" data-lang-link="en" aria-current="page">EN</a>
+          <a class="seg-btn" href="../th/api/" hreflang="th" lang="th" data-lang-link="th">ไทย</a>
+        </nav>
+        <button id="theme-toggle" type="button" class="icon-btn" aria-label="Toggle theme">
+          <svg class="theme-icon icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="theme-icon icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <a class="gh-link" href="https://github.com/antronic/thai-baht-text-js" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02A9.56 9.56 0 0 1 12 6.84c.85 0 1.71.11 2.51.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.95.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
+          <span>GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="api-hero">
+      <div class="api-hero-orb" aria-hidden="true"></div>
+      <div class="api-hero-inner">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../">Home</a>
+          <span class="bc-sep" aria-hidden="true">/</span>
+          <span aria-current="page">API Reference</span>
+          <span class="version-label mono">v2.2.0</span>
+        </nav>
+
+        <div class="api-hero-grid">
+          <div class="api-hero-copy">
+            <h1>API Reference</h1>
+            <p class="api-hero-lead">Complete TypeScript signatures, option tables, exact error contracts, and verified examples for every tree-shakeable entrypoint in <code>thai-baht-text</code>. Designed for fast human scanning and accurate AI retrieval.</p>
+          </div>
+          <div class="api-meta-strip" aria-label="Package summary">
+            <div class="api-meta-tile">
+              <div class="api-meta-val mono">10</div>
+              <div class="api-meta-lbl">tree-shakeable subpaths</div>
+            </div>
+            <div class="api-meta-tile">
+              <div class="api-meta-val mono">1,496 B</div>
+              <div class="api-meta-lbl">root UMD (brotli)</div>
+            </div>
+            <div class="api-meta-tile">
+              <div class="api-meta-val mono">5</div>
+              <div class="api-meta-lbl">locales (TH EN ZH JA LO)</div>
+            </div>
+            <div class="api-meta-tile">
+              <div class="api-meta-val mono">0 deps</div>
+              <div class="api-meta-lbl">Node ≥ 18 · Deno · Bun</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="api-toolbar" role="search" aria-label="Filter API reference">
+          <div class="api-search-row">
+            <svg class="api-search-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="api-search" class="api-search-input" type="search" placeholder="Search functions, options, errors, or locales (e.g. rounding, lenient, zh)…" aria-label="Search API reference" autocomplete="off" spellcheck="false" />
+            <span class="api-kbd" aria-hidden="true">/</span>
+            <button id="api-search-clear" type="button" class="api-clear-btn">Clear</button>
+          </div>
+          <div class="api-filter-bar" role="group" aria-label="Filter by module">
+            <button type="button" class="filter-pill is-active" data-filter="all">all</button>
+            <button type="button" class="filter-pill" data-filter="core">core</button>
+            <button type="button" class="filter-pill" data-filter="parse">./parse</button>
+            <button type="button" class="filter-pill" data-filter="number">./number</button>
+            <button type="button" class="filter-pill" data-filter="numerals">./numerals</button>
+            <button type="button" class="filter-pill" data-filter="cache">./cache</button>
+            <button type="button" class="filter-pill" data-filter="i18n">./i18n</button>
+            <span id="api-match-count" class="api-match-count">15 API items</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="docs-shell api-shell">
+      <nav class="toc" aria-label="API contents">
+        <p class="toc-group-label">Overview</p>
+        <ul class="toc-list">
+          <li><a href="#entrypoints">Entrypoints Matrix</a></li>
+          <li><a href="#imports">Import Styles</a></li>
+        </ul>
+        <p class="toc-group-label">Modules</p>
+        <ul class="toc-list">
+          <li><a href="#mod-core"><code>thai-baht-text</code></a></li>
+          <li><a href="#mod-parse"><code>./parse</code></a></li>
+          <li><a href="#mod-number"><code>./number</code></a></li>
+          <li><a href="#mod-numerals"><code>./numerals</code></a></li>
+          <li><a href="#mod-cache"><code>./cache</code></a></li>
+          <li><a href="#mod-i18n"><code>./i18n</code> &amp; locales</a></li>
+        </ul>
+        <p class="toc-group-label">Reference</p>
+        <ul class="toc-list">
+          <li><a href="#types">TypeScript Types</a></li>
+          <li><a href="#recipes">Production Recipes</a></li>
+          <li><a href="#errors">Errors &amp; Limits</a></li>
+          <li><a href="#faq">API FAQ</a></li>
+        </ul>
+      </nav>
+
+      <div class="docs-content">
+        <div id="api-empty" class="api-empty" role="status" aria-live="polite">
+          <p>No API entries matched your filter. Try searching for <code>rounding</code>, <code>lenient</code>, <code>cache</code>, or <code>zh</code>.</p>
+          <button id="api-empty-reset" type="button" class="btn btn-secondary">Reset filters</button>
+        </div>
+
+        <!-- ==================== ENTRYPOINTS MATRIX ==================== -->
+        <section id="entrypoints" class="section">
+          <h2>Entrypoints Matrix</h2>
+          <p class="section-intro">Every module ships dual ESM/CJS builds, TypeScript declarations, and zero runtime dependencies with <code>"sideEffects": false</code>. Only imported subpaths enter your bundle. Sizes below are measured directly from the compiled <code>dist/</code> output.</p>
+
+          <div class="table-wrap">
+            <table class="matrix-table">
+              <thead>
+                <tr>
+                  <th>npm Subpath</th>
+                  <th>JSR Import</th>
+                  <th>Primary Exports</th>
+                  <th>Min ESM (Raw / Gzip / Brotli)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><a class="matrix-link" href="#mod-core">thai-baht-text</a></td>
+                  <td><code>@antronic/thai-baht-text</code></td>
+                  <td><code>ThaiBahtText</code>, <code>THBText</code></td>
+                  <td class="matrix-size">685 / 455 / 387 B</td>
+                </tr>
+                <tr>
+                  <td><a class="matrix-link" href="#mod-parse">thai-baht-text/parse</a></td>
+                  <td><code>@antronic/thai-baht-text/parse</code></td>
+                  <td><code>parseThaiBahtDecimal</code>, <code>parseThaiBahtText</code>, <code>parseThaiNumberText</code></td>
+                  <td class="matrix-size">2,954 / 1,456 / 1,287 B</td>
+                </tr>
+                <tr>
+                  <td><a class="matrix-link" href="#mod-number">thai-baht-text/number</a></td>
+                  <td><code>@antronic/thai-baht-text/number</code></td>
+                  <td><code>ThaiNumberText</code></td>
+                  <td class="matrix-size">594 / 409 / 354 B</td>
+                </tr>
+                <tr>
+                  <td><a class="matrix-link" href="#mod-numerals">thai-baht-text/numerals</a></td>
+                  <td><code>@antronic/thai-baht-text/numerals</code></td>
+                  <td><code>toThaiNumerals</code>, <code>fromThaiNumerals</code></td>
+                  <td class="matrix-size">523 / 323 / 283 B</td>
+                </tr>
+                <tr>
+                  <td><a class="matrix-link" href="#mod-cache">thai-baht-text/cache</a></td>
+                  <td><code>@antronic/thai-baht-text/cache</code></td>
+                  <td><code>createThaiBahtText</code>, <code>createCachedConverter</code></td>
+                  <td class="matrix-size">1,540 / 686 / 610 B</td>
+                </tr>
+                <tr>
+                  <td><a class="matrix-link" href="#mod-i18n">thai-baht-text/i18n</a></td>
+                  <td><code>@antronic/thai-baht-text/i18n</code></td>
+                  <td><code>createI18nFormatter</code>, <code>thLocale</code></td>
+                  <td class="matrix-size">624 / 391 / 327 B</td>
+                </tr>
+                <tr>
+                  <td><a class="matrix-link" href="#fn-enBahtText">thai-baht-text/i18n/en</a></td>
+                  <td><code>@antronic/thai-baht-text/i18n/en</code></td>
+                  <td><code>enBahtText</code>, <code>enNumberText</code>, <code>enLocale</code></td>
+                  <td class="matrix-size">2,841 / 1,349 / 1,231 B</td>
+                </tr>
+                <tr>
+                  <td><a class="matrix-link" href="#fn-zhBahtText">thai-baht-text/i18n/zh</a></td>
+                  <td><code>@antronic/thai-baht-text/i18n/zh</code></td>
+                  <td><code>zhBahtText</code>, <code>zhNumberText</code>, <code>zhLocale</code></td>
+                  <td class="matrix-size">2,791 / 1,390 / 1,177 B</td>
+                </tr>
+                <tr>
+                  <td><a class="matrix-link" href="#fn-jaBahtText">thai-baht-text/i18n/ja</a></td>
+                  <td><code>@antronic/thai-baht-text/i18n/ja</code></td>
+                  <td><code>jaBahtText</code>, <code>jaNumberText</code>, <code>jaLocale</code></td>
+                  <td class="matrix-size">2,176 / 1,149 / 997 B</td>
+                </tr>
+                <tr>
+                  <td><a class="matrix-link" href="#fn-loBahtText">thai-baht-text/i18n/lo</a></td>
+                  <td><code>@antronic/thai-baht-text/i18n/lo</code></td>
+                  <td><code>loBahtText</code>, <code>loNumberText</code>, <code>loLocale</code></td>
+                  <td class="matrix-size">1,769 / 944 / 838 B</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="api-note is-teal">
+            <strong>Standalone browser UMD bundles (incl. shared helpers):</strong> <code>dist/thai-baht-text.min.js</code> (<strong>3,038 B</strong> raw / 1,690 B gzip / <strong>1,496 B</strong> brotli) exposes <code>ThaiBahtText</code> &amp; <code>THBText</code>; <code>dist/parse.min.js</code> (<strong>3,144 B</strong> raw / 1,593 B gzip / <strong>1,400 B</strong> brotli) exposes <code>parseThaiBahtText</code>, <code>parseThaiBahtDecimal</code>, &amp; <code>parseThaiNumberText</code>.
+          </div>
+        </section>
+
+        <!-- ==================== IMPORT STYLES ==================== -->
+        <section id="imports" class="section">
+          <h2>Quick Install &amp; Import Styles</h2>
+          <p class="section-intro">Works identically in Node.js (≥ 18), Deno, Bun, edge/serverless workers, and modern browsers.</p>
+          <div>
+            <div class="tabs" data-tab-group="imports" role="tablist" aria-label="Import styles">
+              <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab="esm">ESM / TS (npm)</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="cjs">CommonJS</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="jsr">JSR / Deno / Bun</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="cdn">Browser CDN</button>
+              <span class="tab-indicator" aria-hidden="true"></span>
+            </div>
+
+            <div class="tab-panel active" data-panel="esm">
+              <div class="code-card">
+                <div class="code-head"><span>npm install thai-baht-text</span><button type="button" class="copy-btn" data-copy-target="imp-esm">Copy</button></div>
+                <pre><code id="imp-esm" data-lang="ts">import ThaiBahtText, { THBText } from 'thai-baht-text'
+import { parseThaiBahtDecimal, parseThaiBahtText } from 'thai-baht-text/parse'
+import ThaiNumberText from 'thai-baht-text/number'
+import { toThaiNumerals, fromThaiNumerals } from 'thai-baht-text/numerals'
+import { createThaiBahtText } from 'thai-baht-text/cache'
+import { createI18nFormatter, thLocale } from 'thai-baht-text/i18n'
+import { enLocale } from 'thai-baht-text/i18n/en'</code></pre>
+              </div>
+            </div>
+
+            <div class="tab-panel" data-panel="cjs">
+              <div class="code-card">
+                <div class="code-head"><span>Node.js CommonJS</span><button type="button" class="copy-btn" data-copy-target="imp-cjs">Copy</button></div>
+                <pre><code id="imp-cjs" data-lang="js">const ThaiBahtText = require('thai-baht-text')
+const { THBText } = require('thai-baht-text')
+const { parseThaiBahtDecimal } = require('thai-baht-text/parse')
+const { createThaiBahtText } = require('thai-baht-text/cache')</code></pre>
+              </div>
+            </div>
+
+            <div class="tab-panel" data-panel="jsr">
+              <div class="code-card">
+                <div class="code-head"><span>npx jsr add @antronic/thai-baht-text</span><button type="button" class="copy-btn" data-copy-target="imp-jsr">Copy</button></div>
+                <pre><code id="imp-jsr" data-lang="ts">// Deno direct import or JSR-installed Bun/Node package
+import ThaiBahtText from 'jsr:@antronic/thai-baht-text'
+import { parseThaiBahtDecimal } from 'jsr:@antronic/thai-baht-text/parse'
+import { enBahtText } from 'jsr:@antronic/thai-baht-text/i18n/en'</code></pre>
+              </div>
+            </div>
+
+            <div class="tab-panel" data-panel="cdn">
+              <div class="code-card">
+                <div class="code-head"><span>UMD script tags (globalThis)</span><button type="button" class="copy-btn" data-copy-target="imp-cdn">Copy</button></div>
+                <pre><code id="imp-cdn" data-lang="html">&lt;script src="https://cdn.jsdelivr.net/npm/thai-baht-text@2/dist/thai-baht-text.min.js"&gt;&lt;/script&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/thai-baht-text@2/dist/parse.min.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  console.log(ThaiBahtText(10050))
+  // =&gt; 'หนึ่งหมื่นห้าสิบบาทถ้วน'
+  console.log(parseThaiBahtDecimal('หนึ่งหมื่นห้าสิบบาทถ้วน'))
+  // =&gt; '10050'
+&lt;/script&gt;</code></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== MODULE 1: CORE ==================== -->
+        <section id="mod-core" class="section api-module-section" data-section-module="core">
+          <div class="module-head">
+            <h2>Core Currency Converter</h2>
+            <div class="module-badges">
+              <span class="mod-pill is-gold">thai-baht-text</span>
+              <span class="mod-pill">1,496 B UMD br</span>
+            </div>
+          </div>
+          <p class="section-intro">Converts numbers, <code>BigInt</code>s, or base-10 numeric strings into Thai Baht currency wording (<code>บาท</code>, <code>ถ้วน</code>, <code>สตางค์</code>) using Royal Society of Thailand 6-digit grouping. Preserves arbitrary precision past <code>Number.MAX_SAFE_INTEGER</code> when passed as a string or <code>BigInt</code>.</p>
+
+          <article id="fn-ThaiBahtText" class="api-fn" data-module="core" data-search="ThaiBahtText currency baht satang rounding half-up half-even ceil floor truncate edRule royal tens-only zeroText allowSeparators thaiNumerals bigint">
+            <div class="fn-head">
+              <div class="fn-title-group">
+                <h3>ThaiBahtText(input, options?)</h3>
+                <button type="button" class="fn-anchor" data-copy-anchor="fn-ThaiBahtText" aria-label="Copy link to ThaiBahtText">#</button>
+                <span class="export-tag is-default">default</span>
+                <span class="export-tag is-named">named</span>
+              </div>
+              <span class="mod-pill">thai-baht-text</span>
+            </div>
+            <p class="fn-summary">Formats a finite number, <code>BigInt</code>, or decimal string as Thai Baht (or custom currency) wording. When <code>options</code> is omitted, v2.x defaults apply: zero and sub-satang values (<code>&lt; 0.01</code>) return <code>""</code>, and decimals past 2 places are truncated.</p>
+
+            <div class="sig-box">
+              <pre><code id="sig-core" data-lang="ts">export function ThaiBahtText(input: ThaiBahtInput, options?: ThaiBahtTextOptions): string</code></pre>
+              <button type="button" class="copy-btn" data-copy-target="sig-core">Copy</button>
+            </div>
+
+            <div class="api-subhead">Parameters &amp; Options (<code>ThaiBahtTextOptions</code>)</div>
+            <div class="param-table-wrap">
+              <table class="param-table">
+                <thead>
+                  <tr><th>Name</th><th>Type</th><th>Default</th><th>Description</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="param-name">input</td>
+                    <td class="param-type">string | number | bigint</td>
+                    <td class="param-default">required</td>
+                    <td>Finite number, <code>BigInt</code>, or decimal string (optional leading <code>+</code>/<code>-</code>, decimals, and scientific notation <code>e</code>/<code>E</code>).</td>
+                  </tr>
+                  <tr>
+                    <td class="param-name">options.zeroText</td>
+                    <td class="param-type">string</td>
+                    <td class="param-default">''</td>
+                    <td>Output when effective baht and satang evaluate to zero (e.g. <code>'ศูนย์บาทถ้วน'</code> for Excel parity and invoices).</td>
+                  </tr>
+                  <tr>
+                    <td class="param-name">options.rounding</td>
+                    <td class="param-type">'truncate' | 'half-up' | 'half-even' | 'ceil' | 'floor'</td>
+                    <td class="param-default">'truncate'</td>
+                    <td>Arbitrary-precision string-level rounding past 2 decimal places, carrying cleanly into integer baht (<code>0.999</code> → <code>หนึ่งบาทถ้วน</code>).</td>
+                  </tr>
+                  <tr>
+                    <td class="param-name">options.edRule</td>
+                    <td class="param-type">'royal' | 'tens-only'</td>
+                    <td class="param-default">'royal'</td>
+                    <td><code>'royal'</code> reads <code>101</code> as <code>หนึ่งร้อยเอ็ด</code>; <code>'tens-only'</code> reads <code>101</code> as <code>หนึ่งร้อยหนึ่ง</code>.</td>
+                  </tr>
+                  <tr>
+                    <td class="param-name">options.allowSeparators</td>
+                    <td class="param-type">boolean</td>
+                    <td class="param-default">false</td>
+                    <td>Accept structurally valid <code>,</code> and <code>_</code> thousand separators in string integer parts (e.g. <code>'1,250.50'</code>, <code>'1_000_000.50'</code>).</td>
+                  </tr>
+                  <tr>
+                    <td class="param-name">options.thaiNumerals</td>
+                    <td class="param-type">boolean</td>
+                    <td class="param-default">false</td>
+                    <td>Accept Thai digits <code>๐–๙</code> inside string inputs (e.g. <code>'๑๒๕๐.๕๐'</code>).</td>
+                  </tr>
+                  <tr>
+                    <td class="param-name">options.currency</td>
+                    <td class="param-type">ThaiCurrencyUnits</td>
+                    <td class="param-default">THB labels</td>
+                    <td>Override <code>primary</code> (<code>'บาท'</code>), <code>secondary</code> (<code>'สตางค์'</code>), <code>whole</code> (<code>'ถ้วน'</code>), or <code>negative</code> (<code>'ลบ'</code>).</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <dl class="rt-grid">
+              <div class="rt-item">
+                <dt>Returns</dt>
+                <dd><code>string</code> — Thai currency wording (or <code>options.zeroText</code> / <code>""</code> for zero).</dd>
+              </div>
+              <div class="rt-item">
+                <dt>Throws</dt>
+                <dd><code>TypeError</code> on invalid/non-finite input; <code>RangeError</code> if length &gt; 1000, <code>|exp|</code> &gt; 1000, or invalid <code>rounding</code>/<code>edRule</code>.</dd>
+              </div>
+            </dl>
+
+            <div class="code-card">
+              <div class="code-head"><span>Verified examples (all options)</span><button type="button" class="copy-btn" data-copy-target="ex-core">Copy</button></div>
+              <pre><code id="ex-core" data-lang="ts">import ThaiBahtText from 'thai-baht-text'
+
+// Default v2.x behavior
+ThaiBahtText(10050)                  // => 'หนึ่งหมื่นห้าสิบบาทถ้วน'
+ThaiBahtText(895.75)                 // => 'แปดร้อยเก้าสิบห้าบาทเจ็ดสิบห้าสตางค์'
+ThaiBahtText(-250.5)                 // => 'ลบสองร้อยห้าสิบบาทห้าสิบสตางค์'
+ThaiBahtText(0)                      // => ''
+ThaiBahtText(0.255)                  // => 'ยี่สิบห้าสตางค์' (truncated)
+
+// Arbitrary precision (string & BigInt)
+ThaiBahtText('9007199254740993')     // => 'เก้าพันเจ็ดล้านหนึ่งแสนเก้าหมื่นเก้าพันสองร้อยห้าสิบสี่ล้านเจ็ดแสนสี่หมื่นเก้าร้อยเก้าสิบสามบาทถ้วน'
+ThaiBahtText(9007199254740993n)      // => (exact same result)
+ThaiBahtText('10000000000000001')    // => 'หนึ่งหมื่นล้านล้านเอ็ดบาทถ้วน'
+
+// v2.2.0 options
+ThaiBahtText(0, { zeroText: 'ศูนย์บาทถ้วน' })          // => 'ศูนย์บาทถ้วน'
+ThaiBahtText(0.255, { rounding: 'half-up' })           // => 'ยี่สิบหกสตางค์'
+ThaiBahtText(0.245, { rounding: 'half-even' })         // => 'ยี่สิบสี่สตางค์'
+ThaiBahtText(0.255, { rounding: 'half-even' })         // => 'ยี่สิบหกสตางค์'
+ThaiBahtText(0.251, { rounding: 'ceil' })              // => 'ยี่สิบหกสตางค์'
+ThaiBahtText(-0.251, { rounding: 'floor' })            // => 'ลบยี่สิบหกสตางค์'
+ThaiBahtText(0.999, { rounding: 'half-up' })           // => 'หนึ่งบาทถ้วน'
+ThaiBahtText(101, { edRule: 'tens-only' })             // => 'หนึ่งร้อยหนึ่งบาทถ้วน'
+ThaiBahtText('1,250.50', { allowSeparators: true })    // => 'หนึ่งพันสองร้อยห้าสิบบาทห้าสิบสตางค์'
+ThaiBahtText('1_000_000.50', { allowSeparators: true }) // => 'หนึ่งล้านบาทห้าสิบสตางค์'
+ThaiBahtText('๑๒๕๐.๕๐', { thaiNumerals: true })        // => 'หนึ่งพันสองร้อยห้าสิบบาทห้าสิบสตางค์'
+ThaiBahtText(100.5, {
+  currency: { primary: 'ดอลลาร์สหรัฐ', secondary: 'เซนต์' },
+})                                                     // => 'หนึ่งร้อยดอลลาร์สหรัฐห้าสิบเซนต์'</code></pre>
+            </div>
+          </article>
+
+          <article id="fn-THBText" class="api-fn" data-module="core" data-search="THBText legacy v1 alias ThaiBahtText">
+            <div class="fn-head">
+              <div class="fn-title-group">
+                <h3>THBText</h3>
+                <button type="button" class="fn-anchor" data-copy-anchor="fn-THBText" aria-label="Copy link to THBText">#</button>
+                <span class="export-tag is-alias">alias</span>
+              </div>
+              <span class="mod-pill">thai-baht-text</span>
+            </div>
+            <p class="fn-summary">Legacy v1 alias pointing to the exact same function reference as <code>ThaiBahtText</code> (<code>THBText === ThaiBahtText</code>).</p>
+            <div class="sig-box">
+              <pre><code id="sig-thb" data-lang="ts">export const THBText: typeof ThaiBahtText</code></pre>
+              <button type="button" class="copy-btn" data-copy-target="sig-thb">Copy</button>
+            </div>
+            <div class="code-card">
+              <div class="code-head"><span>Example</span><button type="button" class="copy-btn" data-copy-target="ex-thb">Copy</button></div>
+              <pre><code id="ex-thb" data-lang="ts">import ThaiBahtText, { THBText } from 'thai-baht-text'
+
+THBText === ThaiBahtText // => true
+THBText('895.75')        // => 'แปดร้อยเก้าสิบห้าบาทเจ็ดสิบห้าสตางค์'</code></pre>
+            </div>
+          </article>
+        </section>
+
+        <!-- ==================== MODULE 2: PARSE ==================== -->
+        <section id="mod-parse" class="section api-module-section" data-section-module="parse">
+          <div class="module-head">
+            <h2>Reverse Parser (Thai Words → Number)</h2>
+            <div class="module-badges">
+              <span class="mod-pill is-gold">thai-baht-text/parse</span>
+              <span class="mod-pill">1,400 B UMD br</span>
+              <span class="mod-pill is-teal">O(n) zero-regex</span>
+            </div>
+          </div>
+          <p class="section-intro">Parses Thai Baht wording or plain Thai number text back into exact canonical decimal strings or safe JavaScript numbers. Ideal for cheque/invoice OCR verification, audit checks, and round-trip testing.</p>
+
+          <article id="fn-parseThaiBahtDecimal" class="api-fn" data-module="parse" data-search="parseThaiBahtDecimal reverse parse decimal string arbitrary precision lenient cheque ocr">
+            <div class="fn-head">
+              <div class="fn-title-group">
+                <h3>parseThaiBahtDecimal(input, options?)</h3>
+                <button type="button" class="fn-anchor" data-copy-anchor="fn-parseThaiBahtDecimal" aria-label="Copy link to parseThaiBahtDecimal">#</button>
+                <span class="export-tag is-named">named</span>
+              </div>
+              <span class="mod-pill">thai-baht-text/parse</span>
+            </div>
+            <p class="fn-summary">Converts Thai Baht currency wording into an exact canonical decimal string with no IEEE-754 precision limit (safe well beyond <code>Number.MAX_SAFE_INTEGER</code>).</p>
+            <div class="sig-box">
+              <pre><code id="sig-pdec" data-lang="ts">export function parseThaiBahtDecimal(
+  input: string,
+  options?: Omit&lt;ParseThaiBahtOptions, 'allowUnsafeNumber'&gt;,
+): string</code></pre>
+              <button type="button" class="copy-btn" data-copy-target="sig-pdec">Copy</button>
+            </div>
+            <div class="param-table-wrap">
+              <table class="param-table">
+                <thead>
+                  <tr><th>Name</th><th>Type</th><th>Default</th><th>Description</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="param-name">input</td>
+                    <td class="param-type">string</td>
+                    <td class="param-default">required</td>
+                    <td>Thai Baht wording (max 5,000 UTF-16 code units).</td>
+                  </tr>
+                  <tr>
+                    <td class="param-name">options.lenient</td>
+                    <td class="param-type">boolean</td>
+                    <td class="param-default">false</td>
+                    <td>Strips internal spaces &amp; outer <code>(...)</code>, allows omitted <code>ถ้วน</code>, colloquial <code>ติดลบ</code>, <code>ร้อยบาท</code>, <code>ล้านบาท</code>, <code>หนึ่งร้อยหนึ่ง</code>, and <code>ยี่สิบหนึ่ง</code>.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <dl class="rt-grid">
+              <div class="rt-item"><dt>Returns</dt><dd><code>string</code> — Canonical decimal string (e.g. <code>'10050'</code>, <code>'-250.50'</code>, <code>'10000000000000001'</code>).</dd></div>
+              <div class="rt-item"><dt>Throws</dt><dd><code>TypeError: Invalid Thai Baht text.</code> or <code>RangeError: Input &gt; 5000 chars.</code></dd></div>
+            </dl>
+            <div class="code-card">
+              <div class="code-head"><span>Verified examples</span><button type="button" class="copy-btn" data-copy-target="ex-pdec">Copy</button></div>
+              <pre><code id="ex-pdec" data-lang="ts">import { parseThaiBahtDecimal } from 'thai-baht-text/parse'
+
+parseThaiBahtDecimal('หนึ่งหมื่นห้าสิบบาทถ้วน')        // => '10050'
+parseThaiBahtDecimal('หนึ่งหมื่นล้านล้านเอ็ดบาทถ้วน')   // => '10000000000000001'
+parseThaiBahtDecimal('(หนึ่งร้อยบาท)', { lenient: true })       // => '100'
+parseThaiBahtDecimal('ติดลบ หนึ่งพันบาท', { lenient: true })   // => '-1000'</code></pre>
+            </div>
+          </article>
+
+          <article id="fn-parseThaiBahtText" class="api-fn" data-module="parse" data-search="parseThaiBahtText reverse parse number allowUnsafeNumber lenient MAX_SAFE_INTEGER">
+            <div class="fn-head">
+              <div class="fn-title-group">
+                <h3>parseThaiBahtText(input, options?)</h3>
+                <button type="button" class="fn-anchor" data-copy-anchor="fn-parseThaiBahtText" aria-label="Copy link to parseThaiBahtText">#</button>
+                <span class="export-tag is-default">default</span>
+                <span class="export-tag is-named">named</span>
+              </div>
+              <span class="mod-pill">thai-baht-text/parse</span>
+            </div>
+            <p class="fn-summary">Converts Thai Baht wording into a JavaScript <code>number</code>. Guards against silent IEEE-754 rounding by throwing <code>RangeError</code> past safe integer or satang precision unless opted out.</p>
+            <div class="sig-box">
+              <pre><code id="sig-pnum" data-lang="ts">export function parseThaiBahtText(input: string, options?: ParseThaiBahtOptions): number</code></pre>
+              <button type="button" class="copy-btn" data-copy-target="sig-pnum">Copy</button>
+            </div>
+            <div class="param-table-wrap">
+              <table class="param-table">
+                <thead>
+                  <tr><th>Name</th><th>Type</th><th>Default</th><th>Description</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="param-name">options.lenient</td>
+                    <td class="param-type">boolean</td>
+                    <td class="param-default">false</td>
+                    <td>Same real-world cheque/OCR relaxation as <code>parseThaiBahtDecimal</code>.</td>
+                  </tr>
+                  <tr>
+                    <td class="param-name">options.allowUnsafeNumber</td>
+                    <td class="param-type">boolean</td>
+                    <td class="param-default">false</td>
+                    <td>Allow lossy conversion past <code>Number.MAX_SAFE_INTEGER</code> instead of throwing <code>RangeError</code>.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <dl class="rt-grid">
+              <div class="rt-item"><dt>Returns</dt><dd><code>number</code> — Safe finite JavaScript number.</dd></div>
+              <div class="rt-item"><dt>Throws</dt><dd><code>TypeError</code> on malformed wording; <code>RangeError</code> past safe precision (unless <code>allowUnsafeNumber: true</code>) or &gt; 5,000 chars.</dd></div>
+            </dl>
+            <div class="code-card">
+              <div class="code-head"><span>Verified examples</span><button type="button" class="copy-btn" data-copy-target="ex-pnum">Copy</button></div>
+              <pre><code id="ex-pnum" data-lang="ts">import parseThaiBahtText from 'thai-baht-text/parse'
+
+parseThaiBahtText('ลบสองร้อยห้าสิบบาทห้าสิบสตางค์')
+// => -250.5
+
+parseThaiBahtText('หนึ่งหมื่นล้านล้านเอ็ดบาทถ้วน')
+// throws RangeError: Exceeds safe JS number precision; use parseThaiBahtDecimal().
+
+parseThaiBahtText('หนึ่งหมื่นล้านล้านเอ็ดบาทถ้วน', { allowUnsafeNumber: true })
+// => 10000000000000000 (lossy IEEE-754)</code></pre>
+            </div>
+          </article>
+
+          <article id="fn-parseThaiNumberText" class="api-fn" data-module="parse" data-search="parseThaiNumberText plain number decimal จุด lenient">
+            <div class="fn-head">
+              <div class="fn-title-group">
+                <h3>parseThaiNumberText(input, options?)</h3>
+                <button type="button" class="fn-anchor" data-copy-anchor="fn-parseThaiNumberText" aria-label="Copy link to parseThaiNumberText">#</button>
+                <span class="export-tag is-named">named</span>
+              </div>
+              <span class="mod-pill">thai-baht-text/parse</span>
+            </div>
+            <p class="fn-summary">Parses plain unitless Thai number wording (with digit-by-digit decimals after <code>จุด</code>) into an exact canonical decimal string.</p>
+            <div class="sig-box">
+              <pre><code id="sig-pplain" data-lang="ts">export function parseThaiNumberText(
+  input: string,
+  options?: Omit&lt;ParseThaiBahtOptions, 'allowUnsafeNumber'&gt;,
+): string</code></pre>
+              <button type="button" class="copy-btn" data-copy-target="sig-pplain">Copy</button>
+            </div>
+            <dl class="rt-grid">
+              <div class="rt-item"><dt>Returns</dt><dd><code>string</code> — Preserves trailing fractional zeros (e.g. <code>'100.50'</code>).</dd></div>
+              <div class="rt-item"><dt>Throws</dt><dd><code>TypeError: Invalid Thai number text.</code> (rejects non-digit words after <code>จุด</code>, e.g. <code>'สิบจุดยี่สิบ'</code>) or <code>RangeError</code>.</dd></div>
+            </dl>
+            <div class="code-card">
+              <div class="code-head"><span>Verified examples</span><button type="button" class="copy-btn" data-copy-target="ex-pplain">Copy</button></div>
+              <pre><code id="ex-pplain" data-lang="ts">import { parseThaiNumberText } from 'thai-baht-text/parse'
+
+parseThaiNumberText('หนึ่งร้อยจุดห้าศูนย์')         // => '100.50'
+parseThaiNumberText('ลบสามจุดหนึ่งสี่หนึ่งห้าเก้า') // => '-3.14159'</code></pre>
+            </div>
+          </article>
+        </section>
+
+        <!-- ==================== MODULE 3: NUMBER ==================== -->
+        <section id="mod-number" class="section api-module-section" data-section-module="number">
+          <div class="module-head">
+            <h2>Plain Thai Number Reader</h2>
+            <div class="module-badges">
+              <span class="mod-pill is-gold">thai-baht-text/number</span>
+              <span class="mod-pill">354 B br</span>
+            </div>
+          </div>
+          <p class="section-intro">Reads numbers, <code>BigInt</code>s, and decimals in Thai without currency units (<code>บาท</code> / <code>สตางค์</code>). Zero renders as <code>'ศูนย์'</code> and decimals are read digit-by-digit after <code>จุด</code>.</p>
+
+          <article id="fn-ThaiNumberText" class="api-fn" data-module="number" data-search="ThaiNumberText plain number decimal จุด negativeText decimalPointText edRule allowSeparators thaiNumerals">
+            <div class="fn-head">
+              <div class="fn-title-group">
+                <h3>ThaiNumberText(input, options?)</h3>
+                <button type="button" class="fn-anchor" data-copy-anchor="fn-ThaiNumberText" aria-label="Copy link to ThaiNumberText">#</button>
+                <span class="export-tag is-default">default</span>
+                <span class="export-tag is-named">named</span>
+              </div>
+              <span class="mod-pill">thai-baht-text/number</span>
+            </div>
+            <p class="fn-summary">Converts any valid numeric input into plain Thai wording with customizable negative prefix and decimal point word.</p>
+            <div class="sig-box">
+              <pre><code id="sig-num" data-lang="ts">export function ThaiNumberText(input: ThaiBahtInput, options?: ThaiNumberTextOptions): string</code></pre>
+              <button type="button" class="copy-btn" data-copy-target="sig-num">Copy</button>
+            </div>
+            <div class="param-table-wrap">
+              <table class="param-table">
+                <thead>
+                  <tr><th>Name</th><th>Type</th><th>Default</th><th>Description</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td class="param-name">options.edRule</td><td class="param-type">'royal' | 'tens-only'</td><td class="param-default">'royal'</td><td>Digit <code>1</code> reading rule after higher digits.</td></tr>
+                  <tr><td class="param-name">options.allowSeparators</td><td class="param-type">boolean</td><td class="param-default">false</td><td>Accept valid <code>,</code> / <code>_</code> separators in string integer parts.</td></tr>
+                  <tr><td class="param-name">options.thaiNumerals</td><td class="param-type">boolean</td><td class="param-default">false</td><td>Accept Thai digits <code>๐–๙</code> in string inputs.</td></tr>
+                  <tr><td class="param-name">options.negativeText</td><td class="param-type">string</td><td class="param-default">'ลบ'</td><td>Prefix for non-zero negative values.</td></tr>
+                  <tr><td class="param-name">options.decimalPointText</td><td class="param-type">string</td><td class="param-default">'จุด'</td><td>Word inserted before digit-by-digit decimals.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="code-card">
+              <div class="code-head"><span>Verified examples</span><button type="button" class="copy-btn" data-copy-target="ex-num">Copy</button></div>
+              <pre><code id="ex-num" data-lang="ts">import ThaiNumberText from 'thai-baht-text/number'
+
+ThaiNumberText(0)                                    // => 'ศูนย์'
+ThaiNumberText('100.50')                             // => 'หนึ่งร้อยจุดห้าศูนย์'
+ThaiNumberText(-3.14159)                             // => 'ลบสามจุดหนึ่งสี่หนึ่งห้าเก้า'
+ThaiNumberText('๑๐๐.๕๐', { thaiNumerals: true })     // => 'หนึ่งร้อยจุดห้าศูนย์'</code></pre>
+            </div>
+          </article>
+        </section>
+
+        <!-- ==================== MODULE 4: NUMERALS ==================== -->
+        <section id="mod-numerals" class="section api-module-section" data-section-module="numerals">
+          <div class="module-head">
+            <h2>Arabic ↔ Thai Numeral Conversion</h2>
+            <div class="module-badges">
+              <span class="mod-pill is-gold">thai-baht-text/numerals</span>
+              <span class="mod-pill">283 B br</span>
+            </div>
+          </div>
+          <p class="section-intro">Fast character-code helpers mapping ASCII digits (<code>0–9</code>) and Thai digits (<code>๐–๙</code>) without touching punctuation, letters, or whitespace.</p>
+
+          <article id="fn-toThaiNumerals" class="api-fn" data-module="numerals" data-search="toThaiNumerals thai digits ๐-๙ arabic convert">
+            <div class="fn-head">
+              <div class="fn-title-group">
+                <h3>toThaiNumerals(input)</h3>
+                <button type="button" class="fn-anchor" data-copy-anchor="fn-toThaiNumerals" aria-label="Copy link to toThaiNumerals">#</button>
+                <span class="export-tag is-named">named</span>
+              </div>
+              <span class="mod-pill">thai-baht-text/numerals</span>
+            </div>
+            <p class="fn-summary">Converts every ASCII digit (<code>0–9</code>) in a string, finite number, or <code>BigInt</code> to Thai numerals (<code>๐–๙</code>).</p>
+            <div class="sig-box">
+              <pre><code id="sig-tonum" data-lang="ts">export function toThaiNumerals(input: string | number | bigint): string</code></pre>
+              <button type="button" class="copy-btn" data-copy-target="sig-tonum">Copy</button>
+            </div>
+            <div class="code-card">
+              <div class="code-head"><span>Verified examples</span><button type="button" class="copy-btn" data-copy-target="ex-tonum">Copy</button></div>
+              <pre><code id="ex-tonum" data-lang="ts">import { toThaiNumerals } from 'thai-baht-text/numerals'
+
+toThaiNumerals('1,250.50 บาท') // => '๑,๒๕๐.๕๐ บาท'
+toThaiNumerals(2569)           // => '๒๕๖๙'</code></pre>
+            </div>
+          </article>
+
+          <article id="fn-fromThaiNumerals" class="api-fn" data-module="numerals" data-search="fromThaiNumerals thai digits ๐-๙ arabic convert">
+            <div class="fn-head">
+              <div class="fn-title-group">
+                <h3>fromThaiNumerals(input)</h3>
+                <button type="button" class="fn-anchor" data-copy-anchor="fn-fromThaiNumerals" aria-label="Copy link to fromThaiNumerals">#</button>
+                <span class="export-tag is-named">named</span>
+              </div>
+              <span class="mod-pill">thai-baht-text/numerals</span>
+            </div>
+            <p class="fn-summary">Converts Thai numerals (<code>๐–๙</code>) in a string back to ASCII digits (<code>0–9</code>), leaving all other characters unchanged.</p>
+            <div class="sig-box">
+              <pre><code id="sig-fromnum" data-lang="ts">export function fromThaiNumerals(input: string): string</code></pre>
+              <button type="button" class="copy-btn" data-copy-target="sig-fromnum">Copy</button>
+            </div>
+            <div class="code-card">
+              <div class="code-head"><span>Verified examples</span><button type="button" class="copy-btn" data-copy-target="ex-fromnum">Copy</button></div>
+              <pre><code id="ex-fromnum" data-lang="ts">import { fromThaiNumerals } from 'thai-baht-text/numerals'
+
+fromThaiNumerals('๑,๒๕๐.๕๐ บาท') // => '1,250.50 บาท'</code></pre>
+            </div>
+          </article>
+        </section>
+
+        <!-- ==================== MODULE 5: CACHE ==================== -->
+        <section id="mod-cache" class="section api-module-section" data-section-module="cache">
+          <div class="module-head">
+            <h2>Bounded QuickLRU Cache &amp; Bound Formatters</h2>
+            <div class="module-badges">
+              <span class="mod-pill is-gold">thai-baht-text/cache</span>
+              <span class="mod-pill">610 B br</span>
+              <span class="mod-pill is-teal">zero global state</span>
+            </div>
+          </div>
+          <p class="section-intro">Opt-in, isolated 2-generation QuickLRU cache factories for skewed or repeating workloads (POS, ERP, batch invoicing). Every instance captures options at creation time to prevent cross-option cache poisoning and never caches thrown errors.</p>
+
+          <article id="fn-createThaiBahtText" class="api-fn" data-module="cache" data-search="createThaiBahtText cache QuickLRU maxSize maxKeyLength clear size options-bound formatter">
+            <div class="fn-head">
+              <div class="fn-title-group">
+                <h3>createThaiBahtText(options?)</h3>
+                <button type="button" class="fn-anchor" data-copy-anchor="fn-createThaiBahtText" aria-label="Copy link to createThaiBahtText">#</button>
+                <span class="export-tag is-default">default</span>
+                <span class="export-tag is-named">named</span>
+              </div>
+              <span class="mod-pill">thai-baht-text/cache</span>
+            </div>
+            <p class="fn-summary">Returns an options-bound formatter with optional bounded caching, plus <code>.size</code> getter and <code>.clear()</code> method.</p>
+            <div class="sig-box">
+              <pre><code id="sig-ctbt" data-lang="ts">export function createThaiBahtText(options?: CreateThaiBahtTextOptions): ThaiBahtTextFormatter</code></pre>
+              <button type="button" class="copy-btn" data-copy-target="sig-ctbt">Copy</button>
+            </div>
+            <div class="param-table-wrap">
+              <table class="param-table">
+                <thead>
+                  <tr><th>Name</th><th>Type</th><th>Default</th><th>Description</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td class="param-name">options</td><td class="param-type">ThaiBahtTextOptions</td><td class="param-default">undefined</td><td>Any option from <code>ThaiBahtText</code>, frozen once at construction time.</td></tr>
+                  <tr><td class="param-name">options.cache</td><td class="param-type">boolean | CacheOptions</td><td class="param-default">false</td><td><code>true</code> enables default QuickLRU limits (<code>maxSize: 1024</code>, <code>maxKeyLength: 64</code>).</td></tr>
+                  <tr><td class="param-name">cache.maxSize</td><td class="param-type">number</td><td class="param-default">1024</td><td>Maximum cached entries across 2 generations (finite integer ≥ 1).</td></tr>
+                  <tr><td class="param-name">cache.maxKeyLength</td><td class="param-type">number</td><td class="param-default">64</td><td>Skips caching strings/BigInts whose string length exceeds this cap (finite integer ≥ 0).</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="code-card">
+              <div class="code-head"><span>Verified example</span><button type="button" class="copy-btn" data-copy-target="ex-ctbt">Copy</button></div>
+              <pre><code id="ex-ctbt" data-lang="ts">import { createThaiBahtText } from 'thai-baht-text/cache'
+
+const formatInvoice = createThaiBahtText({
+  zeroText: 'ศูนย์บาทถ้วน',
+  rounding: 'half-up',
+  cache: { maxSize: 1024 },
+})
+
+formatInvoice(0.255) // => 'ยี่สิบหกสตางค์'
+formatInvoice(0)     // => 'ศูนย์บาทถ้วน'
+formatInvoice.size   // => 2
+formatInvoice.clear()
+formatInvoice.size   // => 0</code></pre>
+            </div>
+          </article>
+
+          <article id="fn-createCachedConverter" class="api-fn" data-module="cache" data-search="createCachedConverter generic cache QuickLRU wrapper">
+            <div class="fn-head">
+              <div class="fn-title-group">
+                <h3>createCachedConverter(converter, options?)</h3>
+                <button type="button" class="fn-anchor" data-copy-anchor="fn-createCachedConverter" aria-label="Copy link to createCachedConverter">#</button>
+                <span class="export-tag is-named">named</span>
+              </div>
+              <span class="mod-pill">thai-baht-text/cache</span>
+            </div>
+            <p class="fn-summary">Generic helper that wraps any pure single-argument converter (including <code>enBahtText</code>, <code>zhBahtText</code>, or <code>parseThaiBahtDecimal</code>) with the same bounded 2-generation QuickLRU cache.</p>
+            <div class="sig-box">
+              <pre><code id="sig-ccc" data-lang="ts">export function createCachedConverter&lt;TInput extends string | number | bigint, TOutput&gt;(
+  converter: (input: TInput) =&gt; TOutput,
+  options?: CacheOptions,
+): CachedConverter&lt;TInput, TOutput&gt;</code></pre>
+              <button type="button" class="copy-btn" data-copy-target="sig-ccc">Copy</button>
+            </div>
+            <div class="code-card">
+              <div class="code-head"><span>Verified example</span><button type="button" class="copy-btn" data-copy-target="ex-ccc">Copy</button></div>
+              <pre><code id="ex-ccc" data-lang="ts">import ThaiBahtText from 'thai-baht-text'
+import { createCachedConverter } from 'thai-baht-text/cache'
+
+const cached = createCachedConverter((x) => ThaiBahtText(x), {
+  maxSize: 128,
+  maxKeyLength: 32,
+})
+cached(10050) // => 'หนึ่งหมื่นห้าสิบบาทถ้วน'
+cached.size   // => 1</code></pre>
+            </div>
+          </article>
+        </section>
+
+        <!-- ==================== MODULE 6: I18N ==================== -->
+        <section id="mod-i18n" class="section api-module-section" data-section-module="i18n">
+          <div class="module-head">
+            <h2>Multi-Language Formatters (i18n)</h2>
+            <div class="module-badges">
+              <span class="mod-pill is-gold">thai-baht-text/i18n/*</span>
+              <span class="mod-pill">th · en · zh · ja · lo</span>
+            </div>
+          </div>
+          <p class="section-intro">Pure, stateless dispatcher with explicit locale-pack imports so unused languages never enter your bundle. Each locale pack can also be imported standalone.</p>
+
+          <article id="fn-createI18nFormatter" class="api-fn" data-module="i18n" data-search="createI18nFormatter thLocale CurrencyLocalePack multi-language dispatcher format.number locales">
+            <div class="fn-head">
+              <div class="fn-title-group">
+                <h3>createI18nFormatter(locales)</h3>
+                <button type="button" class="fn-anchor" data-copy-anchor="fn-createI18nFormatter" aria-label="Copy link to createI18nFormatter">#</button>
+                <span class="export-tag is-default">default</span>
+                <span class="export-tag is-named">named</span>
+              </div>
+              <span class="mod-pill">thai-baht-text/i18n</span>
+            </div>
+            <p class="fn-summary">Builds a strongly-typed formatter dispatching <code>format(input, locale, options?)</code> and <code>format.number(input, locale, options?)</code> across only the locale packs you pass in. Also exports <code>thLocale</code>.</p>
+            <div class="sig-box">
+              <pre><code id="sig-i18n" data-lang="ts">export function createI18nFormatter&lt;
+  TMap extends Record&lt;string, CurrencyLocalePack&lt;any, any&gt;&gt;,
+&gt;(locales: TMap): I18nFormatter&lt;TMap&gt;</code></pre>
+              <button type="button" class="copy-btn" data-copy-target="sig-i18n">Copy</button>
+            </div>
+            <div class="code-card">
+              <div class="code-head"><span>Verified example</span><button type="button" class="copy-btn" data-copy-target="ex-i18n">Copy</button></div>
+              <pre><code id="ex-i18n" data-lang="ts">import { createI18nFormatter, thLocale } from 'thai-baht-text/i18n'
+import { enLocale } from 'thai-baht-text/i18n/en'
+import { zhLocale } from 'thai-baht-text/i18n/zh'
+import { jaLocale } from 'thai-baht-text/i18n/ja'
+import { loLocale } from 'thai-baht-text/i18n/lo'
+
+const fmt = createI18nFormatter({
+  th: thLocale,
+  en: enLocale,
+  zh: zhLocale,
+  ja: jaLocale,
+  lo: loLocale,
+})
+
+fmt.locales            // => ['th', 'en', 'zh', 'ja', 'lo']
+fmt(10050, 'en')       // => 'Ten Thousand Fifty Baht Only'
+fmt.number(100.5, 'lo') // => 'ໜຶ່ງຮ້ອຍຈຸດຫ້າ'</code></pre>
+            </div>
+          </article>
+
+          <article id="fn-enBahtText" class="api-fn" data-module="i18n" data-search="enBahtText enNumberText enLocale English britishAnd hyphenate caseStyle vigintillion Dollar Cent">
+            <div class="fn-head">
+              <div class="fn-title-group">
+                <h3>enBahtText / enNumberText / enLocale</h3>
+                <button type="button" class="fn-anchor" data-copy-anchor="fn-enBahtText" aria-label="Copy link to enBahtText">#</button>
+                <span class="export-tag is-default">default</span>
+                <span class="export-tag is-named">named</span>
+              </div>
+              <span class="mod-pill">thai-baht-text/i18n/en</span>
+            </div>
+            <p class="fn-summary">English 3-digit short-scale wording up to <code>10⁶³</code> (66 integer digits / vigintillion). Supports singular/plural custom currencies (e.g. Dollar/Dollars), British <code>"and"</code>, hyphenation, and <code>caseStyle</code>.</p>
+            <div class="param-table-wrap">
+              <table class="param-table">
+                <thead>
+                  <tr><th>Option</th><th>Type</th><th>Default</th><th>Notes</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td class="param-name">caseStyle</td><td class="param-type">'title' | 'sentence' | 'lower' | 'upper'</td><td class="param-default">'title'</td><td>Transforms output casing.</td></tr>
+                  <tr><td class="param-name">britishAnd</td><td class="param-type">boolean</td><td class="param-default">false</td><td>Inserts British <code>"and"</code> before trailing tens/ones.</td></tr>
+                  <tr><td class="param-name">hyphenate</td><td class="param-type">boolean</td><td class="param-default">true</td><td><code>'Twenty-Five'</code> vs <code>'Twenty Five'</code>.</td></tr>
+                  <tr><td class="param-name">zeroText</td><td class="param-type">string</td><td class="param-default">'Zero Baht Only'</td><td>Explicit override (pass <code>''</code> to match Thai v2.x empty zero).</td></tr>
+                  <tr><td class="param-name">currency</td><td class="param-type">EnCurrencyUnits</td><td class="param-default">Baht/Satang</td><td><code>primary</code>, <code>primaryPlural</code>, <code>secondary</code>, <code>secondaryPlural</code>, <code>whole</code>, <code>negative</code>, <code>conjunction</code>.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="code-card">
+              <div class="code-head"><span>Verified examples</span><button type="button" class="copy-btn" data-copy-target="ex-en">Copy</button></div>
+              <pre><code id="ex-en" data-lang="ts">import { enBahtText, enNumberText } from 'thai-baht-text/i18n/en'
+
+enBahtText(10050)
+// => 'Ten Thousand Fifty Baht Only'
+enBahtText(0)
+// => 'Zero Baht Only'
+enBahtText(125.5, { britishAnd: true, caseStyle: 'lower' })
+// => 'one hundred and twenty-five baht and fifty satang'
+enBahtText(1234.56, { britishAnd: true })
+// => 'One Thousand Two Hundred and Thirty-Four Baht and Fifty-Six Satang'
+enBahtText(1.01, {
+  currency: { primary: 'Dollar', primaryPlural: 'Dollars', secondary: 'Cent', secondaryPlural: 'Cents' },
+})
+// => 'One Dollar and One Cent'
+enBahtText(42.5, {
+  currency: { primary: 'Dollar', primaryPlural: 'Dollars', secondary: 'Cent', secondaryPlural: 'Cents' },
+})
+// => 'Forty-Two Dollars and Fifty Cents'
+enNumberText('100.50')
+// => 'One Hundred Point Five Zero'</code></pre>
+            </div>
+          </article>
+
+          <article id="fn-zhBahtText" class="api-fn" data-module="i18n" data-search="zhBahtText zhNumberText zhLocale Chinese simplified traditional financial 大写 泰铢 泰銖 myriad">
+            <div class="fn-head">
+              <div class="fn-title-group">
+                <h3>zhBahtText / zhNumberText / zhLocale</h3>
+                <button type="button" class="fn-anchor" data-copy-anchor="fn-zhBahtText" aria-label="Copy link to zhBahtText">#</button>
+                <span class="export-tag is-default">default</span>
+                <span class="export-tag is-named">named</span>
+              </div>
+              <span class="mod-pill">thai-baht-text/i18n/zh</span>
+            </div>
+            <p class="fn-summary">Chinese 4-digit myriad scale (<code>万</code>/<code>亿</code>/<code>兆</code>, up to 48 integer digits) with exact <code>零</code> zero-elision rules, Simplified &amp; Traditional scripts, and formal financial accounting forms (<code>大写</code>: <code>壹贰叁</code> / <code>壹貳參</code>).</p>
+            <div class="param-table-wrap">
+              <table class="param-table">
+                <thead>
+                  <tr><th>Option</th><th>Type</th><th>Default</th><th>Notes</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td class="param-name">variant</td><td class="param-type">'standard' | 'financial'</td><td class="param-default">'standard'</td><td>Formal accounting <code>大写</code> numerals &amp; places when <code>'financial'</code>.</td></tr>
+                  <tr><td class="param-name">script</td><td class="param-type">'simplified' | 'traditional'</td><td class="param-default">'simplified'</td><td>Switches <code>泰铢/萨当/万/亿</code> ↔ <code>泰銖/薩當/萬/億</code>.</td></tr>
+                  <tr><td class="param-name">zeroText</td><td class="param-type">string</td><td class="param-default">'零泰铢整' / '零泰銖整'</td><td>Override zero currency output.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="code-card">
+              <div class="code-head"><span>Verified examples</span><button type="button" class="copy-btn" data-copy-target="ex-zh">Copy</button></div>
+              <pre><code id="ex-zh" data-lang="ts">import { zhBahtText, zhNumberText } from 'thai-baht-text/i18n/zh'
+
+zhBahtText(10050)                                // => '一万零五十泰铢整'
+zhBahtText(10050, { variant: 'financial' })      // => '壹万零伍拾泰铢整'
+zhBahtText('895.75', { script: 'traditional' })  // => '八百九十五泰銖七十五薩當'
+zhBahtText(0)                                    // => '零泰铢整'
+zhNumberText('100.50')                           // => '一百点五零'</code></pre>
+            </div>
+          </article>
+
+          <article id="fn-jaBahtText" class="api-fn" data-module="i18n" data-search="jaBahtText jaNumberText jaLocale Japanese daiji 大字 バーツ サタン kanji">
+            <div class="fn-head">
+              <div class="fn-title-group">
+                <h3>jaBahtText / jaNumberText / jaLocale</h3>
+                <button type="button" class="fn-anchor" data-copy-anchor="fn-jaBahtText" aria-label="Copy link to jaBahtText">#</button>
+                <span class="export-tag is-default">default</span>
+                <span class="export-tag is-named">named</span>
+              </div>
+              <span class="mod-pill">thai-baht-text/i18n/ja</span>
+            </div>
+            <p class="fn-summary">Japanese 4-digit myriad scale (<code>万</code>/<code>億</code>/<code>兆</code>, up to 48 integer digits) with optional formal cheque daiji kanji (<code>大字</code>: <code>壱弐参拾萬</code>).</p>
+            <div class="code-card">
+              <div class="code-head"><span>Verified examples</span><button type="button" class="copy-btn" data-copy-target="ex-ja">Copy</button></div>
+              <pre><code id="ex-ja" data-lang="ts">import { jaBahtText, jaNumberText } from 'thai-baht-text/i18n/ja'
+
+jaBahtText(10050)                      // => '一万五十バーツ'
+jaBahtText('895.75')                   // => '八百九十五バーツ七十五サタン'
+jaBahtText(10050, { financial: true }) // => '壱萬五拾バーツ'
+jaBahtText(0)                          // => '零バーツ'
+jaNumberText('100.50')                 // => '百点五零'</code></pre>
+            </div>
+          </article>
+
+          <article id="fn-loBahtText" class="api-fn" data-module="i18n" data-search="loBahtText loNumberText loLocale Lao ບາດ ສະຕາງ ລ້ານ ຊາວ ເອັດ">
+            <div class="fn-head">
+              <div class="fn-title-group">
+                <h3>loBahtText / loNumberText / loLocale</h3>
+                <button type="button" class="fn-anchor" data-copy-anchor="fn-loBahtText" aria-label="Copy link to loBahtText">#</button>
+                <span class="export-tag is-default">default</span>
+                <span class="export-tag is-named">named</span>
+              </div>
+              <span class="mod-pill">thai-baht-text/i18n/lo</span>
+            </div>
+            <p class="fn-summary">Lao 6-digit million-cycle wording (<code>ລ້ານ</code> = 10⁶, <code>ຊາວ</code> = 20, <code>ເອັດ</code> = trailing 1) defaulting to Thai Baht in Lao (<code>ບາດ</code> / <code>ສະຕາງ</code> / <code>ຖ້ວນ</code>).</p>
+            <div class="code-card">
+              <div class="code-head"><span>Verified examples</span><button type="button" class="copy-btn" data-copy-target="ex-lo">Copy</button></div>
+              <pre><code id="ex-lo" data-lang="ts">import { loBahtText, loNumberText } from 'thai-baht-text/i18n/lo'
+
+loBahtText(10050)      // => 'ໜຶ່ງໝື່ນຫ້າສິບບາດຖ້ວນ'
+loBahtText('895.75')   // => 'ແປດຮ້ອຍເກົ້າສິບຫ້າບາດເຈັດສິບຫ້າສະຕາງ'
+loBahtText(0)          // => 'ສູນບາດຖ້ວນ'
+loNumberText('100.50') // => 'ໜຶ່ງຮ້ອຍຈຸດຫ້າສູນ'</code></pre>
+            </div>
+          </article>
+        </section>
+
+        <!-- ==================== TYPES ==================== -->
+        <section id="types" class="section">
+          <h2>TypeScript Types Quick Reference</h2>
+          <p class="section-intro">Shared union and option interfaces exported across entrypoints for strict TypeScript authoring.</p>
+          <div class="code-card">
+            <div class="code-head"><span>Core exported types (v2.2.0)</span><button type="button" class="copy-btn" data-copy-target="code-types">Copy</button></div>
+            <pre><code id="code-types" data-lang="ts">export type ThaiBahtInput = string | number | bigint
+export type RoundingMode = 'truncate' | 'half-up' | 'half-even' | 'ceil' | 'floor'
+export type EdRule = 'royal' | 'tens-only'
+
+export interface ThaiCurrencyUnits {
+  primary?: string    // default: 'บาท'
+  secondary?: string  // default: 'สตางค์'
+  whole?: string      // default: 'ถ้วน'
+  negative?: string   // default: 'ลบ'
+}
+
+export interface ThaiBahtTextOptions {
+  zeroText?: string
+  rounding?: RoundingMode
+  edRule?: EdRule
+  allowSeparators?: boolean
+  thaiNumerals?: boolean
+  currency?: ThaiCurrencyUnits
+}
+
+export interface ParseThaiBahtOptions {
+  lenient?: boolean
+  allowUnsafeNumber?: boolean
+}
+
+export interface CacheOptions {
+  maxSize?: number       // default: 1024 (finite integer >= 1)
+  maxKeyLength?: number  // default: 64   (finite integer >= 0)
+}
+
+export interface CurrencyLocalePack&lt;TCurrencyOptions = unknown, TNumberOptions = TCurrencyOptions&gt; {
+  readonly code: string
+  formatCurrency(input: ThaiBahtInput, options?: TCurrencyOptions): string
+  formatNumber(input: ThaiBahtInput, options?: TNumberOptions): string
+}</code></pre>
+          </div>
+        </section>
+
+        <!-- ==================== PRODUCTION RECIPES ==================== -->
+        <section id="recipes" class="section">
+          <h2>Production Recipes</h2>
+          <p class="section-intro">Copy-paste patterns for Thai invoices, safe form parsing, cheque OCR verification, and multi-language ERP exports.</p>
+          <div>
+            <div class="tabs" data-tab-group="recipes" role="tablist" aria-label="Production recipes">
+              <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab="rec-inv">Invoice Formatter</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="rec-safe">Safe Wrapper</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="rec-roundtrip">Cheque OCR Check</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="rec-pos">Cached POS / Batch</button>
+              <span class="tab-indicator" aria-hidden="true"></span>
+            </div>
+
+            <div class="tab-panel active" data-panel="rec-inv">
+              <p class="recipe-desc">Accepts commas, Thai digits, rounds half-up to 2 decimals, and emits <code>ศูนย์บาทถ้วน</code> for zero.</p>
+              <div class="code-card">
+                <div class="code-head"><span>invoice-format.ts</span><button type="button" class="copy-btn" data-copy-target="code-rec-inv">Copy</button></div>
+                <pre><code id="code-rec-inv" data-lang="ts">import { createThaiBahtText } from 'thai-baht-text/cache'
+
+export const formatInvoiceBaht = createThaiBahtText({
+  zeroText: 'ศูนย์บาทถ้วน',
+  rounding: 'half-up',
+  allowSeparators: true,
+  thaiNumerals: true,
+})
+
+formatInvoiceBaht('1,250.50') // => 'หนึ่งพันสองร้อยห้าสิบบาทห้าสิบสตางค์'
+formatInvoiceBaht(0)          // => 'ศูนย์บาทถ้วน'
+formatInvoiceBaht(0.255)      // => 'ยี่สิบหกสตางค์'</code></pre>
+              </div>
+            </div>
+
+            <div class="tab-panel" data-panel="rec-safe">
+              <p class="recipe-desc">Safely convert untrusted form input without crashing UI components or API handlers.</p>
+              <div class="code-card">
+                <div class="code-head"><span>safe-wrapper.ts</span><button type="button" class="copy-btn" data-copy-target="code-rec-safe">Copy</button></div>
+                <pre><code id="code-rec-safe" data-lang="ts">import ThaiBahtText from 'thai-baht-text'
+
+export function tryThaiBahtText(input: unknown): string | null {
+  if (typeof input !== 'string' && typeof input !== 'number' && typeof input !== 'bigint') {
+    return null
+  }
+  try {
+    return ThaiBahtText(input, { zeroText: 'ศูนย์บาทถ้วน' })
+  } catch (err) {
+    if (err instanceof TypeError || err instanceof RangeError) return null
+    throw err
+  }
+}</code></pre>
+              </div>
+            </div>
+
+            <div class="tab-panel" data-panel="rec-roundtrip">
+              <p class="recipe-desc">Verify that OCR-scanned Thai cheque text matches the exact numeric total without float rounding bugs.</p>
+              <div class="code-card">
+                <div class="code-head"><span>verify-cheque.ts</span><button type="button" class="copy-btn" data-copy-target="code-rec-rt">Copy</button></div>
+                <pre><code id="code-rec-rt" data-lang="ts">import { parseThaiBahtDecimal } from 'thai-baht-text/parse'
+
+export function verifyChequeText(thaiWords: string, expectedDecimal: string): boolean {
+  try {
+    return parseThaiBahtDecimal(thaiWords, { lenient: true }) === expectedDecimal
+  } catch {
+    return false
+  }
+}
+
+verifyChequeText('(หนึ่งหมื่นห้าสิบบาทถ้วน)', '10050') // => true</code></pre>
+              </div>
+            </div>
+
+            <div class="tab-panel" data-panel="rec-pos">
+              <p class="recipe-desc">Cache hot receipt totals in a bounded QuickLRU map while capping memory usage and key length.</p>
+              <div class="code-card">
+                <div class="code-head"><span>pos-batch.ts</span><button type="button" class="copy-btn" data-copy-target="code-rec-pos">Copy</button></div>
+                <pre><code id="code-rec-pos" data-lang="ts">import { createThaiBahtText } from 'thai-baht-text/cache'
+
+const formatReceipt = createThaiBahtText({
+  zeroText: 'ศูนย์บาทถ้วน',
+  cache: { maxSize: 2048, maxKeyLength: 32 },
+})
+
+for (const total of ['125.50', '125.50', '299.00']) {
+  formatReceipt(total)
+}
+formatReceipt.size // => 2</code></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== ERRORS & LIMITS ==================== -->
+        <section id="errors" class="section">
+          <h2>Error Contract &amp; Safety Limits</h2>
+          <p class="section-intro">Every error type and message below is empirically verified against the compiled <code>dist/</code> build. Strict guards prevent silent misformatting and DoS expansion attacks.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Module</th><th>Condition</th><th>Error &amp; Exact Message</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>thai-baht-text</code></td>
+                  <td>Non-numeric, <code>NaN</code>, <code>Infinity</code>, <code>''</code>, hex, comma without flag</td>
+                  <td><code>TypeError</code>: <code>Invalid input. Expected a number or a string representing a number.</code></td>
+                </tr>
+                <tr>
+                  <td><code>thai-baht-text</code></td>
+                  <td>Input length &gt; <code>1000</code></td>
+                  <td><code>RangeError</code>: <code>Input &gt; 1000 chars.</code></td>
+                </tr>
+                <tr>
+                  <td><code>thai-baht-text</code></td>
+                  <td>Scientific exponent <code>|exp| &gt; 1000</code></td>
+                  <td><code>RangeError</code>: <code>|exp| &gt; 1000.</code></td>
+                </tr>
+                <tr>
+                  <td><code>thai-baht-text</code></td>
+                  <td>Unknown <code>rounding</code> / <code>edRule</code></td>
+                  <td><code>RangeError</code>: <code>Invalid rounding: …</code> / <code>Invalid edRule: …</code></td>
+                </tr>
+                <tr>
+                  <td><code>./parse</code></td>
+                  <td>Malformed Thai currency / number text</td>
+                  <td><code>TypeError</code>: <code>Invalid Thai Baht text.</code> / <code>Invalid Thai number text.</code></td>
+                </tr>
+                <tr>
+                  <td><code>./parse</code></td>
+                  <td>Input length &gt; <code>5000</code> UTF-16 code units</td>
+                  <td><code>RangeError</code>: <code>Input &gt; 5000 chars.</code></td>
+                </tr>
+                <tr>
+                  <td><code>./parse</code></td>
+                  <td><code>parseThaiBahtText</code> past safe precision</td>
+                  <td><code>RangeError</code>: <code>Exceeds safe JS number precision; use parseThaiBahtDecimal().</code></td>
+                </tr>
+                <tr>
+                  <td><code>./numerals</code></td>
+                  <td>Non-finite / invalid input</td>
+                  <td><code>TypeError</code>: <code>Invalid input. Expected a string, finite number, or bigint.</code> / <code>Expected a string.</code></td>
+                </tr>
+                <tr>
+                  <td><code>./cache</code></td>
+                  <td><code>maxSize &lt; 1</code> or <code>maxKeyLength &lt; 0</code></td>
+                  <td><code>RangeError</code>: <code>Cache maxSize must be a finite integer &gt;= 1.</code></td>
+                </tr>
+                <tr>
+                  <td><code>./i18n/*</code></td>
+                  <td>Unsupported locale / bad style / digit cap exceeded</td>
+                  <td><code>RangeError</code>: <code>en</code> ≤ 66 digits, <code>zh</code> ≤ 48 digits, <code>ja</code> ≤ 48 digits</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ==================== FAQ ==================== -->
+        <section id="faq" class="section">
+          <h2>API FAQ</h2>
+          <p class="section-intro">Concise answers matching the structured <code>FAQPage</code> schema on this page.</p>
+          <div class="faq-list">
+            <details class="faq-item" open>
+              <summary>How do I round past 2 decimal places or return 'ศูนย์บาทถ้วน' for zero in thai-baht-text?</summary>
+              <p>Pass options to <code>ThaiBahtText(input, { zeroText: 'ศูนย์บาทถ้วน', rounding: 'half-up' })</code>. Supported rounding modes are <code>'truncate'</code> (default), <code>'half-up'</code>, <code>'half-even'</code>, <code>'ceil'</code>, and <code>'floor'</code>. Rounding is computed at the string level with exact carry into the integer baht part.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Can thai-baht-text parse comma-formatted strings or Thai numerals (๐–๙)?</summary>
+              <p>Yes via opt-in flags: pass <code>{ allowSeparators: true }</code> to accept structurally valid <code>','</code> and <code>'_'</code> thousand separators (e.g. <code>'1,250.50'</code> or <code>'1_000_000.50'</code>), and <code>{ thaiNumerals: true }</code> to accept Thai digits <code>๐–๙</code> (e.g. <code>'๑๒๕๐.๕๐'</code>). Both default to <code>false</code> so malformed strings still throw <code>TypeError</code>.</p>
+            </details>
+            <details class="faq-item">
+              <summary>How do I convert Thai Baht words back into a number or exact decimal string?</summary>
+              <p>Import from <code>'thai-baht-text/parse'</code>. Use <code>parseThaiBahtDecimal(text)</code> for arbitrary-precision decimal strings (e.g. <code>'10000000000000001'</code>), <code>parseThaiBahtText(text)</code> for safe JS numbers (throws <code>RangeError</code> past <code>MAX_SAFE_INTEGER</code> unless <code>allowUnsafeNumber: true</code>), and <code>parseThaiNumberText(text)</code> for plain numbers with <code>จุด</code>. Pass <code>{ lenient: true }</code> to accept parentheses, extra spaces, omitted <code>ถ้วน</code>, or <code>ติดลบ</code>.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Do extra features like parse or i18n increase the root thai-baht-text bundle size?</summary>
+              <p>No. <code>package.json</code> sets <code>sideEffects: false</code> and ships 10 independent tree-shakeable subpaths (<code>.</code>, <code>./parse</code>, <code>./number</code>, <code>./numerals</code>, <code>./cache</code>, <code>./i18n</code>, <code>./i18n/en</code>, <code>./i18n/zh</code>, <code>./i18n/ja</code>, <code>./i18n/lo</code>). The standalone minified root UMD bundle (<code>dist/thai-baht-text.min.js</code>) is 1,496 B brotli, and the minified root ESM module alone is 387 B brotli.</p>
+            </details>
+            <details class="faq-item">
+              <summary>How do I enable caching for high-throughput invoice batching or POS systems?</summary>
+              <p>Import <code>createThaiBahtText</code> from <code>'thai-baht-text/cache'</code> and pass <code>{ cache: true }</code> or <code>{ cache: { maxSize: 2048, maxKeyLength: 64 } }</code>. It captures formatting options once at creation time to prevent cross-option cache poisoning, uses a bounded 2-generation QuickLRU map, never caches thrown errors, and exposes <code>.size</code> and <code>.clear()</code>.</p>
+            </details>
+          </div>
+
+          <div class="playground-cta-card">
+            <div>
+              <h3>Want to test inputs visually?</h3>
+              <p>Open the Live Playground with 6-digit Royal Society grouping, digit-by-digit rules, cheque preview, and Thai speech playback.</p>
+            </div>
+            <a class="btn btn-primary" href="../#playground">Open Live Playground →</a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>MIT License · © Jirachai Chansivanon · v2.2.0 · Node.js ≥ 18</span>
+      <div class="footer-links">
+        <a href="../">Home (EN)</a>
+        <a href="../th/api/" hreflang="th" lang="th" data-lang-link="th">API Reference (ภาษาไทย)</a>
+        <a href="https://www.npmjs.com/package/thai-baht-text" target="_blank" rel="noopener noreferrer">npm</a>
+        <a href="https://jsr.io/@antronic/thai-baht-text" target="_blank" rel="noopener noreferrer">JSR</a>
+        <a href="../llms.txt">llms.txt</a>
+        <a href="../llms-full.txt">llms-full.txt</a>
+      </div>
+    </div>
+  </footer>
+
+  <button id="back-to-top" type="button" class="back-top-btn" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="../api.js" defer></script>
+</body>
+</html>

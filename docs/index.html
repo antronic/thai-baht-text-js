@@ -10,7 +10,7 @@
   <meta name="author" content="Jirachai Chansivanon" />
   <meta property="og:site_name" content="Thai Baht Text JS" />
   <meta property="og:title" content="thai-baht-text — Convert Numbers to Thai Baht Text (BAHTTEXT) in JS &amp; TS" />
-  <meta property="og:description" content="Zero-dependency TypeScript library for Thai Baht currency wording with arbitrary string precision, Royal Society 6-digit grouping, 2.30M ops/sec speed, and an interactive playground." />
+  <meta property="og:description" content="Zero-dependency TypeScript library for Thai Baht currency wording with BigInt &amp; arbitrary string precision, two-way TH→Number parsing, EN/ZH/JA/LO i18n, 1.50 kB root brotli, and 7.08M ops/sec speed." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://profile.jirachai.me/thai-baht-text-js/" />
   <meta property="og:image" content="https://profile.jirachai.me/thai-baht-text-js/og-image.png" />
@@ -21,7 +21,7 @@
   <meta property="og:locale:alternate" content="th_TH" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="thai-baht-text — Convert Numbers to Thai Baht Text (BAHTTEXT) in JS &amp; TS" />
-  <meta name="twitter:description" content="Zero-dependency TypeScript library for Thai Baht currency text (1.01 kB brotli, 2.30M ops/sec) with arbitrary precision and interactive live playground." />
+  <meta name="twitter:description" content="Zero-dependency TypeScript library for Thai Baht currency text (1.50 kB root brotli, 7.08M ops/sec safe-int) with reverse TH→Number parsing, EN/ZH/JA/LO i18n, and interactive live playground." />
   <meta name="twitter:image" content="https://profile.jirachai.me/thai-baht-text-js/og-image.png" />
   <meta name="twitter:image:alt" content="Thai Baht Text JS — Zero-dependency TypeScript library for Thai Baht wording" />
   <link rel="canonical" href="https://profile.jirachai.me/thai-baht-text-js/" />
@@ -41,7 +41,7 @@
         "name": "thai-baht-text",
         "alternateName": ["Thai Baht Text JS", "@antronic/thai-baht-text", "thai-baht-text-js"],
         "description": "Zero-dependency TypeScript library converting numbers and numeric strings into Thai Baht currency wording (Excel BAHTTEXT equivalent) following Royal Society of Thailand 6-digit grouping rules.",
-        "version": "2.1.2",
+        "version": "2.2.0",
         "codeRepository": "https://github.com/antronic/thai-baht-text-js",
         "url": "https://profile.jirachai.me/thai-baht-text-js/",
         "license": "https://opensource.org/licenses/MIT",
@@ -84,7 +84,7 @@
             "name": "What is the JavaScript and TypeScript equivalent of Excel's BAHTTEXT function?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "thai-baht-text (npm install thai-baht-text or JSR @antronic/thai-baht-text) converts numbers and decimal strings into Thai Baht currency wording following Royal Society of Thailand 6-digit rules. By default for v2.x compatibility, zero and sub-satang amounts (< 0.01) return an empty string (use ThaiBahtText(n) || 'ศูนย์บาทถ้วน' for explicit zero wording) and decimals past 2 places are truncated (pass n.toFixed(2) if rounding is needed)."
+              "text": "thai-baht-text (npm install thai-baht-text or JSR @antronic/thai-baht-text) converts numbers, BigInts, and decimal strings into Thai Baht currency wording following Royal Society of Thailand 6-digit rules. By default for v2.x compatibility, zero and sub-satang amounts (< 0.01) return an empty string and decimals past 2 places are truncated; in v2.2.0 you can pass { zeroText: 'ศูนย์บาทถ้วน', rounding: 'half-up' } (or half-even/ceil/floor) directly."
             }
           },
           {
@@ -92,7 +92,7 @@
             "name": "How do I convert numbers larger than Number.MAX_SAFE_INTEGER to Thai Baht text?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Pass large amounts as decimal strings such as ThaiBahtText('9007199254740993') or ThaiBahtText('10000000000000001'). Because thai-baht-text parses ASCII digits directly without converting strings through Number() or parseFloat(), it preserves exact precision up to 1,000 characters."
+              "text": "Pass large amounts as BigInt or decimal strings such as ThaiBahtText(9007199254740993n) or ThaiBahtText('9007199254740993'). Because thai-baht-text parses ASCII digits directly without converting strings through Number() or parseFloat(), it preserves exact precision up to 1,000 characters."
             }
           },
           {
@@ -100,7 +100,7 @@
             "name": "How do I format Thai invoices with commas ('1,250.50') and show 'ศูนย์บาทถ้วน' for zero?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Strip thousand-separator commas first so strict validation passes, then provide a fallback for zero: ThaiBahtText(input.replace(/,/g, '').trim()) || 'ศูนย์บาทถ้วน'. Comma-formatted strings intentionally throw TypeError so malformed input never silently produces wrong invoice text."
+              "text": "Pass opt-in v2.2.0 options: ThaiBahtText('1,250.50', { allowSeparators: true, zeroText: 'ศูนย์บาทถ้วน' }). Separators are disabled by default so malformed input throws TypeError unless explicitly allowed."
             }
           },
           {
@@ -108,7 +108,7 @@
             "name": "Does thai-baht-text follow the Royal Society of Thailand 6-digit grouping rules?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. It groups digits right-to-left in 6-digit cycles (หน่วย through แสน, then ล้าน every 6 digits) and applies standard Thai reading rules: tens-place 1 omits หนึ่ง (สิบ), tens-place 2 reads ยี่ (ยี่สิบ), and trailing 1 after higher digits reads เอ็ด (including เอ็ดล้าน for 11,000,000)."
+              "text": "Yes. It groups digits right-to-left in 6-digit cycles (หน่วย through แสน, then ล้าน every 6 digits) and applies standard Thai reading rules: tens-place 1 omits หนึ่ง (สิบ), tens-place 2 reads ยี่ (ยี่สิบ), and trailing 1 after higher digits reads เอ็ด (including เอ็ดล้าน for 11,000,000). Use { edRule: 'tens-only' } if colloquial หนึ่ง is preferred after 0 in the tens place."
             }
           },
           {
@@ -116,7 +116,7 @@
             "name": "Why choose thai-baht-text for production TypeScript and JavaScript apps?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "thai-baht-text ships with 0 runtime dependencies, a 1.01 kB brotli minified UMD bundle, 2.30M ops/sec throughput on Node.js 24, arbitrary string precision past MAX_SAFE_INTEGER, strict TypeError/RangeError validation guards, and first-class TypeScript types across npm and JSR."
+              "text": "thai-baht-text v2.2.0 ships with 0 runtime dependencies, a 1.50 kB (1,496 B) brotli root UMD bundle, 10 tree-shakeable subpaths (including two-way TH→Number parsing, QuickLRU caching up to 24.9M ops/sec, and EN/ZH/JA/LO i18n), 7.08M ops/sec safe-int / 2.81M ops/sec mixed stateless throughput on Node.js 24, BigInt and arbitrary string precision, and first-class TypeScript types across npm and JSR."
             }
           },
           {
@@ -153,6 +153,7 @@
         <a href="#install" data-i18n="navInstall">Install</a>
         <a href="#performance" data-i18n="navPerf">Performance</a>
         <a href="#rules" data-i18n="navRules">Rules</a>
+        <a href="./api/">API Reference</a>
       </nav>
       <div class="header-actions">
         <nav class="seg-toggle" data-active="en" aria-label="Language">
@@ -213,16 +214,16 @@
               <div class="stat-label" data-i18n="statDeps">runtime deps</div>
             </div>
             <div class="stat-item">
-              <div class="stat-value" data-count-to="2.30" data-count-suffix="M/s" data-count-decimals="2">2.30M/s</div>
-              <div class="stat-label" data-i18n="statSpeed">throughput (v2.1.0 bench)</div>
+              <div class="stat-value" data-count-to="7.08" data-count-suffix="M/s" data-count-decimals="2">7.08M/s</div>
+              <div class="stat-label" data-i18n="statSpeed">safe-int throughput (v2.2)</div>
             </div>
             <div class="stat-item">
-              <div class="stat-value" data-count-to="2.22" data-count-suffix=" KB" data-count-decimals="2">2.22 KB</div>
-              <div class="stat-label" data-i18n="statBundle">min UMD bundle</div>
+              <div class="stat-value" data-count-to="1.50" data-count-suffix=" KB" data-count-decimals="2">1.50 KB</div>
+              <div class="stat-label" data-i18n="statBrotli">root brotli size</div>
             </div>
             <div class="stat-item">
-              <div class="stat-value" data-count-to="1.01" data-count-suffix=" KB" data-count-decimals="2">1.01 KB</div>
-              <div class="stat-label" data-i18n="statBrotli">brotli size</div>
+              <div class="stat-value" data-count-to="10" data-count-suffix="" data-count-decimals="0">10</div>
+              <div class="stat-label">tree-shakeable subpaths</div>
             </div>
           </div>
         </div>
@@ -231,7 +232,7 @@
           <div class="playground-head">
             <div class="playground-title-wrap">
               <span class="playground-title" data-i18n="playgroundTitle">Live Playground</span>
-              <span class="version-label mono">v2.1.2</span>
+              <span class="version-label mono">v2.2.0</span>
             </div>
             <div class="playground-head-actions">
               <button id="pg-listen" type="button" class="mini-action-btn" aria-label="Listen to Thai pronunciation" title="Listen (Thai)">
@@ -258,6 +259,18 @@
             <button type="button" class="preset-chip" data-preset="0.255">0.255</button>
           </div>
 
+          <div class="pg-opts-row" aria-label="v2.2.0 conversion options">
+            <select id="pg-rounding" class="pg-opt-select" aria-label="Rounding mode">
+              <option value="truncate">rounding: truncate</option>
+              <option value="half-up">rounding: half-up</option>
+              <option value="half-even">rounding: half-even</option>
+              <option value="ceil">rounding: ceil</option>
+              <option value="floor">rounding: floor</option>
+            </select>
+            <button type="button" id="pg-zero-btn" class="pg-opt-toggle" aria-pressed="false">zeroText: ""</button>
+            <button type="button" id="pg-ed-btn" class="pg-opt-toggle" aria-pressed="false">edRule: royal</button>
+          </div>
+
           <!-- Live 6-Digit Million Cycle Grouping Strip -->
           <div id="pg-cycles" class="cycle-strip" aria-label="6-digit Royal Society grouping preview"></div>
 
@@ -274,7 +287,9 @@
             <div class="pg-view-tabs" role="tablist" aria-label="Playground inspection view">
               <span class="pg-view-thumb" aria-hidden="true"></span>
               <button type="button" class="pg-view-btn" role="tab" aria-selected="true" data-pg-view="breakdown" data-i18n="viewBreakdown">Digit Breakdown</button>
-              <button type="button" class="pg-view-btn" role="tab" aria-selected="false" data-pg-view="receipt" data-i18n="viewReceipt">Cheque / Slip Preview</button>
+              <button type="button" class="pg-view-btn" role="tab" aria-selected="false" data-pg-view="receipt" data-i18n="viewReceipt">Cheque / Slip</button>
+              <button type="button" class="pg-view-btn" role="tab" aria-selected="false" data-pg-view="i18n">i18n (EN·中·日·ລາວ)</button>
+              <button type="button" class="pg-view-btn" role="tab" aria-selected="false" data-pg-view="reverse">TH → Number</button>
             </div>
 
             <div class="pg-view-panel active" data-pg-panel="breakdown">
@@ -310,6 +325,24 @@
                 <div class="cheque-perf cheque-perf-bottom" aria-hidden="true"></div>
               </div>
             </div>
+
+            <div class="pg-view-panel" data-pg-panel="i18n">
+              <div id="pg-i18n-grid" class="i18n-grid" aria-live="polite"></div>
+            </div>
+
+            <div class="pg-view-panel" data-pg-panel="reverse">
+              <div class="reverse-box">
+                <input id="pg-reverse-input" class="reverse-input" type="text" value="หนึ่งล้านสองแสนสามหมื่นสี่พันห้าร้อยหกสิบเจ็ดบาทยี่สิบห้าสตางค์" aria-label="Thai Baht text to parse back to number" autocomplete="off" spellcheck="false" />
+                <div class="pg-opts-row">
+                  <button type="button" id="pg-lenient-btn" class="pg-opt-toggle" aria-pressed="false">lenient: false</button>
+                  <span class="mono">thai-baht-text/parse</span>
+                </div>
+                <div class="reverse-out-row">
+                  <span>parseThaiBahtDecimal</span>
+                  <span id="pg-reverse-out" class="reverse-out-val">1234567.25</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -326,6 +359,7 @@
           <li><a href="#edge-cases" data-i18n="tocEdges">Edge Cases</a></li>
           <li><a href="#faq" data-i18n="tocFaq">FAQ</a></li>
           <li><a href="#ai-publish" data-i18n="tocAi">AI-Friendly &amp; Publishing</a></li>
+          <li><a href="./api/">API Reference ↗</a></li>
         </ul>
       </nav>
 
@@ -416,11 +450,16 @@
           <div class="tab-panel active" data-panel="npm-esm">
             <div class="code-card">
               <div class="code-head"><span>npm install thai-baht-text</span><button type="button" class="copy-btn" data-copy-target="code-esm" data-i18n="copy">Copy</button></div>
-              <pre><code id="code-esm" class="language-js" data-lang="js">import ThaiBahtText, { THBText } from 'thai-baht-text'
+              <pre><code id="code-esm" class="language-js" data-lang="js">import ThaiBahtText from 'thai-baht-text'
+import { parseThaiBahtText, parseThaiBahtDecimal } from 'thai-baht-text/parse'
+import enBahtText from 'thai-baht-text/i18n/en'
+import zhBahtText from 'thai-baht-text/i18n/zh'
 
-ThaiBahtText(10050)              // 'หนึ่งหมื่นห้าสิบบาทถ้วน'
-THBText('895.75')                // 'แปดร้อยเก้าสิบห้าบาทเจ็ดสิบห้าสตางค์'
-ThaiBahtText('9007199254740993') // '...เก้าร้อยเก้าสิบสามบาทถ้วน'</code></pre>
+ThaiBahtText(10050)                          // 'หนึ่งหมื่นห้าสิบบาทถ้วน'
+ThaiBahtText(0.255, { rounding: 'half-up' }) // 'ยี่สิบหกสตางค์'
+parseThaiBahtText('หนึ่งหมื่นห้าสิบบาทถ้วน')  // 10050
+enBahtText(10050)                            // 'Ten Thousand Fifty Baht Only'
+zhBahtText(10050, { variant: 'financial' })  // '壹万零伍拾泰铢整'</code></pre>
             </div>
           </div>
 
@@ -462,7 +501,7 @@ console.log(ThaiBahtText(12500.25))
 
         <section id="performance" class="section reveal">
           <h2 data-i18n="perfTitle">Performance &amp; Bundle</h2>
-          <p class="section-intro" data-i18n="perfIntro">Measured on Node v24.22.3 across 500,000 mixed calls against the previous v2.0.6 minified bundle (v2.1.0 benchmark).</p>
+          <p class="section-intro" data-i18n="perfIntro">Measured on Node v24.22.3 across 500,000 calls (v2.2.0 benchmark) against the previous v2.0.6 minified bundle.</p>
           <div class="metrics-grid">
             <div class="metric-card">
               <div class="metric-card-head">
@@ -478,20 +517,24 @@ console.log(ThaiBahtText(12500.25))
 
               <div class="bar-row">
                 <div class="bar-label"><span>v2.0.6</span><span class="mono">327,089 ops/s</span></div>
-                <div class="bar-track"><div class="bar-fill is-old" style="--target:14.2%"></div></div>
+                <div class="bar-track"><div class="bar-fill is-old" style="--target:4.6%"></div></div>
               </div>
               <div class="bar-row">
-                <div class="bar-label"><strong>v2.1.x (7.04× faster)</strong><strong class="mono">2,304,227 ops/s</strong></div>
+                <div class="bar-label"><span>v2.2.0 mixed stateless</span><span class="mono">2,807,054 ops/s</span></div>
+                <div class="bar-track"><div class="bar-fill is-new" style="--target:39.6%"></div></div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-label"><strong>v2.2.0 safe-int stateless (21.7×)</strong><strong class="mono">7,084,641 ops/s</strong></div>
                 <div class="bar-track"><div class="bar-fill is-new" style="--target:100%"></div></div>
               </div>
 
-              <div class="race-box" aria-label="Relative speed race simulation (7.04x ratio)">
+              <div class="race-box" aria-label="Relative speed race simulation (8.58x mixed ratio)">
                 <div class="race-meta">
-                  <span data-i18n="raceLabel">Relative time for identical 500k-call batch</span>
-                  <span id="race-status" class="mono">1.53s vs 0.22s</span>
+                  <span data-i18n="raceLabel">Relative time for identical 500k-call mixed batch</span>
+                  <span id="race-status" class="mono">1.53s vs 0.18s</span>
                 </div>
                 <div class="race-lane">
-                  <span class="race-tag mono">v2.1.x</span>
+                  <span class="race-tag mono">v2.2.0</span>
                   <div class="race-track"><div id="race-v210" class="race-runner is-new"></div></div>
                 </div>
                 <div class="race-lane">
@@ -502,41 +545,41 @@ console.log(ThaiBahtText(12500.25))
             </div>
 
             <div class="metric-card">
-              <h3 data-i18n="bundleTitle">Minified UMD Bundle (bytes)</h3>
-              <p class="metric-sub" data-i18n="bundleSub">Smaller raw bundle even with precision, sign &amp; export fixes</p>
+              <h3 data-i18n="bundleTitle">Minified UMD &amp; Subpath Bundles (bytes)</h3>
+              <p class="metric-sub" data-i18n="bundleSub">Ultra-minimal root (≤ 1.50 kB brotli) with 10 tree-shakeable subpaths</p>
               <div class="bar-row">
-                <div class="bar-label"><span>v2.0.6 (raw)</span><span class="mono">2,777 B</span></div>
-                <div class="bar-track"><div class="bar-fill is-old" style="--target:100%"></div></div>
+                <div class="bar-label"><span>v2.2.0 root UMD (raw · all options + BigInt)</span><span class="mono">3,038 B</span></div>
+                <div class="bar-track"><div class="bar-fill is-new" style="--target:100%"></div></div>
               </div>
               <div class="bar-row">
-                <div class="bar-label"><strong>v2.1.2 (raw, −20.1%)</strong><strong class="mono">2,219 B</strong></div>
-                <div class="bar-track"><div class="bar-fill is-new" style="--target:79.9%"></div></div>
+                <div class="bar-label"><strong>v2.2.0 root UMD (brotli · ≤ 1.50 kB cap)</strong><strong class="mono">1,496 B</strong></div>
+                <div class="bar-track"><div class="bar-fill is-new" style="--target:49.2%"></div></div>
               </div>
 
-              <div class="rings-row" aria-label="Compression ratios against v2.0.6 raw bundle">
+              <div class="rings-row" aria-label="v2.2.0 brotli sizes for root, parse, and i18n/en">
                 <div class="ring-item">
                   <svg class="ring-svg" viewBox="0 0 80 80" width="76" height="76" aria-hidden="true">
                     <circle class="ring-bg" cx="40" cy="40" r="32" />
-                    <circle class="ring-fg is-raw" cx="40" cy="40" r="32" style="--pct:79.9" />
+                    <circle class="ring-fg is-brotli" cx="40" cy="40" r="32" style="--pct:49.2" />
                   </svg>
-                  <div class="ring-center mono">2.22K</div>
-                  <div class="ring-label">Raw UMD</div>
+                  <div class="ring-center mono">1.50K</div>
+                  <div class="ring-label">Root (br)</div>
                 </div>
                 <div class="ring-item">
                   <svg class="ring-svg" viewBox="0 0 80 80" width="76" height="76" aria-hidden="true">
                     <circle class="ring-bg" cx="40" cy="40" r="32" />
-                    <circle class="ring-fg is-gzip" cx="40" cy="40" r="32" style="--pct:41.8" />
+                    <circle class="ring-fg is-gzip" cx="40" cy="40" r="32" style="--pct:46.1" />
                   </svg>
-                  <div class="ring-center mono">1.16K</div>
-                  <div class="ring-label">Gzip</div>
+                  <div class="ring-center mono">1.40K</div>
+                  <div class="ring-label">/parse (br)</div>
                 </div>
                 <div class="ring-item">
                   <svg class="ring-svg" viewBox="0 0 80 80" width="76" height="76" aria-hidden="true">
                     <circle class="ring-bg" cx="40" cy="40" r="32" />
-                    <circle class="ring-fg is-brotli" cx="40" cy="40" r="32" style="--pct:36.4" />
+                    <circle class="ring-fg is-raw" cx="40" cy="40" r="32" style="--pct:40.5" />
                   </svg>
-                  <div class="ring-center mono">1.01K</div>
-                  <div class="ring-label">Brotli</div>
+                  <div class="ring-center mono">1.23K</div>
+                  <div class="ring-label">/i18n/en</div>
                 </div>
               </div>
             </div>
@@ -584,7 +627,7 @@ console.log(ThaiBahtText(12500.25))
 
         <section id="edge-cases" class="section reveal">
           <h2 data-i18n="edgesTitle">Edge Cases &amp; Safeguards</h2>
-          <p class="section-intro" data-i18n="edgesIntro">Empirical v2.1.2 behavior across tricky numeric, string, and runtime boundaries. Click any row to test it live.</p>
+          <p class="section-intro" data-i18n="edgesIntro">Empirical v2.2.0 behavior across tricky numeric, string, and runtime boundaries. Click any row to test it live.</p>
           <div class="table-wrap">
             <table>
               <thead>
@@ -609,23 +652,23 @@ console.log(ThaiBahtText(12500.25))
           <div class="faq-list">
             <details class="faq-item" open>
               <summary>What is the JavaScript and TypeScript equivalent of Excel's BAHTTEXT function?</summary>
-              <p><code>thai-baht-text</code> (<code>npm install thai-baht-text</code> or JSR <code>@antronic/thai-baht-text</code>) converts numbers and decimal strings into Thai Baht currency wording following Royal Society of Thailand 6-digit rules. By default for v2.x compatibility, zero and sub-satang amounts (&lt; 0.01) return an empty string (use <code>ThaiBahtText(n) || 'ศูนย์บาทถ้วน'</code> for explicit zero wording) and decimals past 2 places are truncated (pass <code>n.toFixed(2)</code> if rounding is needed).</p>
+              <p><code>thai-baht-text</code> (<code>npm install thai-baht-text</code> or JSR <code>@antronic/thai-baht-text</code>) converts numbers, <code>BigInt</code>s, and decimal strings into Thai Baht currency wording following Royal Society of Thailand 6-digit rules. By default for v2.x compatibility, zero and sub-satang amounts (&lt; 0.01) return an empty string and decimals past 2 places are truncated; in v2.2.0 you can pass <code>{ zeroText: 'ศูนย์บาทถ้วน', rounding: 'half-up' }</code> (or <code>'half-even'</code>, <code>'ceil'</code>, <code>'floor'</code>) directly.</p>
             </details>
             <details class="faq-item">
               <summary>How do I convert numbers larger than Number.MAX_SAFE_INTEGER to Thai Baht text?</summary>
-              <p>Pass large amounts as decimal strings such as <code>ThaiBahtText('9007199254740993')</code> or <code>ThaiBahtText('10000000000000001')</code>. Because <code>thai-baht-text</code> parses ASCII digits directly without converting strings through <code>Number()</code> or <code>parseFloat()</code>, it preserves exact precision up to 1,000 characters.</p>
+              <p>Pass large amounts as <code>BigInt</code> or decimal strings such as <code>ThaiBahtText(9007199254740993n)</code> or <code>ThaiBahtText('9007199254740993')</code>. Because <code>thai-baht-text</code> parses ASCII digits directly without converting strings through <code>Number()</code> or <code>parseFloat()</code>, it preserves exact precision up to 1,000 characters.</p>
             </details>
             <details class="faq-item">
               <summary>How do I format Thai invoices with commas ('1,250.50') and show 'ศูนย์บาทถ้วน' for zero?</summary>
-              <p>Strip thousand-separator commas first so strict validation passes, then provide a fallback for zero: <code>ThaiBahtText(input.replace(/,/g, '').trim()) || 'ศูนย์บาทถ้วน'</code>. Comma-formatted strings intentionally throw <code>TypeError</code> so malformed input never silently produces wrong invoice text.</p>
+              <p>Pass opt-in v2.2.0 options: <code>ThaiBahtText('1,250.50', { allowSeparators: true, zeroText: 'ศูนย์บาทถ้วน' })</code>. Comma-formatted strings are rejected by default so malformed input never silently produces wrong invoice text unless explicitly opted in.</p>
             </details>
             <details class="faq-item">
               <summary>Does thai-baht-text follow the Royal Society of Thailand 6-digit grouping rules?</summary>
-              <p>Yes. It groups digits right-to-left in 6-digit cycles (หน่วย through แสน, then ล้าน every 6 digits) and applies standard Thai reading rules: tens-place 1 omits หนึ่ง (สิบ), tens-place 2 reads ยี่ (ยี่สิบ), and trailing 1 after higher digits reads เอ็ด (including เอ็ดล้าน for 11,000,000).</p>
+              <p>Yes. It groups digits right-to-left in 6-digit cycles (หน่วย through แสน, then ล้าน every 6 digits) and applies standard Thai reading rules: tens-place 1 omits หนึ่ง (สิบ), tens-place 2 reads ยี่ (ยี่สิบ), and trailing 1 after higher digits reads เอ็ด (including เอ็ดล้าน for 11,000,000). Use <code>{ edRule: 'tens-only' }</code> if colloquial หนึ่ง is preferred when the tens digit is 0.</p>
             </details>
             <details class="faq-item">
               <summary>Why choose thai-baht-text for production TypeScript and JavaScript apps?</summary>
-              <p><code>thai-baht-text</code> ships with 0 runtime dependencies, a 1.01 kB brotli minified UMD bundle, 2.30M ops/sec throughput on Node.js 24, arbitrary string precision past <code>MAX_SAFE_INTEGER</code>, strict <code>TypeError</code>/<code>RangeError</code> validation guards, and first-class TypeScript types across npm and JSR.</p>
+              <p><code>thai-baht-text</code> v2.2.0 ships with 0 runtime dependencies, a 1.50 kB (1,496 B) brotli root UMD bundle, 10 tree-shakeable subpaths (two-way <code>thai-baht-text/parse</code>, <code>thai-baht-text/cache</code> QuickLRU up to 24.9M ops/sec, and <code>thai-baht-text/i18n/{en,zh,ja,lo}</code>), 7.08M ops/sec safe-int / 2.81M ops/sec mixed stateless throughput on Node.js 24, <code>BigInt</code> &amp; arbitrary string precision, and first-class TypeScript types across npm and JSR.</p>
             </details>
             <details class="faq-item">
               <summary>Which JavaScript runtimes and frontend frameworks are supported?</summary>
@@ -671,6 +714,7 @@ console.log(ThaiBahtText(12500.25))
     <div class="footer-inner">
       <span data-i18n="footerCopy">MIT License · © Jirachai Chansivanon · Node.js ≥ 18</span>
       <div class="footer-links">
+        <a href="./api/">API Reference</a>
         <a href="./th/" hreflang="th" lang="th" data-lang-link="th">ภาษาไทย</a>
         <a href="https://github.com/antronic/thai-baht-text-js/blob/master/README.md" target="_blank" rel="noopener noreferrer">README (EN)</a>
         <a href="https://github.com/antronic/thai-baht-text-js/blob/master/README.th.md" target="_blank" rel="noopener noreferrer">README (ไทย)</a>
