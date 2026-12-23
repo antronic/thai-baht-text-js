@@ -9,6 +9,12 @@
   <meta property="og:title" content="Thai Baht Text JS" />
   <meta property="og:description" content="Convert numbers into Thai Baht currency text with full precision, zero dependencies, and interactive documentation." />
   <meta property="og:type" content="website" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="th_TH" />
+  <link rel="canonical" href="https://profile.jirachai.me/thai-baht-text-js/" />
+  <link rel="alternate" hreflang="en" href="https://profile.jirachai.me/thai-baht-text-js/" />
+  <link rel="alternate" hreflang="th" href="https://profile.jirachai.me/thai-baht-text-js/th/" />
+  <link rel="alternate" hreflang="x-default" href="https://profile.jirachai.me/thai-baht-text-js/" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23eab308'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='system-ui,sans-serif' font-size='38' font-weight='800' fill='%2317150e'%3E%E0%B8%BF%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -32,11 +38,11 @@
         <a href="#rules" data-i18n="navRules">Rules</a>
       </nav>
       <div class="header-actions">
-        <div class="seg-toggle" role="group" aria-label="Language">
+        <nav class="seg-toggle" data-active="en" aria-label="Language">
           <span class="seg-thumb" aria-hidden="true"></span>
-          <button type="button" class="seg-btn" data-lang-btn="en" aria-pressed="true">EN</button>
-          <button type="button" class="seg-btn" data-lang-btn="th" aria-pressed="false">ไทย</button>
-        </div>
+          <a class="seg-btn" href="./index.html" hreflang="en" lang="en" data-lang-link="en" aria-current="page">EN</a>
+          <a class="seg-btn" href="./th/index.html" hreflang="th" lang="th" data-lang-link="th">ไทย</a>
+        </nav>
         <button id="theme-toggle" type="button" class="icon-btn" aria-label="Toggle theme">
           <svg class="theme-icon icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           <svg class="theme-icon icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
@@ -130,7 +136,7 @@
             <button type="button" class="preset-chip" data-preset="1000001">1000001</button>
             <button type="button" class="preset-chip" data-preset="-250.5">-250.5</button>
             <button type="button" class="preset-chip" data-preset="12345678988888.50">12.3T</button>
-            <button type="button" class="preset-chip" data-preset="9007199254740993">2⁵³+2</button>
+            <button type="button" class="preset-chip" data-preset="9007199254740993">2⁵³+1</button>
             <button type="button" class="preset-chip" data-preset="1e21">1e21</button>
             <button type="button" class="preset-chip" data-preset="0.255">0.255</button>
           </div>
@@ -432,7 +438,7 @@ console.log(ThaiBahtText(12500.25))
               </div>
               <div class="ruler-pills" role="group" aria-label="Ruler sample numbers">
                 <button type="button" class="preset-chip is-selected" data-ruler="12345678988888.50">12.3T</button>
-                <button type="button" class="preset-chip" data-ruler="9007199254740993">2⁵³+2</button>
+                <button type="button" class="preset-chip" data-ruler="9007199254740993">2⁵³+1</button>
                 <button type="button" class="preset-chip" data-ruler="11000000">11M</button>
                 <button type="button" class="preset-chip" data-ruler="1000001">1M+1</button>
               </div>
@@ -515,6 +521,7 @@ console.log(ThaiBahtText(12500.25))
     <div class="footer-inner">
       <span data-i18n="footerCopy">MIT License · © Jirachai Chansivanon · Node.js ≥ 18</span>
       <div class="footer-links">
+        <a href="./th/index.html" hreflang="th" lang="th" data-lang-link="th">ภาษาไทย</a>
         <a href="https://github.com/antronic/thai-baht-text-js/blob/master/README.md" target="_blank" rel="noopener noreferrer">README (EN)</a>
         <a href="https://github.com/antronic/thai-baht-text-js/blob/master/README.th.md" target="_blank" rel="noopener noreferrer">README (ไทย)</a>
         <a href="https://www.npmjs.com/package/thai-baht-text" target="_blank" rel="noopener noreferrer">npm</a>

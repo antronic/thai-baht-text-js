@@ -267,6 +267,14 @@
       badgeSci: 'scientific notation',
       badgeBig: '> MAX_SAFE_INTEGER',
       badgeZero: 'empty (v2.x)',
+      charsUnit: 'chars',
+      pipeStopped: 'stopped',
+      pipeGrp: 'grp',
+      pipeDigit: 'd',
+      themeToDark: 'Switch to dark theme',
+      themeToLight: 'Switch to light theme',
+      rulerUnitBase: 'Units (หน่วย–แสน)',
+      rulerUnitSatang: 'Satang (สตางค์)',
     },
     th: {
       navFlow: 'ขั้นตอน',
@@ -380,10 +388,18 @@
       badgeSci: 'สัญกรณ์วิทยาศาสตร์',
       badgeBig: '> MAX_SAFE_INTEGER',
       badgeZero: 'สตริงว่าง (v2.x)',
+      charsUnit: 'ตัวอักษร',
+      pipeStopped: 'หยุดทำงาน',
+      pipeGrp: 'กลุ่ม',
+      pipeDigit: 'หลัก',
+      themeToDark: 'สลับเป็นธีมมืด',
+      themeToLight: 'สลับเป็นธีมสว่าง',
+      rulerUnitBase: 'หน่วย – แสน',
+      rulerUnitSatang: 'สตางค์',
     },
   }
 
-  let currentLang = 'en'
+  const currentLang = document.documentElement.lang === 'th' ? 'th' : 'en'
   let activeStage = 0
   let lastResult = null
   let lastError = null
@@ -432,23 +448,6 @@
     }
   }
 
-  function applyLang(lang) {
-    currentLang = lang
-    document.documentElement.lang = lang
-    const toggle = document.querySelector('.seg-toggle')
-    if (toggle) toggle.dataset.active = lang
-    document.querySelectorAll('[data-lang-btn]').forEach((btn) => {
-      btn.setAttribute('aria-pressed', String(btn.dataset.langBtn === lang))
-    })
-    const dict = I18N[lang]
-    document.querySelectorAll('[data-i18n]').forEach((el) => {
-      const key = el.dataset.i18n
-      if (typeof dict[key] === 'string') el.textContent = dict[key]
-    })
-    renderPlayground(false)
-    renderRuler(activeRulerVal)
-  }
-
   /* --------------------------------------------------------------------------
      Theme toggle (light / dark) + meta theme-color
      -------------------------------------------------------------------------- */
@@ -461,7 +460,8 @@
 
   function setTheme(theme) {
     document.documentElement.dataset.theme = theme
-    themeBtn.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme')
+    const dict = I18N[currentLang]
+    themeBtn.setAttribute('aria-label', theme === 'dark' ? dict.themeToLight : dict.themeToDark)
     if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#11110e' : '#fbf9f4')
     try { localStorage.setItem('tbt-theme', theme) } catch { /* ignore */ }
   }
@@ -575,12 +575,13 @@
     v0.textContent = `"${shortRaw}"`
     if (err) {
       v1.textContent = err.name
-      v2.textContent = 'stopped'
+      v2.textContent = I18N[currentLang].pipeStopped
       v3.textContent = err.name
     } else if (result) {
+      const dict = I18N[currentLang]
       const shortInt = result.norm.cleanInt.length > 12 ? `${result.norm.cleanInt.slice(0, 9)}…` : result.norm.cleanInt
       v1.textContent = `${result.norm.negative ? '−' : ''}${shortInt} | .${result.norm.fracPart}`
-      v2.textContent = `${Math.max(1, result.baht.groups)} grp · ${result.baht.digitCount || 1}d`
+      v2.textContent = `${Math.max(1, result.baht.groups)} ${dict.pipeGrp} · ${result.baht.digitCount || 1}${dict.pipeDigit}`
       const t = result.text
       v3.textContent = !t ? '""' : (t.length > 18 ? `…${t.slice(-16)}` : t)
     }
@@ -667,7 +668,7 @@
       const us = Math.round(elapsedMs * 1000)
       lastResult = result
       lastError = null
-      metaEl.textContent = `${us < 5 ? '< 5' : us} µs · ${result.text.length} chars`
+      metaEl.textContent = `${us < 5 ? '< 5' : us} µs · ${result.text.length} ${dict.charsUnit}`
       outputEl.className = result.text
         ? (animate ? 'output-text is-animated' : 'output-text')
         : 'output-text is-empty'
@@ -860,7 +861,7 @@
         lbl.className = 'ruler-group-label'
         const power = groups.length - 1 - gIdx
         const sup = String(power * 6).replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(d)])
-        lbl.textContent = power === 0 ? 'หน่วย – แสน' : `10${sup} (${'ล้าน'.repeat(power).slice(0, 8)}${power > 2 ? '…' : ''})`
+        lbl.textContent = power === 0 ? I18N[currentLang].rulerUnitBase : `10${sup} (${'ล้าน'.repeat(power).slice(0, 8)}${power > 2 ? '…' : ''})`
         const row = document.createElement('div')
         row.className = 'ruler-digits'
         for (let i = 0; i < grp.length; i += 1) {
@@ -889,7 +890,7 @@
         box.className = 'ruler-group is-satang'
         const lbl = document.createElement('div')
         lbl.className = 'ruler-group-label'
-        lbl.textContent = 'สตางค์'
+        lbl.textContent = I18N[currentLang].rulerUnitSatang
         const row = document.createElement('div')
         row.className = 'ruler-digits'
         ;['สิบ', 'หน่วย'].forEach((pText, i) => {
@@ -958,10 +959,43 @@
   }
 
   /* --------------------------------------------------------------------------
-     Language switchers
+     Language switchers (static EN <-> TH pages with hash & input continuity)
      -------------------------------------------------------------------------- */
-  document.querySelectorAll('[data-lang-btn]').forEach((btn) => {
-    btn.addEventListener('click', () => applyLang(btn.dataset.langBtn))
+  const restoredInput = (() => {
+    try {
+      const val = sessionStorage.getItem('tbt-pg-input')
+      sessionStorage.removeItem('tbt-pg-input')
+      return val
+    } catch {
+      return null
+    }
+  })()
+  if (restoredInput !== null && inputEl) {
+    inputEl.value = restoredInput
+  }
+
+  document.querySelectorAll('[data-lang-link]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      const targetLang = link.dataset.langLink
+      if (targetLang === currentLang) {
+        e.preventDefault()
+        return
+      }
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
+      e.preventDefault()
+      try {
+        localStorage.setItem('tbt-lang', targetLang)
+        if (inputEl) sessionStorage.setItem('tbt-pg-input', inputEl.value)
+      } catch { /* ignore */ }
+      const toggle = document.querySelector('.seg-toggle')
+      if (toggle) toggle.dataset.active = targetLang
+      const dest = link.getAttribute('href') + window.location.hash
+      if (REDUCED_MOTION) {
+        window.location.assign(dest)
+      } else {
+        setTimeout(() => window.location.assign(dest), 110)
+      }
+    })
   })
 
   /* --------------------------------------------------------------------------

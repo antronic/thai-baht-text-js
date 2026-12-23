@@ -13,7 +13,7 @@ Zero-dependency TypeScript library converting numbers or numeric strings into Th
 - `tests/unit/thai-baht-text.spec.ts` — Full Mocha + Chai TypeScript unit test suite.
 - `tests/unit/dist.test.mjs` — Zero-dep `node:test` verification suite covering CJS, ESM, named exports, and browser global UMD.
 - `jsr.json` / `package.json` — Dual-registry package metadata (keep `version` in sync).
-- `docs/` — Self-contained static GitHub Pages documentation site (`index.html`, `styles.css`, `app.js`, `llms.txt`).
+- `docs/` — Self-contained static bilingual GitHub Pages documentation site (`index.html`, `th/index.html`, `styles.css`, `app.js`, `llms.txt`).
 - `README.md` / `README.th.md` — Bilingual EN/TH documentation with `content/conversion-flow.svg`.
 
 ## Invariants (Do Not Break)

@@ -301,6 +301,9 @@ pre,
 .seg-btn {
   position: relative;
   z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 0;
   background: transparent;
   color: var(--text-muted);
@@ -310,11 +313,18 @@ pre,
   padding: 5px 12px;
   border-radius: 999px;
   cursor: pointer;
+  text-decoration: none;
   transition: color 0.22s ease;
   white-space: nowrap;
 }
 
-.seg-btn[aria-pressed='true'] {
+.seg-btn:hover {
+  color: var(--text);
+  opacity: 1;
+}
+
+.seg-btn[aria-pressed='true'],
+.seg-btn[aria-current='page'] {
   color: var(--text);
 }
 
@@ -526,10 +536,18 @@ pre,
   margin: 0 0 18px;
 }
 
+html[lang='th'] body {
+  line-height: 1.72;
+}
+
 html[lang='th'] .hero-copy h1 {
   line-height: 1.24;
   letter-spacing: -0.015em;
   font-size: clamp(2.05rem, 3.9vw, 3.05rem);
+}
+
+html[lang='th'] .section h2 {
+  line-height: 1.28;
 }
 
 .hero-lead {

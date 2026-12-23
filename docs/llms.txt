@@ -24,6 +24,8 @@
 
 ## Key Documentation
 
+- [Interactive Docs (English)](https://profile.jirachai.me/thai-baht-text-js/)
+- [Interactive Docs (ภาษาไทย)](https://profile.jirachai.me/thai-baht-text-js/th/)
 - [English README](https://github.com/antronic/thai-baht-text-js/blob/master/README.md)
 - [Thai README (ภาษาไทย)](https://github.com/antronic/thai-baht-text-js/blob/master/README.th.md)
 - [Agent Guide (AGENTS.md)](https://github.com/antronic/thai-baht-text-js/blob/master/AGENTS.md)

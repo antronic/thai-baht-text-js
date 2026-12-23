@@ -6,7 +6,7 @@
 
 แปลงตัวเลขและสตริงตัวเลขเป็นข้อความจำนวนเงินบาทไทย ตามหลักสำนักงานราชบัณฑิตยสภา (จัดกลุ่มละ 6 หลัก) — Zero dependencies เขียนด้วย TypeScript ใช้งานได้ทั้ง Node.js, Deno, Bun และเบราว์เซอร์
 
-**[ทดลองใช้งานบนเว็บ (Live Playground) ↗](https://profile.jirachai.me/thai-baht-text-js/)** · [npm](https://www.npmjs.com/package/thai-baht-text) · [JSR](https://jsr.io/@antronic/thai-baht-text) · [เอกสารอ้างอิง API](#api-reference)
+**[ทดลองใช้งานบนเว็บ (Live Playground) ↗](https://profile.jirachai.me/thai-baht-text-js/th/)** · [npm](https://www.npmjs.com/package/thai-baht-text) · [JSR](https://jsr.io/@antronic/thai-baht-text) · [เอกสารอ้างอิง API](#api-reference)
 
 [![npm version](https://img.shields.io/npm/v/thai-baht-text?style=flat-square&logo=npm&label=npm&color=cb3837)](https://www.npmjs.com/package/thai-baht-text)
 [![JSR version](https://img.shields.io/jsr/v/%40antronic/thai-baht-text?style=flat-square&logo=jsr&label=jsr&color=eab308)](https://jsr.io/@antronic/thai-baht-text)
