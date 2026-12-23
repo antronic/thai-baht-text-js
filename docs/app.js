@@ -2,7 +2,7 @@
   'use strict'
 
   /* --------------------------------------------------------------------------
-     Core converter (kept in sync with src/thai-baht-text.ts v2.1.1)
+     Core converter (kept in sync with src/thai-baht-text.ts v2.1.2)
      -------------------------------------------------------------------------- */
   const GROUP_SIZE = 6
   const MAX_INPUT_LENGTH = 1000
@@ -227,7 +227,7 @@
       r4: '1 at 10⁶ after higher digit → เอ็ดล้าน',
       r5: 'Repeats ล้าน every 6 digits',
       edgesTitle: 'Edge Cases & Safeguards',
-      edgesIntro: 'Empirical v2.1.1 behavior across tricky numeric, string, and runtime boundaries. Click any row to test it live.',
+      edgesIntro: 'Empirical v2.1.2 behavior across tricky numeric, string, and runtime boundaries. Click any row to test it live.',
       ec0: 'Zero & sub-satang',
       ec1: 'Decimal truncation',
       ec1Out: 'ยี่สิบห้า / เก้าสิบเก้าสตางค์',
@@ -349,7 +349,7 @@
       r4: 'เลข 1 ที่ 10⁶ หลังหลักสูงกว่า → เอ็ดล้าน',
       r5: 'เติม "ล้าน" ซ้ำทุก 6 หลัก',
       edgesTitle: 'กรณีขอบและการป้องกัน',
-      edgesIntro: 'ผลลัพธ์จริงที่ตรวจสอบแล้วใน v2.1.1 สำหรับอินพุตที่ซับซ้อนและกรณีผิดพลาด คลิกแถวใดก็ได้เพื่อทดสอบ',
+      edgesIntro: 'ผลลัพธ์จริงที่ตรวจสอบแล้วใน v2.1.2 สำหรับอินพุตที่ซับซ้อนและกรณีผิดพลาด คลิกแถวใดก็ได้เพื่อทดสอบ',
       ec0: 'ศูนย์และค่าน้อยกว่า 0.01',
       ec1: 'การตัดเศษทศนิยม',
       ec1Out: 'ยี่สิบห้า / เก้าสิบเก้าสตางค์',
