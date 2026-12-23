@@ -1,12 +1,16 @@
 <div align="center">
 
+<a href="https://profile.jirachai.me/thai-baht-text-js/th/">
+  <img src="https://raw.githubusercontent.com/antronic/thai-baht-text-js/master/content/readme-banner.png" alt="Thai Baht Text JS — ไลบรารี TypeScript ไร้ dependency แปลงตัวเลขและสตริงตัวเลขเป็นข้อความจำนวนเงินบาทไทยตามหลักสำนักงานราชบัณฑิตยสภา" width="100%" />
+</a>
+
 [English](https://github.com/antronic/thai-baht-text-js/blob/master/README.md) · **ภาษาไทย**
 
-# Thai Baht Text JS
+# Thai Baht Text JS (`thai-baht-text`)
 
-แปลงตัวเลขและสตริงตัวเลขเป็นข้อความจำนวนเงินบาทไทย ตามหลักสำนักงานราชบัณฑิตยสภา (จัดกลุ่มละ 6 หลัก) — Zero dependencies เขียนด้วย TypeScript ใช้งานได้ทั้ง Node.js, Deno, Bun และเบราว์เซอร์
+ไลบรารี TypeScript ไร้ runtime dependency สำหรับแปลงตัวเลขและสตริงตัวเลขเป็นตัวอักษรจำนวนเงินบาทไทย (เทียบเท่าฟังก์ชัน `BAHTTEXT` ใน Excel) ตามหลักสำนักงานราชบัณฑิตยสภา (จัดกลุ่มละ 6 หลัก) ใช้งานได้ทั้ง Node.js, Deno, Bun และเบราว์เซอร์
 
-**[ทดลองใช้งานบนเว็บ (Live Playground) ↗](https://profile.jirachai.me/thai-baht-text-js/th/)** · [npm](https://www.npmjs.com/package/thai-baht-text) · [JSR](https://jsr.io/@antronic/thai-baht-text) · [เอกสารอ้างอิง API](#api-reference)
+**[ทดลองใช้งานบนเว็บ (Live Playground) ↗](https://profile.jirachai.me/thai-baht-text-js/th/)** · [npm](https://www.npmjs.com/package/thai-baht-text) · [JSR](https://jsr.io/@antronic/thai-baht-text) · [เอกสารอ้างอิง API](#api-reference) · [คำถามที่พบบ่อย](#faq)
 
 [![npm version](https://img.shields.io/npm/v/thai-baht-text?style=flat-square&logo=npm&label=npm&color=cb3837)](https://www.npmjs.com/package/thai-baht-text)
 [![JSR version](https://img.shields.io/jsr/v/%40antronic/thai-baht-text?style=flat-square&logo=jsr&label=jsr&color=eab308)](https://jsr.io/@antronic/thai-baht-text)
@@ -42,7 +46,7 @@ ThaiBahtText('10000000000000001')   // => 'หนึ่งหมื่นล้�
 | **ขนาดไฟล์ (brotli)** | 1.01 kB (minified UMD) |
 | **ขนาดไฟล์ (gzip)** | 1.16 kB (minified UMD) |
 | **ความเร็ว** | 2,304,227 ops/sec บน Node.js 24 |
-| **เอกสารสำหรับ AI** | [AGENTS.md](https://github.com/antronic/thai-baht-text-js/blob/master/AGENTS.md) · [llms.txt](https://profile.jirachai.me/thai-baht-text-js/llms.txt) |
+| **เอกสารสำหรับ AI** | [AGENTS.md](https://github.com/antronic/thai-baht-text-js/blob/master/AGENTS.md) · [llms.txt](https://profile.jirachai.me/thai-baht-text-js/llms.txt) · [llms-full.txt](https://profile.jirachai.me/thai-baht-text-js/llms-full.txt) |
 
 ---
 
@@ -296,6 +300,24 @@ export default ThaiBahtText
 
 ---
 
+<a id="faq"></a>
+
+## คำถามที่พบบ่อย (FAQ)
+
+**ไลบรารี JavaScript/TypeScript ไหนใช้แทนฟังก์ชัน `BAHTTEXT` ใน Excel ได้?**  
+`thai-baht-text` (`npm install thai-baht-text` หรือ JSR `@antronic/thai-baht-text`) แปลงตัวเลขและสตริงทศนิยมเป็นข้อความบาทไทยตามหลัก 6 หลักของสำนักงานราชบัณฑิตยสภา โดยค่าเริ่มต้นเพื่อคงความเข้ากันได้ของ v2.x ค่า `0` และค่าน้อยกว่า `0.01` จะคืนสตริงว่าง `""` (ใช้ `ThaiBahtText(n) || 'ศูนย์บาทถ้วน'` หากต้องการข้อความศูนย์บาทถ้วน) และตัดทศนิยมเกิน 2 ตำแหน่ง (ส่ง `n.toFixed(2)` หากต้องการปัดเศษ)
+
+**แปลงตัวเลขที่ใหญ่เกิน `Number.MAX_SAFE_INTEGER` ได้อย่างไร?**  
+ส่งค่าเป็นสตริงตัวเลขฐานสิบ เช่น `ThaiBahtText('9007199254740993')` หรือ `ThaiBahtText('10000000000000001')` ไลบรารีอ่านตัวเลขทีละหลักโดยไม่แปลงผ่าน floating-point รองรับสูงสุด 1,000 ตัวอักษร
+
+**หากตัวเลขมีคอมม่า เช่น `'1,250,000.50'` ควรทำอย่างไร?**  
+ลบคอมม่าก่อนเรียกใช้เพื่อให้ผ่านการตรวจสอบอินพุตที่เข้มงวด: `ThaiBahtText(input.replace(/,/g, '').trim()) || 'ศูนย์บาทถ้วน'` (ดู [ตัวอย่างการใช้งานจริง](#practical-recipes))
+
+**ใช้งานกับ React, Next.js, Vue, Deno, Bun และเบราว์เซอร์ได้หรือไม่?**  
+ได้ ไลบรารีไม่มี runtime dependency และไม่พึ่งพา Node global ใด ๆ พร้อมแจกจ่ายครบทั้ง ESM, CommonJS, UMD และ `.d.ts` บนทั้ง npm และ JSR
+
+---
+
 ## แผนพัฒนาในอนาคต
 
 ดูประวัติการเปลี่ยนแปลงเวอร์ชันก่อนหน้าได้ที่ [GitHub Releases](https://github.com/antronic/thai-baht-text-js/releases) แผนการพัฒนาถัดไป:
@@ -345,11 +367,12 @@ thai-baht-text-js/
 │   ├── thai-baht-text.spec.ts        # Unit tests (Mocha + Chai)
 │   └── dist.test.mjs                 # Smoke tests แบบ zero-dep (node:test) สำหรับ dist/
 ├── dist/                             # ไฟล์ CJS, ESM, UMD, minified, source maps และ .d.ts
-├── docs/                             # เว็บเอกสารแบบโต้ตอบ (GitHub Pages) และ llms.txt
+├── docs/                             # เว็บเอกสารแบบโต้ตอบ (GitHub Pages), sitemap.xml, llms.txt และ llms-full.txt
 ├── example/                          # ตัวอย่างการใช้งาน CommonJS, ESM และ UMD
-├── content/                          # แผนภาพขั้นตอนการทำงาน SVG
+├── content/                          # แบนเนอร์ README และแผนภาพขั้นตอนการทำงาน SVG
 ├── .github/workflows/                # Workflow สำหรับ CI, GitHub Pages และ publish (npm/JSR)
 ├── AGENTS.md                         # คู่มือสำหรับ AI coding agent และข้อกำหนดหลักของ repository
+├── context7.json                     # ไฟล์ตั้งค่า Context7 สำหรับทำดัชนีเอกสาร AI
 ├── README.md                         # คู่มือภาษาอังกฤษ
 ├── README.th.md                      # คู่มือภาษาไทย
 ├── jsr.json                          # ไฟล์ข้อมูลแพ็กเกจ JSR

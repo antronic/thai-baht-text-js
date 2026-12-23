@@ -4,17 +4,134 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#fbf9f4" id="meta-theme-color" />
-  <title>Thai Baht Text JS — Documentation &amp; Live Playground</title>
-  <meta name="description" content="Zero-dependency TypeScript library converting numbers and numeric strings into Thai Baht currency text for Node.js, Deno, Bun, and browsers. Published on npm and JSR." />
-  <meta property="og:title" content="Thai Baht Text JS" />
-  <meta property="og:description" content="Convert numbers into Thai Baht currency text with full precision, zero dependencies, and interactive documentation." />
+  <title>thai-baht-text — Convert Numbers to Thai Baht Text (BAHTTEXT) in JS &amp; TS</title>
+  <meta name="description" content="Zero-dependency TypeScript library converting numbers and numeric strings into Thai Baht currency text (Excel BAHTTEXT equivalent) following Royal Society 6-digit rules. Works in Node.js, Deno, Bun, and browsers via npm and JSR." />
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+  <meta name="author" content="Jirachai Chansivanon" />
+  <meta property="og:site_name" content="Thai Baht Text JS" />
+  <meta property="og:title" content="thai-baht-text — Convert Numbers to Thai Baht Text (BAHTTEXT) in JS &amp; TS" />
+  <meta property="og:description" content="Zero-dependency TypeScript library for Thai Baht currency wording with arbitrary string precision, Royal Society 6-digit grouping, 2.30M ops/sec speed, and an interactive playground." />
   <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://profile.jirachai.me/thai-baht-text-js/" />
+  <meta property="og:image" content="https://profile.jirachai.me/thai-baht-text-js/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Thai Baht Text JS — Zero-dependency TypeScript library converting numbers into Thai Baht currency text for Node.js, Deno, Bun, and browsers" />
   <meta property="og:locale" content="en_US" />
   <meta property="og:locale:alternate" content="th_TH" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="thai-baht-text — Convert Numbers to Thai Baht Text (BAHTTEXT) in JS &amp; TS" />
+  <meta name="twitter:description" content="Zero-dependency TypeScript library for Thai Baht currency text (1.01 kB brotli, 2.30M ops/sec) with arbitrary precision and interactive live playground." />
+  <meta name="twitter:image" content="https://profile.jirachai.me/thai-baht-text-js/og-image.png" />
+  <meta name="twitter:image:alt" content="Thai Baht Text JS — Zero-dependency TypeScript library for Thai Baht wording" />
   <link rel="canonical" href="https://profile.jirachai.me/thai-baht-text-js/" />
   <link rel="alternate" hreflang="en" href="https://profile.jirachai.me/thai-baht-text-js/" />
   <link rel="alternate" hreflang="th" href="https://profile.jirachai.me/thai-baht-text-js/th/" />
   <link rel="alternate" hreflang="x-default" href="https://profile.jirachai.me/thai-baht-text-js/" />
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="https://profile.jirachai.me/thai-baht-text-js/sitemap.xml" />
+  <link rel="alternate" type="text/markdown" title="LLMs concise index" href="https://profile.jirachai.me/thai-baht-text-js/llms.txt" />
+  <link rel="alternate" type="text/markdown" title="LLMs full documentation" href="https://profile.jirachai.me/thai-baht-text-js/llms-full.txt" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareSourceCode",
+        "@id": "https://profile.jirachai.me/thai-baht-text-js/#library",
+        "name": "thai-baht-text",
+        "alternateName": ["Thai Baht Text JS", "@antronic/thai-baht-text", "thai-baht-text-js"],
+        "description": "Zero-dependency TypeScript library converting numbers and numeric strings into Thai Baht currency wording (Excel BAHTTEXT equivalent) following Royal Society of Thailand 6-digit grouping rules.",
+        "version": "2.1.1",
+        "codeRepository": "https://github.com/antronic/thai-baht-text-js",
+        "url": "https://profile.jirachai.me/thai-baht-text-js/",
+        "license": "https://opensource.org/licenses/MIT",
+        "programmingLanguage": ["TypeScript", "JavaScript"],
+        "runtimePlatform": ["Node.js >= 18", "Deno", "Bun", "Web Browser"],
+        "author": {
+          "@type": "Person",
+          "name": "Jirachai Chansivanon",
+          "url": "https://github.com/antronic"
+        },
+        "sameAs": [
+          "https://github.com/antronic/thai-baht-text-js",
+          "https://www.npmjs.com/package/thai-baht-text",
+          "https://jsr.io/@antronic/thai-baht-text"
+        ]
+      },
+      {
+        "@type": "WebApplication",
+        "@id": "https://profile.jirachai.me/thai-baht-text-js/#playground",
+        "name": "Thai Baht Text JS — Online BAHTTEXT Converter & Live Playground",
+        "url": "https://profile.jirachai.me/thai-baht-text-js/",
+        "description": "Interactive Thai Baht currency text converter with 6-digit Royal Society grouping visualizer, digit-by-digit rule breakdown, payment slip preview, and Thai speech playback.",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any",
+        "inLanguage": ["en", "th"],
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://profile.jirachai.me/thai-baht-text-js/#faq",
+        "inLanguage": "en",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is the JavaScript and TypeScript equivalent of Excel's BAHTTEXT function?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "thai-baht-text (npm install thai-baht-text or JSR @antronic/thai-baht-text) converts numbers and decimal strings into Thai Baht currency wording following Royal Society of Thailand 6-digit rules. By default for v2.x compatibility, zero and sub-satang amounts (< 0.01) return an empty string (use ThaiBahtText(n) || 'ศูนย์บาทถ้วน' for explicit zero wording) and decimals past 2 places are truncated (pass n.toFixed(2) if rounding is needed)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I convert numbers larger than Number.MAX_SAFE_INTEGER to Thai Baht text?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Pass large amounts as decimal strings such as ThaiBahtText('9007199254740993') or ThaiBahtText('10000000000000001'). Because thai-baht-text parses ASCII digits directly without converting strings through Number() or parseFloat(), it preserves exact precision up to 1,000 characters."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I format Thai invoices with commas ('1,250.50') and show 'ศูนย์บาทถ้วน' for zero?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Strip thousand-separator commas first so strict validation passes, then provide a fallback for zero: ThaiBahtText(input.replace(/,/g, '').trim()) || 'ศูนย์บาทถ้วน'. Comma-formatted strings intentionally throw TypeError so malformed input never silently produces wrong invoice text."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does thai-baht-text follow the Royal Society of Thailand 6-digit grouping rules?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. It groups digits right-to-left in 6-digit cycles (หน่วย through แสน, then ล้าน every 6 digits) and applies standard Thai reading rules: tens-place 1 omits หนึ่ง (สิบ), tens-place 2 reads ยี่ (ยี่สิบ), and trailing 1 after higher digits reads เอ็ด (including เอ็ดล้าน for 11,000,000)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why choose thai-baht-text for production TypeScript and JavaScript apps?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "thai-baht-text ships with 0 runtime dependencies, a 1.01 kB brotli minified UMD bundle, 2.30M ops/sec throughput on Node.js 24, arbitrary string precision past MAX_SAFE_INTEGER, strict TypeError/RangeError validation guards, and first-class TypeScript types across npm and JSR."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which JavaScript runtimes and frontend frameworks are supported?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It runs on Node.js 18+, Deno, Bun, edge/serverless runtimes, and modern browsers via ESM, CommonJS, or UMD CDN script tags. Because it has zero Node-specific globals or dependencies, it works directly in React, Next.js, Vue, Nuxt, Svelte, and Angular."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23eab308'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='system-ui,sans-serif' font-size='38' font-weight='800' fill='%2317150e'%3E%E0%B8%BF%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -40,8 +157,8 @@
       <div class="header-actions">
         <nav class="seg-toggle" data-active="en" aria-label="Language">
           <span class="seg-thumb" aria-hidden="true"></span>
-          <a class="seg-btn" href="./index.html" hreflang="en" lang="en" data-lang-link="en" aria-current="page">EN</a>
-          <a class="seg-btn" href="./th/index.html" hreflang="th" lang="th" data-lang-link="th">ไทย</a>
+          <a class="seg-btn" href="./" hreflang="en" lang="en" data-lang-link="en" aria-current="page">EN</a>
+          <a class="seg-btn" href="./th/" hreflang="th" lang="th" data-lang-link="th">ไทย</a>
         </nav>
         <button id="theme-toggle" type="button" class="icon-btn" aria-label="Toggle theme">
           <svg class="theme-icon icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -207,6 +324,7 @@
           <li><a href="#performance" data-i18n="tocPerf">Performance</a></li>
           <li><a href="#rules" data-i18n="tocRules">Thai Reading Rules</a></li>
           <li><a href="#edge-cases" data-i18n="tocEdges">Edge Cases</a></li>
+          <li><a href="#faq" data-i18n="tocFaq">FAQ</a></li>
           <li><a href="#ai-publish" data-i18n="tocAi">AI-Friendly &amp; Publishing</a></li>
         </ul>
       </nav>
@@ -485,6 +603,37 @@ console.log(ThaiBahtText(12500.25))
           </div>
         </section>
 
+        <section id="faq" class="section reveal">
+          <h2>Frequently Asked Questions</h2>
+          <p class="section-intro">Quick answers for developers and AI agents evaluating Thai Baht text conversion (<code>BAHTTEXT</code>) in JavaScript and TypeScript.</p>
+          <div class="faq-list">
+            <details class="faq-item" open>
+              <summary>What is the JavaScript and TypeScript equivalent of Excel's BAHTTEXT function?</summary>
+              <p><code>thai-baht-text</code> (<code>npm install thai-baht-text</code> or JSR <code>@antronic/thai-baht-text</code>) converts numbers and decimal strings into Thai Baht currency wording following Royal Society of Thailand 6-digit rules. By default for v2.x compatibility, zero and sub-satang amounts (&lt; 0.01) return an empty string (use <code>ThaiBahtText(n) || 'ศูนย์บาทถ้วน'</code> for explicit zero wording) and decimals past 2 places are truncated (pass <code>n.toFixed(2)</code> if rounding is needed).</p>
+            </details>
+            <details class="faq-item">
+              <summary>How do I convert numbers larger than Number.MAX_SAFE_INTEGER to Thai Baht text?</summary>
+              <p>Pass large amounts as decimal strings such as <code>ThaiBahtText('9007199254740993')</code> or <code>ThaiBahtText('10000000000000001')</code>. Because <code>thai-baht-text</code> parses ASCII digits directly without converting strings through <code>Number()</code> or <code>parseFloat()</code>, it preserves exact precision up to 1,000 characters.</p>
+            </details>
+            <details class="faq-item">
+              <summary>How do I format Thai invoices with commas ('1,250.50') and show 'ศูนย์บาทถ้วน' for zero?</summary>
+              <p>Strip thousand-separator commas first so strict validation passes, then provide a fallback for zero: <code>ThaiBahtText(input.replace(/,/g, '').trim()) || 'ศูนย์บาทถ้วน'</code>. Comma-formatted strings intentionally throw <code>TypeError</code> so malformed input never silently produces wrong invoice text.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Does thai-baht-text follow the Royal Society of Thailand 6-digit grouping rules?</summary>
+              <p>Yes. It groups digits right-to-left in 6-digit cycles (หน่วย through แสน, then ล้าน every 6 digits) and applies standard Thai reading rules: tens-place 1 omits หนึ่ง (สิบ), tens-place 2 reads ยี่ (ยี่สิบ), and trailing 1 after higher digits reads เอ็ด (including เอ็ดล้าน for 11,000,000).</p>
+            </details>
+            <details class="faq-item">
+              <summary>Why choose thai-baht-text for production TypeScript and JavaScript apps?</summary>
+              <p><code>thai-baht-text</code> ships with 0 runtime dependencies, a 1.01 kB brotli minified UMD bundle, 2.30M ops/sec throughput on Node.js 24, arbitrary string precision past <code>MAX_SAFE_INTEGER</code>, strict <code>TypeError</code>/<code>RangeError</code> validation guards, and first-class TypeScript types across npm and JSR.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Which JavaScript runtimes and frontend frameworks are supported?</summary>
+              <p>It runs on Node.js 18+, Deno, Bun, edge/serverless runtimes, and modern browsers via ESM, CommonJS, or UMD CDN script tags. Because it has zero Node-specific globals or dependencies, it works directly in React, Next.js, Vue, Nuxt, Svelte, and Angular.</p>
+            </details>
+          </div>
+        </section>
+
         <section id="ai-publish" class="section reveal">
           <h2 data-i18n="aiTitle">AI-Friendly &amp; Publishing</h2>
           <p class="section-intro" data-i18n="aiIntro">Ready for coding agents, LLM indexing, and automated OIDC Trusted Publishing to both npm and JSR.</p>
@@ -493,11 +642,12 @@ console.log(ThaiBahtText(12500.25))
               <div class="info-card-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
               </div>
-              <h3>AGENTS.md &amp; llms.txt</h3>
-              <p data-i18n="aiCard1">Concise machine-readable repository invariants, Thai linguistic rules, build/test commands, and dual-registry metadata.</p>
+              <h3>AGENTS.md, llms.txt &amp; llms-full.txt</h3>
+              <p data-i18n="aiCard1">Concise machine-readable index, single-fetch full handbook, Context7 config, and repository invariants for coding agents and answer engines.</p>
               <p class="card-links">
                 <a href="https://github.com/antronic/thai-baht-text-js/blob/master/AGENTS.md" target="_blank" rel="noopener noreferrer">AGENTS.md ↗</a>
                 <a href="./llms.txt">llms.txt ↗</a>
+                <a href="./llms-full.txt">llms-full.txt ↗</a>
               </p>
             </div>
             <div class="info-card">
@@ -521,12 +671,13 @@ console.log(ThaiBahtText(12500.25))
     <div class="footer-inner">
       <span data-i18n="footerCopy">MIT License · © Jirachai Chansivanon · Node.js ≥ 18</span>
       <div class="footer-links">
-        <a href="./th/index.html" hreflang="th" lang="th" data-lang-link="th">ภาษาไทย</a>
+        <a href="./th/" hreflang="th" lang="th" data-lang-link="th">ภาษาไทย</a>
         <a href="https://github.com/antronic/thai-baht-text-js/blob/master/README.md" target="_blank" rel="noopener noreferrer">README (EN)</a>
         <a href="https://github.com/antronic/thai-baht-text-js/blob/master/README.th.md" target="_blank" rel="noopener noreferrer">README (ไทย)</a>
         <a href="https://www.npmjs.com/package/thai-baht-text" target="_blank" rel="noopener noreferrer">npm</a>
         <a href="https://jsr.io/@antronic/thai-baht-text" target="_blank" rel="noopener noreferrer">JSR</a>
         <a href="./llms.txt">llms.txt</a>
+        <a href="./llms-full.txt">llms-full.txt</a>
       </div>
     </div>
   </footer>

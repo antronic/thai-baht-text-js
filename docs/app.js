@@ -192,6 +192,7 @@
       tocPerf: 'Performance',
       tocRules: 'Thai Reading Rules',
       tocEdges: 'Edge Cases',
+      tocFaq: 'FAQ',
       tocAi: 'AI-Friendly & Publishing',
       flowTitle: 'How It Works',
       flowIntro: 'A single forward pass over ASCII digit characters — no string reversal, no float rounding past 2⁵³, and no duplicate satang conversion.',
@@ -241,7 +242,7 @@
       stGuard: 'Guarded',
       aiTitle: 'AI-Friendly & Publishing',
       aiIntro: 'Ready for coding agents, LLM indexing, and automated OIDC Trusted Publishing to both npm and JSR.',
-      aiCard1: 'Concise machine-readable repository invariants, Thai linguistic rules, build/test commands, and dual-registry metadata.',
+      aiCard1: 'Concise machine-readable index, single-fetch full handbook, Context7 config, and repository invariants for coding agents and answer engines.',
       aiCard2Title: 'OIDC Trusted Publishing',
       aiCard2: 'GitHub Actions publishes tagged releases (v*) with provenance to npm and directly from TypeScript source to JSR — zero long-lived tokens stored.',
       footerCopy: 'MIT License · © Jirachai Chansivanon · Node.js ≥ 18',
@@ -313,6 +314,7 @@
       tocPerf: 'ประสิทธิภาพ',
       tocRules: 'หลักการอ่านภาษาไทย',
       tocEdges: 'กรณีขอบและการป้องกัน',
+      tocFaq: 'คำถามที่พบบ่อย (FAQ)',
       tocAi: 'รองรับ AI และเผยแพร่',
       flowTitle: 'ขั้นตอนการทำงาน',
       flowIntro: 'ประมวลผลเดินหน้ารอบเดียวด้วย charCodeAt — ไม่กลับสตริง ไม่สูญเสียความแม่นยำจาก float และไม่แปลงสตางค์ซ้ำสองรอบ',
@@ -362,7 +364,7 @@
       stGuard: 'มีตัวกัน',
       aiTitle: 'รองรับ AI และการเผยแพร่แพ็กเกจ',
       aiIntro: 'มี AGENTS.md และ llms.txt พร้อมเวิร์กโฟลว์ OIDC Trusted Publishing ขึ้นทั้ง npm และ JSR',
-      aiCard1: 'สรุปข้อกำหนดสถาปัตยกรรม กฎภาษาไทย คำสั่ง build/test และข้อมูลทั้งสองรีจิสทรีสำหรับ coding agent',
+      aiCard1: 'ดัชนีเอกสารกระชับ คู่มือฉบับเต็มในไฟล์เดียว ไฟล์ตั้งค่า Context7 และข้อกำหนดหลักของโปรเจกต์สำหรับ coding agent และ answer engine',
       aiCard2Title: 'OIDC Trusted Publishing',
       aiCard2: 'GitHub Actions เผยแพร่ tag (v*) พร้อม provenance ขึ้น npm และจากซอร์ส TypeScript ขึ้น JSR โดยไม่ต้องเก็บโทเค็นถาวร',
       footerCopy: 'MIT License · © Jirachai Chansivanon · Node.js ≥ 18',
@@ -989,7 +991,11 @@
       } catch { /* ignore */ }
       const toggle = document.querySelector('.seg-toggle')
       if (toggle) toggle.dataset.active = targetLang
-      const dest = link.getAttribute('href') + window.location.hash
+      let href = link.getAttribute('href') || './'
+      if (window.location.protocol === 'file:' && href.endsWith('/')) {
+        href += 'index.html'
+      }
+      const dest = href + window.location.hash
       if (REDUCED_MOTION) {
         window.location.assign(dest)
       } else {

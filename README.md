@@ -4,7 +4,11 @@
   <img src="https://raw.githubusercontent.com/antronic/thai-baht-text-js/master/content/readme-banner.png" alt="Thai Baht Text JS — Zero-dependency TypeScript library converting numbers and numeric strings into Thai Baht currency text following the Royal Society of Thailand 6-digit grouping convention" width="100%" />
 </a>
 
-**English** · [ภาษาไทย](https://github.com/antronic/thai-baht-text-js/blob/master/README.th.md) · **[Live Playground & Docs ↗](https://profile.jirachai.me/thai-baht-text-js/)** · [API Reference](#api-reference)
+# Thai Baht Text JS (`thai-baht-text`)
+
+Zero-dependency TypeScript library converting numbers and numeric strings into standard Thai Baht currency wording (`บาท`, `ถ้วน`, `สตางค์`) — the JavaScript/TypeScript equivalent of Excel `BAHTTEXT` (แปลงตัวเลขเป็นตัวอักษรบาทไทย) following Royal Society of Thailand 6-digit rules.
+
+**English** · [ภาษาไทย](https://github.com/antronic/thai-baht-text-js/blob/master/README.th.md) · **[Live Playground & Docs ↗](https://profile.jirachai.me/thai-baht-text-js/)** · [API Reference](#api-reference) · [FAQ](#frequently-asked-questions)
 
 [![npm version](https://img.shields.io/npm/v/thai-baht-text?style=flat-square&logo=npm&label=npm&color=cb3837)](https://www.npmjs.com/package/thai-baht-text)
 [![JSR version](https://img.shields.io/jsr/v/%40antronic/thai-baht-text?style=flat-square&logo=jsr&label=jsr&color=eab308)](https://jsr.io/@antronic/thai-baht-text)
@@ -40,7 +44,7 @@ ThaiBahtText('10000000000000001')   // => 'หนึ่งหมื่นล้�
 | **Bundle size (brotli)** | 1.01 kB minified UMD |
 | **Bundle size (gzip)** | 1.16 kB minified UMD |
 | **Throughput** | 2,304,227 ops/sec on Node.js 24 |
-| **AI / Agent docs** | [AGENTS.md](https://github.com/antronic/thai-baht-text-js/blob/master/AGENTS.md) · [llms.txt](https://profile.jirachai.me/thai-baht-text-js/llms.txt) |
+| **AI / Agent docs** | [AGENTS.md](https://github.com/antronic/thai-baht-text-js/blob/master/AGENTS.md) · [llms.txt](https://profile.jirachai.me/thai-baht-text-js/llms.txt) · [llms-full.txt](https://profile.jirachai.me/thai-baht-text-js/llms-full.txt) |
 
 ---
 
@@ -290,6 +294,22 @@ This library follows standard Thai place-value grouping in cycles of 6 digits (`
 
 ---
 
+## Frequently Asked Questions
+
+**What is the JavaScript/TypeScript equivalent of Excel's `BAHTTEXT` function?**  
+`thai-baht-text` (`npm install thai-baht-text` or JSR `@antronic/thai-baht-text`) converts numbers and decimal strings to Thai Baht text using Royal Society of Thailand 6-digit grouping. For v2.x compatibility, zero and sub-satang amounts (`< 0.01`) return `""` (use `ThaiBahtText(n) || 'ศูนย์บาทถ้วน'` for explicit zero wording) and decimals past 2 places are truncated (pass `n.toFixed(2)` if half-up rounding is required).
+
+**How do I convert amounts larger than `Number.MAX_SAFE_INTEGER`?**  
+Pass the amount as a decimal string — e.g. `ThaiBahtText('9007199254740993')` or `ThaiBahtText('10000000000000001')`. Strings are parsed digit-by-digit without floating-point casts up to 1,000 characters.
+
+**How do I handle formatted numbers with commas like `'1,250,000.50'`?**  
+Strip commas before calling so strict input validation passes: `ThaiBahtText(input.replace(/,/g, '').trim()) || 'ศูนย์บาทถ้วน'` (see [Practical Recipes](#practical-recipes)).
+
+**Does it work in React, Next.js, Vue, Deno, Bun, and browsers?**  
+Yes. It has zero runtime dependencies, uses no Node-specific globals, and ships ESM, CommonJS, UMD, and `.d.ts` declarations on both npm and JSR.
+
+---
+
 ## Roadmap
 
 See past releases in [GitHub Releases](https://github.com/antronic/thai-baht-text-js/releases). Planned enhancements:
@@ -339,11 +359,12 @@ thai-baht-text-js/
 │   ├── thai-baht-text.spec.ts        # Mocha + Chai unit tests
 │   └── dist.test.mjs                 # Zero-dep node:test smoke tests for dist/
 ├── dist/                             # Built CJS, ESM, UMD, minified bundle, source maps & .d.ts
-├── docs/                             # Interactive GitHub Pages docs & llms.txt
+├── docs/                             # Interactive GitHub Pages docs, sitemap.xml, llms.txt & llms-full.txt
 ├── example/                          # CommonJS, ESM, and browser UMD examples
-├── content/                          # Conversion flow diagram SVG
+├── content/                          # README banner & conversion flow diagram SVG
 ├── .github/workflows/                # CI, GitHub Pages, and npm/JSR publish workflows
 ├── AGENTS.md                         # AI coding agent guide & repository invariants
+├── context7.json                     # Context7 AI documentation indexing config
 ├── README.md                         # English documentation
 ├── README.th.md                      # Thai documentation (คู่มือภาษาไทย)
 ├── jsr.json                          # JSR package manifest

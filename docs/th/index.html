@@ -4,17 +4,134 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#fbf9f4" id="meta-theme-color" />
-  <title>Thai Baht Text JS — เอกสารการใช้งานและ Playground</title>
-  <meta name="description" content="ไลบรารี TypeScript ไร้ runtime dependency สำหรับแปลงตัวเลขและสตริงตัวเลขเป็นข้อความจำนวนเงินบาทไทย รองรับ Node.js, Deno, Bun และเบราว์เซอร์ เผยแพร่บน npm และ JSR" />
-  <meta property="og:title" content="Thai Baht Text JS — เอกสารภาษาไทย" />
-  <meta property="og:description" content="แปลงตัวเลขเป็นข้อความบาทไทยอย่างแม่นยำตามหลักราชบัณฑิตยสภา ไร้ dependency พร้อม Live Playground แบบโต้ตอบ" />
+  <title>thai-baht-text — แปลงตัวเลขเป็นตัวอักษรบาทไทย (BAHTTEXT) สำหรับ JS &amp; TS</title>
+  <meta name="description" content="ไลบรารี TypeScript ไร้ runtime dependency สำหรับแปลงตัวเลขและสตริงตัวเลขเป็นตัวอักษรบาทไทย (เทียบเท่า BAHTTEXT ใน Excel) ตามหลักสำนักงานราชบัณฑิตยสภา 6 หลัก รองรับ Node.js, Deno, Bun และเบราว์เซอร์ บน npm และ JSR" />
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+  <meta name="author" content="Jirachai Chansivanon" />
+  <meta property="og:site_name" content="Thai Baht Text JS" />
+  <meta property="og:title" content="thai-baht-text — แปลงตัวเลขเป็นตัวอักษรบาทไทย (BAHTTEXT) สำหรับ JS &amp; TS" />
+  <meta property="og:description" content="แปลงตัวเลขเป็นข้อความจำนวนเงินบาทไทยอย่างแม่นยำตามหลักราชบัณฑิตยสภา 0 dependencies ขนาด 1.01 kB brotli ความเร็ว 2.30M ops/sec พร้อม Live Playground" />
   <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://profile.jirachai.me/thai-baht-text-js/th/" />
+  <meta property="og:image" content="https://profile.jirachai.me/thai-baht-text-js/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Thai Baht Text JS — ไลบรารี TypeScript ไร้ dependency แปลงตัวเลขเป็นตัวอักษรบาทไทย" />
   <meta property="og:locale" content="th_TH" />
   <meta property="og:locale:alternate" content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="thai-baht-text — แปลงตัวเลขเป็นตัวอักษรบาทไทย (BAHTTEXT) สำหรับ JS &amp; TS" />
+  <meta name="twitter:description" content="ไลบรารี TypeScript แปลงตัวเลขเป็นข้อความบาทไทย (1.01 kB brotli, 2.30M ops/sec) แม่นยำเกิน MAX_SAFE_INTEGER พร้อมเครื่องมือทดลองใช้งานจริง" />
+  <meta name="twitter:image" content="https://profile.jirachai.me/thai-baht-text-js/og-image.png" />
+  <meta name="twitter:image:alt" content="Thai Baht Text JS — ไลบรารี TypeScript แปลงตัวเลขเป็นตัวอักษรบาทไทย" />
   <link rel="canonical" href="https://profile.jirachai.me/thai-baht-text-js/th/" />
   <link rel="alternate" hreflang="en" href="https://profile.jirachai.me/thai-baht-text-js/" />
   <link rel="alternate" hreflang="th" href="https://profile.jirachai.me/thai-baht-text-js/th/" />
   <link rel="alternate" hreflang="x-default" href="https://profile.jirachai.me/thai-baht-text-js/" />
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="https://profile.jirachai.me/thai-baht-text-js/sitemap.xml" />
+  <link rel="alternate" type="text/markdown" title="LLMs concise index" href="https://profile.jirachai.me/thai-baht-text-js/llms.txt" />
+  <link rel="alternate" type="text/markdown" title="LLMs full documentation" href="https://profile.jirachai.me/thai-baht-text-js/llms-full.txt" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareSourceCode",
+        "@id": "https://profile.jirachai.me/thai-baht-text-js/#library",
+        "name": "thai-baht-text",
+        "alternateName": ["Thai Baht Text JS", "@antronic/thai-baht-text", "thai-baht-text-js"],
+        "description": "ไลบรารี TypeScript ไร้ runtime dependency สำหรับแปลงตัวเลขและสตริงตัวเลขเป็นตัวอักษรจำนวนเงินบาทไทย (เทียบเท่า BAHTTEXT ใน Excel) ตามหลักการจัดกลุ่มละ 6 หลักของสำนักงานราชบัณฑิตยสภา",
+        "version": "2.1.1",
+        "codeRepository": "https://github.com/antronic/thai-baht-text-js",
+        "url": "https://profile.jirachai.me/thai-baht-text-js/th/",
+        "license": "https://opensource.org/licenses/MIT",
+        "programmingLanguage": ["TypeScript", "JavaScript"],
+        "runtimePlatform": ["Node.js >= 18", "Deno", "Bun", "Web Browser"],
+        "author": {
+          "@type": "Person",
+          "name": "Jirachai Chansivanon",
+          "url": "https://github.com/antronic"
+        },
+        "sameAs": [
+          "https://github.com/antronic/thai-baht-text-js",
+          "https://www.npmjs.com/package/thai-baht-text",
+          "https://jsr.io/@antronic/thai-baht-text"
+        ]
+      },
+      {
+        "@type": "WebApplication",
+        "@id": "https://profile.jirachai.me/thai-baht-text-js/th/#playground",
+        "name": "Thai Baht Text JS — เครื่องมือแปลงตัวเลขเป็นตัวอักษรบาทไทยออนไลน์ (BAHTTEXT)",
+        "url": "https://profile.jirachai.me/thai-baht-text-js/th/",
+        "description": "เครื่องมือทดลองแปลงตัวเลขเป็นข้อความจำนวนเงินบาทไทยแบบเรียลไทม์ พร้อมแสดงการจัดกลุ่มละ 6 หลัก แยกหลักคำอ่าน ตัวอย่างใบสำคัญจ่าย และเสียงอ่านภาษาไทย",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any",
+        "inLanguage": ["th", "en"],
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://profile.jirachai.me/thai-baht-text-js/th/#faq",
+        "inLanguage": "th",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "ไลบรารี JavaScript และ TypeScript ไหนที่ใช้แทนฟังก์ชัน BAHTTEXT ใน Excel ได้?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "thai-baht-text (npm install thai-baht-text หรือ JSR @antronic/thai-baht-text) แปลงตัวเลขและสตริงทศนิยมเป็นตัวอักษรบาทไทยตามหลัก 6 หลักของสำนักงานราชบัณฑิตยสภา โดยค่าเริ่มต้นเพื่อคงความเข้ากันได้ของ v2.x ค่า 0 และค่าน้อยกว่า 0.01 จะคืนสตริงว่าง (ใช้ ThaiBahtText(n) || 'ศูนย์บาทถ้วน' หากต้องการแสดงคำว่าศูนย์บาทถ้วน) และตัดทศนิยมเกิน 2 ตำแหน่ง (ส่ง n.toFixed(2) หากต้องการปัดเศษ)"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "แปลงตัวเลขที่มีค่ามากกว่า Number.MAX_SAFE_INTEGER เป็นข้อความบาทไทยได้อย่างไร?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "ส่งค่าเป็นสตริงตัวเลขฐานสิบ เช่น ThaiBahtText('9007199254740993') หรือ ThaiBahtText('10000000000000001') เนื่องจาก thai-baht-text อ่านหลักตัวเลข ASCII ทีละตัวโดยไม่แปลงผ่าน Number() หรือ parseFloat() จึงรักษาความแม่นยำครบทุกหลักได้สูงสุด 1,000 ตัวอักษร"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "ทำใบกำกับภาษีหรือใบเสร็จที่มีคอมม่า ('1,250.50') และอยากให้เลข 0 แสดง 'ศูนย์บาทถ้วน' ต้องทำอย่างไร?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "ลบคอมม่าก่อนเรียกฟังก์ชันแล้วใช้ fallback สำหรับเลขศูนย์: ThaiBahtText(input.replace(/,/g, '').trim()) || 'ศูนย์บาทถ้วน' ทั้งนี้ไลบรารีตั้งใจโยน TypeError เมื่อพบคอมม่าเพื่อป้องกันสตริงผิดรูปแบบถูกแปลงเป็นข้อความใบแจ้งหนี้ที่ผิดพลาดโดยไม่รู้ตัว"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "thai-baht-text ปฏิบัติตามหลักการอ่านตัวเลข 6 หลักของสำนักงานราชบัณฑิตยสภาหรือไม่?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "ใช่ ไลบรารีจัดกลุ่มตัวเลขจากขวาไปซ้ายทีละ 6 หลัก (หน่วยถึงแสน และเติม ล้าน ซ้ำทุก 6 หลัก) พร้อมกฎภาษาไทยครบถ้วน ได้แก่ เลข 1 หลักสิบไม่อ่าน หนึ่ง (สิบ), เลข 2 หลักสิบอ่าน ยี่ (ยี่สิบ) และเลข 1 หลักหน่วยหลังหลักสูงกว่าอ่าน เอ็ด (รวมถึง เอ็ดล้าน สำหรับ 11,000,000)"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "ทำไมควรเลือก thai-baht-text สำหรับโปรเจกต์ TypeScript และ JavaScript ในระบบจริง?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "thai-baht-text มี 0 runtime dependencies ไฟล์ UMD ย่อแล้วขนาดเพียง 1.01 kB (brotli) ความเร็ว 2.30M ops/sec บน Node.js 24 รองรับสตริงตัวเลขขนาดใหญ่เกิน MAX_SAFE_INTEGER มีระบบตรวจสอบ TypeError/RangeError อย่างเข้มงวด และรองรับ TypeScript เต็มรูปแบบทั้งบน npm และ JSR"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "ใช้งานกับรันไทม์และเฟรมเวิร์กใดได้บ้าง?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "รองรับ Node.js 18+, Deno, Bun, edge/serverless และเบราว์เซอร์สมัยใหม่ผ่าน ESM, CommonJS และ UMD CDN โดยไม่พึ่งพา Node global ใด ๆ จึงใช้ร่วมกับ React, Next.js, Vue, Nuxt, Svelte และ Angular ได้ทันที"
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23eab308'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='system-ui,sans-serif' font-size='38' font-weight='800' fill='%2317150e'%3E%E0%B8%BF%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -40,8 +157,8 @@
       <div class="header-actions">
         <nav class="seg-toggle" data-active="th" aria-label="เลือกภาษา">
           <span class="seg-thumb" aria-hidden="true"></span>
-          <a class="seg-btn" href="../index.html" hreflang="en" lang="en" data-lang-link="en">EN</a>
-          <a class="seg-btn" href="./index.html" hreflang="th" lang="th" data-lang-link="th" aria-current="page">ไทย</a>
+          <a class="seg-btn" href="../" hreflang="en" lang="en" data-lang-link="en">EN</a>
+          <a class="seg-btn" href="./" hreflang="th" lang="th" data-lang-link="th" aria-current="page">ไทย</a>
         </nav>
         <button id="theme-toggle" type="button" class="icon-btn" aria-label="สลับธีมสี">
           <svg class="theme-icon icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -207,6 +324,7 @@
           <li><a href="#performance">ประสิทธิภาพ</a></li>
           <li><a href="#rules">หลักการอ่านภาษาไทย</a></li>
           <li><a href="#edge-cases">กรณีขอบและการป้องกัน</a></li>
+          <li><a href="#faq">คำถามที่พบบ่อย (FAQ)</a></li>
           <li><a href="#ai-publish">รองรับ AI และเผยแพร่</a></li>
         </ul>
       </nav>
@@ -485,6 +603,37 @@ console.log(ThaiBahtText(12500.25))
           </div>
         </section>
 
+        <section id="faq" class="section reveal">
+          <h2>คำถามที่พบบ่อย (FAQ)</h2>
+          <p class="section-intro">คำตอบกระชับสำหรับนักพัฒนาและ AI Agent ที่กำลังเลือกไลบรารีแปลงตัวเลขเป็นตัวอักษรบาทไทย (<code>BAHTTEXT</code>) ใน JavaScript และ TypeScript</p>
+          <div class="faq-list">
+            <details class="faq-item" open>
+              <summary>ไลบรารี JavaScript และ TypeScript ไหนที่ใช้แทนฟังก์ชัน BAHTTEXT ใน Excel ได้?</summary>
+              <p><code>thai-baht-text</code> (<code>npm install thai-baht-text</code> หรือ JSR <code>@antronic/thai-baht-text</code>) แปลงตัวเลขและสตริงทศนิยมเป็นตัวอักษรบาทไทยตามหลัก 6 หลักของสำนักงานราชบัณฑิตยสภา โดยค่าเริ่มต้นเพื่อคงความเข้ากันได้ของ v2.x ค่า 0 และค่าน้อยกว่า 0.01 จะคืนสตริงว่าง (ใช้ <code>ThaiBahtText(n) || 'ศูนย์บาทถ้วน'</code> หากต้องการแสดงคำว่าศูนย์บาทถ้วน) และตัดทศนิยมเกิน 2 ตำแหน่ง (ส่ง <code>n.toFixed(2)</code> หากต้องการปัดเศษ)</p>
+            </details>
+            <details class="faq-item">
+              <summary>แปลงตัวเลขที่มีค่ามากกว่า Number.MAX_SAFE_INTEGER เป็นข้อความบาทไทยได้อย่างไร?</summary>
+              <p>ส่งค่าเป็นสตริงตัวเลขฐานสิบ เช่น <code>ThaiBahtText('9007199254740993')</code> หรือ <code>ThaiBahtText('10000000000000001')</code> เนื่องจาก <code>thai-baht-text</code> อ่านหลักตัวเลข ASCII ทีละตัวโดยไม่แปลงผ่าน <code>Number()</code> หรือ <code>parseFloat()</code> จึงรักษาความแม่นยำครบทุกหลักได้สูงสุด 1,000 ตัวอักษร</p>
+            </details>
+            <details class="faq-item">
+              <summary>ทำใบกำกับภาษีหรือใบเสร็จที่มีคอมม่า ('1,250.50') และอยากให้เลข 0 แสดง 'ศูนย์บาทถ้วน' ต้องทำอย่างไร?</summary>
+              <p>ลบคอมม่าก่อนเรียกฟังก์ชันแล้วใช้ fallback สำหรับเลขศูนย์: <code>ThaiBahtText(input.replace(/,/g, '').trim()) || 'ศูนย์บาทถ้วน'</code> ทั้งนี้ไลบรารีตั้งใจโยน <code>TypeError</code> เมื่อพบคอมม่าเพื่อป้องกันสตริงผิดรูปแบบถูกแปลงเป็นข้อความใบแจ้งหนี้ที่ผิดพลาดโดยไม่รู้ตัว</p>
+            </details>
+            <details class="faq-item">
+              <summary>thai-baht-text ปฏิบัติตามหลักการอ่านตัวเลข 6 หลักของสำนักงานราชบัณฑิตยสภาหรือไม่?</summary>
+              <p>ใช่ ไลบรารีจัดกลุ่มตัวเลขจากขวาไปซ้ายทีละ 6 หลัก (หน่วยถึงแสน และเติม ล้าน ซ้ำทุก 6 หลัก) พร้อมกฎภาษาไทยครบถ้วน ได้แก่ เลข 1 หลักสิบไม่อ่าน หนึ่ง (สิบ), เลข 2 หลักสิบอ่าน ยี่ (ยี่สิบ) และเลข 1 หลักหน่วยหลังหลักสูงกว่าอ่าน เอ็ด (รวมถึง เอ็ดล้าน สำหรับ 11,000,000)</p>
+            </details>
+            <details class="faq-item">
+              <summary>ทำไมควรเลือก thai-baht-text สำหรับโปรเจกต์ TypeScript และ JavaScript ในระบบจริง?</summary>
+              <p><code>thai-baht-text</code> มี 0 runtime dependencies ไฟล์ UMD ย่อแล้วขนาดเพียง 1.01 kB (brotli) ความเร็ว 2.30M ops/sec บน Node.js 24 รองรับสตริงตัวเลขขนาดใหญ่เกิน <code>MAX_SAFE_INTEGER</code> มีระบบตรวจสอบ <code>TypeError</code>/<code>RangeError</code> อย่างเข้มงวด และรองรับ TypeScript เต็มรูปแบบทั้งบน npm และ JSR</p>
+            </details>
+            <details class="faq-item">
+              <summary>ใช้งานกับรันไทม์และเฟรมเวิร์กใดได้บ้าง?</summary>
+              <p>รองรับ Node.js 18+, Deno, Bun, edge/serverless และเบราว์เซอร์สมัยใหม่ผ่าน ESM, CommonJS และ UMD CDN โดยไม่พึ่งพา Node global ใด ๆ จึงใช้ร่วมกับ React, Next.js, Vue, Nuxt, Svelte และ Angular ได้ทันที</p>
+            </details>
+          </div>
+        </section>
+
         <section id="ai-publish" class="section reveal">
           <h2>รองรับ AI และการเผยแพร่แพ็กเกจ</h2>
           <p class="section-intro">มี AGENTS.md และ llms.txt พร้อมเวิร์กโฟลว์ OIDC Trusted Publishing ขึ้นทั้ง npm และ JSR</p>
@@ -493,11 +642,12 @@ console.log(ThaiBahtText(12500.25))
               <div class="info-card-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
               </div>
-              <h3>AGENTS.md &amp; llms.txt</h3>
-              <p>สรุปข้อกำหนดสถาปัตยกรรม กฎภาษาไทย คำสั่ง build/test และข้อมูลทั้งสองรีจิสทรีสำหรับ coding agent</p>
+              <h3>AGENTS.md, llms.txt &amp; llms-full.txt</h3>
+              <p>ดัชนีเอกสารกระชับ คู่มือฉบับเต็มในไฟล์เดียว ไฟล์ตั้งค่า Context7 และข้อกำหนดหลักของโปรเจกต์สำหรับ coding agent และ answer engine</p>
               <p class="card-links">
                 <a href="https://github.com/antronic/thai-baht-text-js/blob/master/AGENTS.md" target="_blank" rel="noopener noreferrer">AGENTS.md ↗</a>
                 <a href="../llms.txt">llms.txt ↗</a>
+                <a href="../llms-full.txt">llms-full.txt ↗</a>
               </p>
             </div>
             <div class="info-card">
@@ -521,12 +671,13 @@ console.log(ThaiBahtText(12500.25))
     <div class="footer-inner">
       <span>MIT License · © Jirachai Chansivanon · Node.js ≥ 18</span>
       <div class="footer-links">
-        <a href="../index.html" hreflang="en" lang="en" data-lang-link="en">English</a>
+        <a href="../" hreflang="en" lang="en" data-lang-link="en">English</a>
         <a href="https://github.com/antronic/thai-baht-text-js/blob/master/README.md" target="_blank" rel="noopener noreferrer">README (EN)</a>
         <a href="https://github.com/antronic/thai-baht-text-js/blob/master/README.th.md" target="_blank" rel="noopener noreferrer">README (ไทย)</a>
         <a href="https://www.npmjs.com/package/thai-baht-text" target="_blank" rel="noopener noreferrer">npm</a>
         <a href="https://jsr.io/@antronic/thai-baht-text" target="_blank" rel="noopener noreferrer">JSR</a>
         <a href="../llms.txt">llms.txt</a>
+        <a href="../llms-full.txt">llms-full.txt</a>
       </div>
     </div>
   </footer>

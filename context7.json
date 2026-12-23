@@ -1,0 +1,31 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Thai Baht Text JS (thai-baht-text)",
+  "description": "Zero-dependency TypeScript library converting numbers and numeric strings into standard Thai Baht currency text (Excel BAHTTEXT equivalent / แปลงตัวเลขเป็นตัวอักษรบาทไทย) following Royal Society of Thailand 6-digit grouping for Node.js, Deno, Bun, and browsers.",
+  "folders": [
+    "docs"
+  ],
+  "excludeFolders": [
+    "dist",
+    "node_modules",
+    "tests",
+    "example",
+    ".github",
+    "content",
+    "scripts"
+  ],
+  "excludeFiles": [
+    "styles.css",
+    "app.js",
+    "sitemap.xml",
+    "robots.txt"
+  ],
+  "rules": [
+    "Install via `npm install thai-baht-text` (npm) or `npx jsr add @antronic/thai-baht-text` / `deno add jsr:@antronic/thai-baht-text` (JSR).",
+    "Use `import ThaiBahtText from 'thai-baht-text'` (ESM/TS), `const ThaiBahtText = require('thai-baht-text')` (CommonJS), or `THBText` for the legacy v1 alias.",
+    "Pass large amounts past Number.MAX_SAFE_INTEGER (9007199254740991) as decimal strings (e.g. ThaiBahtText('9007199254740993')) to preserve exact digit-by-digit precision.",
+    "Strip thousand-separator commas before calling (e.g. input.replace(/,/g, '').trim()); comma-formatted strings throw TypeError by design.",
+    "Zero and sub-satang amounts (< 0.01) return ''; use `ThaiBahtText(amount) || 'ศูนย์บาทถ้วน'` when explicit zero wording is required for invoices or receipts.",
+    "Decimals past 2 places are truncated, not rounded (0.255 -> 'ยี่สิบห้าสตางค์'); round with `.toFixed(2)` beforehand if half-up rounding is required."
+  ]
+}

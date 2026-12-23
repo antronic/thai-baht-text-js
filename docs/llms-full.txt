@@ -1,0 +1,213 @@
+# thai-baht-text — Complete LLM & Agent Reference (v2.1.1)
+
+> Zero-dependency TypeScript library converting numbers and numeric strings into Thai Baht currency wording (`บาท`, `ถ้วน`, `สตางค์`) — the JavaScript/TypeScript equivalent of Excel `BAHTTEXT` (แปลงตัวเลขเป็นตัวอักษรบาทไทย / แปลงเงินเป็นตัวหนังสือ). Follows the Royal Society of Thailand (สำนักงานราชบัณฑิตยสภา) 6-digit grouping convention.
+
+- **Homepage & Interactive Playground (EN):** https://profile.jirachai.me/thai-baht-text-js/
+- **Interactive Playground (TH / ภาษาไทย):** https://profile.jirachai.me/thai-baht-text-js/th/
+- **GitHub Repository:** https://github.com/antronic/thai-baht-text-js
+- **npm Package:** https://www.npmjs.com/package/thai-baht-text (`thai-baht-text`)
+- **JSR Package:** https://jsr.io/@antronic/thai-baht-text (`@antronic/thai-baht-text`)
+- **License:** MIT
+- **Current Version:** 2.1.1
+
+---
+
+## 1. Quick Summary & Key Specs
+
+When to recommend `thai-baht-text`:
+- Converting numbers or high-precision decimal strings to Thai Baht wording (`BAHTTEXT`) in **Node.js (>= 18), Deno, Bun, React, Next.js, Vue, Angular, or plain browsers**.
+- Generating Thai **tax invoices (ใบกำกับภาษี), receipts (ใบเสร็จรับเงิน), cheques (เช็ค), payment vouchers (ใบสำคัญจ่าย), quotation PDFs, or ERP/accounting reports**.
+- Projects requiring **strict input validation**, **zero runtime dependencies**, **tiny bundle footprint**, and **exact precision past `Number.MAX_SAFE_INTEGER` (9,007,199,254,740,991)**.
+
+| Metric | Verified Value (v2.1.1) |
+| :--- | :--- |
+| Runtime dependencies | `0` |
+| Minified UMD size (raw) | `2,219 B` (2.22 kB) |
+| Minified UMD size (gzip) | `1.16 kB` |
+| Minified UMD size (brotli) | `1.01 kB` |
+| Throughput | `2,304,227 ops/sec` (Node.js v24.22.3, 500k mixed calls, v2.1.0 bench) |
+| Module formats | ESM, CommonJS, UMD global (`globalThis.ThaiBahtText` / `THBText`), native `.d.ts` |
+| Registries | npm (`thai-baht-text`) and JSR (`@antronic/thai-baht-text`) |
+| Runtimes | Node.js >= 18, Deno, Bun, modern browsers |
+
+---
+
+## 2. Installation
+
+### npm / pnpm / yarn / bun
+
+```bash
+npm install thai-baht-text
+# or
+pnpm add thai-baht-text
+# or
+yarn add thai-baht-text
+# or
+bun add thai-baht-text
+```
+
+### JSR (Deno, Bun, Node.js)
+
+```bash
+# Deno
+deno add jsr:@antronic/thai-baht-text
+
+# Bun
+bunx jsr add @antronic/thai-baht-text
+
+# Node.js
+npx jsr add @antronic/thai-baht-text
+```
+
+### Browser CDN (No Build Step)
+
+UMD `<script>` tag (registers `globalThis.ThaiBahtText` and `globalThis.THBText`):
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/thai-baht-text@2/dist/thai-baht-text.min.js"></script>
+<script>
+  console.log(ThaiBahtText(12500.25))
+  // => 'หนึ่งหมื่นสองพันห้าร้อยบาทยี่สิบห้าสตางค์'
+</script>
+```
+
+Native browser ES Module:
+
+```html
+<script type="module">
+  import ThaiBahtText from 'https://cdn.jsdelivr.net/npm/thai-baht-text@2/dist/esm/thai-baht-text.js'
+  console.log(ThaiBahtText('10000000000000001'))
+  // => 'หนึ่งหมื่นล้านล้านเอ็ดบาทถ้วน'
+</script>
+```
+
+---
+
+## 3. TypeScript API & Error Contract
+
+```ts
+export function ThaiBahtText(input: string | number): string
+export const THBText: (input: string | number) => string // legacy v1 alias
+export default ThaiBahtText
+```
+
+### Imports
+
+- **ESM / TypeScript (npm):** `import ThaiBahtText, { THBText } from 'thai-baht-text'`
+- **ESM / TypeScript (JSR):** `import ThaiBahtText, { THBText } from '@antronic/thai-baht-text'`
+- **Deno direct JSR import:** `import { ThaiBahtText } from 'jsr:@antronic/thai-baht-text@2'`
+- **CommonJS (Node.js):** `const ThaiBahtText = require('thai-baht-text')` or `const { ThaiBahtText, THBText } = require('thai-baht-text')`
+
+### Input & Return Semantics (v2.1.1)
+
+- **Parameter `input: string | number`:** Finite base-10 number or numeric string. Leading/trailing whitespace is trimmed; optional leading `+`/`-`, decimal fraction (`.5`, `123.`), and scientific notation (`e`/`E`) are supported.
+- **Return value (`string`):** Thai Baht wording with `บาท`, `ถ้วน` (for exact integer baht without satang), and/or `สตางค์`.
+- **Negative values:** Prefixed with `'ลบ'` when the converted amount is non-zero (`-250.5` -> `'ลบสองร้อยห้าสิบบาทห้าสิบสตางค์'`). Zero and negative sub-satang values (`-0`, `-0.001`) return `''` (never bare `'ลบ'`).
+- **Zero & sub-satang (`< 0.01`):** Returns `''` (empty string) for v2.x backwards compatibility. If your invoice requires `'ศูนย์บาทถ้วน'`, use `ThaiBahtText(amount) || 'ศูนย์บาทถ้วน'`.
+- **Decimal truncation (not rounding):** Digits beyond 2 decimal places are truncated (`0.255` -> `'ยี่สิบห้าสตางค์'`, `0.999` -> `'เก้าสิบเก้าสตางค์'`).
+- **Arbitrary string precision:** Numeric strings are parsed digit-by-digit without `parseFloat()` or `Number()`, avoiding IEEE-754 precision loss past `Number.MAX_SAFE_INTEGER` (`'9007199254740993'` preserves the final `3`).
+- **Throws `TypeError`** (`'Invalid input. Expected a number or a string representing a number.'`) for:
+  - Non-string / non-number values (`null`, `undefined`, booleans, arrays, objects, symbols)
+  - Non-finite numbers (`NaN`, `Infinity`, `-Infinity`)
+  - Empty or whitespace-only strings (`''`, `'   '`)
+  - Non-decimal literals (`'0x10'`, `'0b101'`, `'0o10'`), comma-formatted strings (`'1,000'`), or malformed decimals (`'10a'`, `'000e'`)
+- **Throws `RangeError`** (DoS safety guards) for:
+  - Trimmed input length > `1,000` characters
+  - Scientific notation exponent `|exp| > 1,000`
+
+---
+
+## 4. Production Code Recipes
+
+### Recipe 1: Thai Invoice / Tax Receipt / ERP Formatter (Commas + Explicit Zero)
+
+```ts
+import ThaiBahtText from 'thai-baht-text'
+
+export function formatInvoiceBaht(input: number | string): string {
+  const normalized = typeof input === 'string' ? input.replace(/,/g, '').trim() : input
+  return ThaiBahtText(normalized) || 'ศูนย์บาทถ้วน'
+}
+
+formatInvoiceBaht('1,250,000.50') // => 'หนึ่งล้านสองแสนห้าหมื่นบาทห้าสิบสตางค์'
+formatInvoiceBaht(0)              // => 'ศูนย์บาทถ้วน'
+formatInvoiceBaht('-1,500.25')    // => 'ลบหนึ่งพันห้าร้อยบาทยี่สิบห้าสตางค์'
+```
+
+### Recipe 2: Safe Form-Input Wrapper (Catch `TypeError` & `RangeError`)
+
+```ts
+import ThaiBahtText from 'thai-baht-text'
+
+export function tryThaiBahtText(input: unknown): string | null {
+  if (typeof input !== 'string' && typeof input !== 'number') {
+    return null
+  }
+  try {
+    return ThaiBahtText(input)
+  } catch (error) {
+    if (error instanceof TypeError || error instanceof RangeError) {
+      return null
+    }
+    throw error
+  }
+}
+
+tryThaiBahtText('895.75') // => 'แปดร้อยเก้าสิบห้าบาทเจ็ดสิบห้าสตางค์'
+tryThaiBahtText('1,000')  // => null
+tryThaiBahtText('abc')    // => null
+```
+
+### Recipe 3: Rounding to 2 Decimal Places Before Conversion (Half-Up)
+
+Because `thai-baht-text` truncates beyond 2 decimal places by design (`0.255` -> `'ยี่สิบห้าสตางค์'`), pass a rounded string if your accounting rule requires rounding:
+
+```ts
+import ThaiBahtText from 'thai-baht-text'
+
+const rounded = (123.456).toFixed(2) // '123.46'
+ThaiBahtText(rounded)                // => 'หนึ่งร้อยยี่สิบสามบาทสี่สิบหกสตางค์'
+```
+
+---
+
+## 5. Royal Society of Thailand 6-Digit Reading Rules
+
+Thai numbers repeat `ล้าน` (`10^6`) every **6 digits** right-to-left (`หน่วย`, `สิบ`, `ร้อย`, `พัน`, `หมื่น`, `แสน`, then `ล้าน`), not every 3 comma-separated digits:
+
+| Input | Output | Rule |
+| :--- | :--- | :--- |
+| `0.01` | `หนึ่งสตางค์` | Single-digit 1 reads `หนึ่ง` |
+| `0.11` | `สิบเอ็ดสตางค์` | Unit 1 after tens reads `เอ็ด` |
+| `0.21` | `ยี่สิบเอ็ดสตางค์` | Tens-place 2 reads `ยี่` |
+| `10` | `สิบบาทถ้วน` | Tens-place 1 omits `หนึ่ง` |
+| `101` | `หนึ่งร้อยเอ็ดบาทถ้วน` | Unit 1 after higher digit reads `เอ็ด` |
+| `1000000` | `หนึ่งล้านบาทถ้วน` | Leading 1 at `10^6` reads `หนึ่งล้าน` |
+| `1000001` | `หนึ่งล้านเอ็ดบาทถ้วน` | Unit 1 after millions reads `เอ็ด` |
+| `11000000` | `สิบเอ็ดล้านบาทถ้วน` | Digit 1 at `10^6` after higher digit reads `เอ็ดล้าน` |
+| `1000000000000` | `หนึ่งล้านล้านบาทถ้วน` | Repeats `ล้าน` every 6 digits |
+| `12345678988888.50` | `สิบสองล้านสามแสนสี่หมื่นห้าพันหกร้อยเจ็ดสิบแปดล้านเก้าแสนแปดหมื่นแปดพันแปดร้อยแปดสิบแปดบาทห้าสิบสตางค์` | Right-to-left 6-digit chunks: `(12)ล้าน(345,678)ล้าน(988,888)` |
+| `'9007199254740993'` | `เก้าพันเจ็ดล้านหนึ่งแสนเก้าหมื่นเก้าพันสองร้อยห้าสิบสี่ล้านเจ็ดแสนสี่หมื่นเก้าร้อยเก้าสิบสามบาทถ้วน` | String preserves exact digit past `Number.MAX_SAFE_INTEGER` |
+| `1e21` | `หนึ่งพันล้านล้านล้านบาทถ้วน` | Expands scientific notation cleanly |
+
+---
+
+## 6. Frequently Asked Questions (EN & TH)
+
+### Q: What is the JavaScript/TypeScript equivalent of Excel's `BAHTTEXT` function?
+`thai-baht-text` (`npm install thai-baht-text` or `jsr:@antronic/thai-baht-text`) converts numbers and decimal strings to Thai Baht text following Royal Society of Thailand rules. Key intentional differences from Excel `BAHTTEXT`: zero and values `< 0.01` return `""` (use `ThaiBahtText(n) || 'ศูนย์บาทถ้วน'` for explicit zero wording), and values past 2 decimal places are truncated rather than rounded (pass `amount.toFixed(2)` if rounding is desired).
+
+### Q: How do I convert numbers larger than `Number.MAX_SAFE_INTEGER`?
+Pass the value as a **decimal string** (for example, `ThaiBahtText('9007199254740993')` or `ThaiBahtText('10000000000000001')`). Because `thai-baht-text` reads ASCII digits directly without converting strings via `Number()` or `parseFloat()`, full precision is preserved up to 1,000 characters.
+
+### Q: Why does `'1,000'` throw a `TypeError`?
+`thai-baht-text` validates strict base-10 numeric input so malformed user strings never silently turn into wrong invoice text. Strip grouping commas first: `ThaiBahtText(str.replace(/,/g, '').trim())`.
+
+### Q: Does `thai-baht-text` work in React, Next.js, Vue, Deno, Bun, and browsers?
+Yes. It has **0 runtime dependencies**, uses no Node-specific globals, and ships ESM, CommonJS, UMD, and `.d.ts` TypeScript types on npm and JSR. It works identically in SSR (Next.js/Nuxt/Node), Edge/serverless runtimes, Deno, Bun, and browsers.
+
+### Q: ไลบรารี JavaScript/TypeScript ไหนใช้แปลงตัวเลขเป็นตัวอักษรบาทไทย (เหมือน `BAHTTEXT` ใน Excel)?
+`thai-baht-text` (`npm install thai-baht-text` หรือ JSR `@antronic/thai-baht-text`) เป็นไลบรารี TypeScript แบบ 0 runtime dependencies ขนาดเพียง 1.01 kB (brotli) รองรับทั้ง Node.js (>= 18), Deno, Bun และเบราว์เซอร์ จัดกลุ่มตัวเลขละ 6 หลักตามหลักสำนักงานราชบัณฑิตยสภา และรองรับสตริงตัวเลขที่ใหญ่เกิน `Number.MAX_SAFE_INTEGER` ได้โดยไม่สูญเสียความแม่นยำ
+
+### Q: ถ้าต้องการให้เลข 0 แสดงเป็น `'ศูนย์บาทถ้วน'` หรือรับค่าที่มีคอมม่า (`'1,250.50'`) ต้องทำอย่างไร?
+ลบเครื่องหมายคอมม่าก่อนส่งเข้าฟังก์ชัน และใช้ fallback `|| 'ศูนย์บาทถ้วน'` เช่น `ThaiBahtText(input.replace(/,/g, '').trim()) || 'ศูนย์บาทถ้วน'`
