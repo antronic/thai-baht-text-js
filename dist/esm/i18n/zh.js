@@ -1,0 +1,149 @@
+import { normalizeCurrency, normalizeDecimal, } from "../shared/normalize.js";
+const DIGITS_STD = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+const DIGITS_FIN_SC = ['零', '壹', '贰', '叁', '肆', '伍', '陆', '柒', '捌', '玖'];
+const DIGITS_FIN_TC = ['零', '壹', '貳', '參', '肆', '伍', '陸', '柒', '捌', '玖'];
+const PLACES_STD = ['', '十', '百', '千'];
+const PLACES_FIN = ['', '拾', '佰', '仟'];
+const MYRIAD_SC = ['', '万', '亿', '兆', '京', '垓', '秭', '穰', '沟', '涧', '正', '载'];
+const MYRIAD_TC = ['', '萬', '億', '兆', '京', '垓', '秭', '穰', '溝', '澗', '正', '載'];
+const MAX_ZH_DIGITS = MYRIAD_SC.length * 4;
+function resolveCharset(variant = 'standard', script = 'simplified') {
+    if (variant !== 'standard' && variant !== 'financial') {
+        throw new RangeError(`Invalid Chinese variant: ${String(variant)}.`);
+    }
+    if (script !== 'simplified' && script !== 'traditional') {
+        throw new RangeError(`Invalid Chinese script: ${String(script)}.`);
+    }
+    const isFin = variant === 'financial';
+    const isTrad = script === 'traditional';
+    return {
+        isFin,
+        isTrad,
+        digits: isFin ? (isTrad ? DIGITS_FIN_TC : DIGITS_FIN_SC) : DIGITS_STD,
+        places: isFin ? PLACES_FIN : PLACES_STD,
+        myriads: isTrad ? MYRIAD_TC : MYRIAD_SC,
+    };
+}
+function readGroup4(val, isLeadingGroup, isFin, digits, places) {
+    const d3 = (val / 1000) | 0;
+    const d2 = ((val / 100) | 0) % 10;
+    const d1 = ((val / 10) | 0) % 10;
+    const d0 = val % 10;
+    const arr = [d3, d2, d1, d0];
+    let out = '';
+    let seenNonZero = false;
+    let pendingZero = false;
+    for (let i = 0; i < 4; i += 1) {
+        const d = arr[i];
+        const placeIdx = 3 - i;
+        if (d === 0) {
+            if (seenNonZero) {
+                pendingZero = true;
+            }
+        }
+        else {
+            if (pendingZero) {
+                out += digits[0];
+                pendingZero = false;
+            }
+            if (!(placeIdx === 1 && d === 1 && !seenNonZero && isLeadingGroup && !isFin)) {
+                out += digits[d];
+            }
+            out += places[placeIdx];
+            seenNonZero = true;
+        }
+    }
+    return out;
+}
+function readZhIntString(digitsStr, isFin, digits, places, myriads) {
+    let start = 0;
+    while (start < digitsStr.length && digitsStr.charCodeAt(start) === 48) {
+        start += 1;
+    }
+    const len = digitsStr.length - start;
+    if (len === 0)
+        return '';
+    if (len > MAX_ZH_DIGITS) {
+        throw new RangeError(`Chinese formatter supports up to ${MAX_ZH_DIGITS} integer digits.`);
+    }
+    const groupCount = Math.ceil(len / 4);
+    let pos = start;
+    let chunkLen = ((len - 1) % 4) + 1;
+    let out = '';
+    let needZero = false;
+    for (let g = groupCount - 1; g >= 0; g -= 1) {
+        let val = 0;
+        const end = pos + chunkLen;
+        for (let p = pos; p < end; p += 1) {
+            val = val * 10 + (digitsStr.charCodeAt(p) - 48);
+        }
+        if (val === 0) {
+            if (out.length > 0) {
+                needZero = true;
+            }
+        }
+        else {
+            if (out.length > 0 && (needZero || val < 1000)) {
+                out += digits[0];
+            }
+            out += readGroup4(val, out.length === 0, isFin, digits, places) + myriads[g];
+            needZero = false;
+        }
+        pos = end;
+        chunkLen = 4;
+    }
+    return out;
+}
+export function zhBahtText(input, options) {
+    var _a, _b, _c, _d, _e;
+    const cs = resolveCharset(options === null || options === void 0 ? void 0 : options.variant, options === null || options === void 0 ? void 0 : options.script);
+    const [negative, intPart, satang] = normalizeCurrency(input, options === null || options === void 0 ? void 0 : options.rounding, options);
+    const cur = options === null || options === void 0 ? void 0 : options.currency;
+    const primary = (_a = cur === null || cur === void 0 ? void 0 : cur.primary) !== null && _a !== void 0 ? _a : (cs.isTrad ? '泰銖' : '泰铢');
+    const secondary = (_b = cur === null || cur === void 0 ? void 0 : cur.secondary) !== null && _b !== void 0 ? _b : (cs.isTrad ? '薩當' : '萨当');
+    const whole = (_c = cur === null || cur === void 0 ? void 0 : cur.whole) !== null && _c !== void 0 ? _c : '整';
+    const negText = (_d = cur === null || cur === void 0 ? void 0 : cur.negative) !== null && _d !== void 0 ? _d : (cs.isTrad ? '負' : '负');
+    const intText = readZhIntString(intPart, cs.isFin, cs.digits, cs.places, cs.myriads);
+    const satangText = satang === 0 ? '' : readGroup4(satang, true, cs.isFin, cs.digits, cs.places);
+    if (!intText && !satangText) {
+        return (_e = options === null || options === void 0 ? void 0 : options.zeroText) !== null && _e !== void 0 ? _e : (cs.digits[0] + primary + whole);
+    }
+    let out = negative ? negText : '';
+    if (intText) {
+        out += intText + primary;
+        if (!satangText) {
+            out += whole;
+        }
+    }
+    if (satangText) {
+        out += satangText + secondary;
+    }
+    return out;
+}
+export function zhNumberText(input, options) {
+    var _a, _b;
+    const cs = resolveCharset(options === null || options === void 0 ? void 0 : options.variant, options === null || options === void 0 ? void 0 : options.script);
+    const [negative, intPart, fracPart] = normalizeDecimal(input, options);
+    const intText = readZhIntString(intPart, cs.isFin, cs.digits, cs.places, cs.myriads);
+    let fracNonZero = false;
+    let fracText = '';
+    for (let i = 0; i < fracPart.length; i += 1) {
+        const d = fracPart.charCodeAt(i) - 48;
+        if (d !== 0)
+            fracNonZero = true;
+        fracText += cs.digits[d];
+    }
+    const isZero = !intText && !fracNonZero;
+    const prefix = negative && !isZero ? ((_a = options === null || options === void 0 ? void 0 : options.negativeText) !== null && _a !== void 0 ? _a : (cs.isTrad ? '負' : '负')) : '';
+    const base = intText || cs.digits[0];
+    if (fracText) {
+        return prefix + base + ((_b = options === null || options === void 0 ? void 0 : options.decimalPointText) !== null && _b !== void 0 ? _b : (cs.isTrad ? '點' : '点')) + fracText;
+    }
+    return prefix + base;
+}
+export const zhLocale = {
+    code: 'zh',
+    formatCurrency: zhBahtText,
+    formatNumber: zhNumberText,
+};
+export default zhBahtText;

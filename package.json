@@ -1,16 +1,112 @@
 {
   "name": "thai-baht-text",
-  "version": "2.1.2",
-  "description": "Convert numbers & numeric strings to Thai Baht text (BAHTTEXT / แปลงตัวเลขเป็นตัวอักษรบาทไทย) — zero-dependency TypeScript library following Royal Society 6-digit rules for Node.js, Deno, Bun & browsers.",
+  "version": "2.2.0",
+  "description": "Convert numbers, BigInts & numeric strings to/from Thai Baht & multi-language currency text (BAHTTEXT / แปลงตัวเลขเป็นตัวอักษรบาทไทย) — zero-dependency TypeScript library with tree-shakeable subpaths for Node.js, Deno, Bun & browsers.",
+  "sideEffects": false,
   "main": "./dist/thai-baht-text.min.js",
   "module": "./dist/esm/thai-baht-text.js",
   "types": "./dist/thai-baht-text.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/thai-baht-text.d.ts",
-      "import": "./dist/esm/thai-baht-text.js",
-      "require": "./dist/thai-baht-text.min.js",
+      "import": {
+        "types": "./dist/esm/thai-baht-text.d.ts",
+        "default": "./dist/esm/thai-baht-text.js"
+      },
+      "require": {
+        "types": "./dist/cjs/thai-baht-text.d.ts",
+        "default": "./dist/thai-baht-text.min.js"
+      },
       "default": "./dist/thai-baht-text.min.js"
+    },
+    "./number": {
+      "import": {
+        "types": "./dist/esm/number.d.ts",
+        "default": "./dist/esm/number.js"
+      },
+      "require": {
+        "types": "./dist/cjs/number.d.ts",
+        "default": "./dist/cjs/number.js"
+      }
+    },
+    "./numerals": {
+      "import": {
+        "types": "./dist/esm/numerals.d.ts",
+        "default": "./dist/esm/numerals.js"
+      },
+      "require": {
+        "types": "./dist/cjs/numerals.d.ts",
+        "default": "./dist/cjs/numerals.js"
+      }
+    },
+    "./cache": {
+      "import": {
+        "types": "./dist/esm/cache.d.ts",
+        "default": "./dist/esm/cache.js"
+      },
+      "require": {
+        "types": "./dist/cjs/cache.d.ts",
+        "default": "./dist/cjs/cache.js"
+      }
+    },
+    "./parse": {
+      "import": {
+        "types": "./dist/esm/parse.d.ts",
+        "default": "./dist/esm/parse.js"
+      },
+      "require": {
+        "types": "./dist/cjs/parse.d.ts",
+        "default": "./dist/cjs/parse.js"
+      }
+    },
+    "./i18n": {
+      "import": {
+        "types": "./dist/esm/i18n/index.d.ts",
+        "default": "./dist/esm/i18n/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/i18n/index.d.ts",
+        "default": "./dist/cjs/i18n/index.js"
+      }
+    },
+    "./i18n/en": {
+      "import": {
+        "types": "./dist/esm/i18n/en.d.ts",
+        "default": "./dist/esm/i18n/en.js"
+      },
+      "require": {
+        "types": "./dist/cjs/i18n/en.d.ts",
+        "default": "./dist/cjs/i18n/en.js"
+      }
+    },
+    "./i18n/zh": {
+      "import": {
+        "types": "./dist/esm/i18n/zh.d.ts",
+        "default": "./dist/esm/i18n/zh.js"
+      },
+      "require": {
+        "types": "./dist/cjs/i18n/zh.d.ts",
+        "default": "./dist/cjs/i18n/zh.js"
+      }
+    },
+    "./i18n/ja": {
+      "import": {
+        "types": "./dist/esm/i18n/ja.d.ts",
+        "default": "./dist/esm/i18n/ja.js"
+      },
+      "require": {
+        "types": "./dist/cjs/i18n/ja.d.ts",
+        "default": "./dist/cjs/i18n/ja.js"
+      }
+    },
+    "./i18n/lo": {
+      "import": {
+        "types": "./dist/esm/i18n/lo.d.ts",
+        "default": "./dist/esm/i18n/lo.js"
+      },
+      "require": {
+        "types": "./dist/cjs/i18n/lo.d.ts",
+        "default": "./dist/cjs/i18n/lo.js"
+      }
     },
     "./package.json": "./package.json"
   },
@@ -26,9 +122,10 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
+    "bench": "node scripts/bench.mjs",
     "lint": "eslint src tests scripts",
-    "test-mocha": "ts-mocha tests/unit/*.spec.ts",
-    "test-mocha-watch": "ts-mocha --watch tests/unit/*.spec.ts",
+    "test-mocha": "ts-mocha -p tsconfig.test.json tests/unit/*.spec.ts",
+    "test-mocha-watch": "ts-mocha -p tsconfig.test.json --watch tests/unit/*.spec.ts",
     "test:node": "node --test tests/unit/dist.test.mjs",
     "test": "cross-env NODE_ENV=test nyc --all npm run test-mocha",
     "test:watch": "cross-env NODE_ENV=test nyc --all npm run test-mocha-watch",
@@ -50,7 +147,9 @@
     "ThaiBahtText",
     "Thai baht text",
     "number-to-words",
+    "words-to-number",
     "currency",
+    "i18n",
     "invoice",
     "receipt",
     "convert",
@@ -65,6 +164,7 @@
     "แปลงตัวเลขเป็นตัวอักษร",
     "แปลงตัวเลขเป็นคำอ่าน",
     "แปลงเงินเป็นตัวหนังสือ",
+    "แปลงตัวอักษรเป็นตัวเลข",
     "แปลงเลขไทย",
     "แปลงเลขเงินไทย",
     "บาทไทย",

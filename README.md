@@ -1,14 +1,14 @@
 <div align="center">
 
 <a href="https://profile.jirachai.me/thai-baht-text-js/">
-  <img src="https://raw.githubusercontent.com/antronic/thai-baht-text-js/master/content/readme-banner.png" alt="Thai Baht Text JS — Zero-dependency TypeScript library converting numbers and numeric strings into Thai Baht currency text following the Royal Society of Thailand 6-digit grouping convention" width="100%" />
+  <img src="https://raw.githubusercontent.com/antronic/thai-baht-text-js/master/content/readme-banner.png" alt="Thai Baht Text JS — Zero-dependency TypeScript library converting numbers and numeric strings to and from Thai Baht and multi-language currency text following Royal Society 6-digit rules" width="100%" />
 </a>
 
 # Thai Baht Text JS (`thai-baht-text`)
 
-Zero-dependency TypeScript library converting numbers and numeric strings into standard Thai Baht currency wording (`บาท`, `ถ้วน`, `สตางค์`) — the JavaScript/TypeScript equivalent of Excel `BAHTTEXT` (แปลงตัวเลขเป็นตัวอักษรบาทไทย) following Royal Society of Thailand 6-digit rules.
+Zero-dependency TypeScript library for converting numbers, `BigInt`s, and numeric strings **to and from** Thai Baht currency wording (`บาท`, `ถ้วน`, `สตางค์`) — plus modular multi-language output (`en`, `zh`, `ja`, `lo`), plain number reading (`จุด`), Thai numerals (`๐–๙`), and an opt-in 2-generation QuickLRU cache.
 
-**English** · [ภาษาไทย](https://github.com/antronic/thai-baht-text-js/blob/master/README.th.md) · **[Live Playground & Docs ↗](https://profile.jirachai.me/thai-baht-text-js/)** · [API Reference](#api-reference) · [FAQ](#frequently-asked-questions)
+**English** · [ภาษาไทย](https://github.com/antronic/thai-baht-text-js/blob/master/README.th.md) · **[Live Playground & Docs ↗](https://profile.jirachai.me/thai-baht-text-js/)** · [Subpaths](#modular-subpath-exports) · [API Reference](#api-reference) · [FAQ](#frequently-asked-questions)
 
 [![npm version](https://img.shields.io/npm/v/thai-baht-text?style=flat-square&logo=npm&label=npm&color=cb3837)](https://www.npmjs.com/package/thai-baht-text)
 [![JSR version](https://img.shields.io/jsr/v/%40antronic/thai-baht-text?style=flat-square&logo=jsr&label=jsr&color=eab308)](https://jsr.io/@antronic/thai-baht-text)
@@ -20,31 +20,63 @@ Zero-dependency TypeScript library converting numbers and numeric strings into s
 </div>
 
 ```ts
-import ThaiBahtText from 'thai-baht-text' // or '@antronic/thai-baht-text' on JSR
+import ThaiBahtText from 'thai-baht-text'                     // 1.50 kB brotli ultra-minimal core
+import { parseThaiBahtText, parseThaiBahtDecimal } from 'thai-baht-text/parse'
+import enBahtText from 'thai-baht-text/i18n/en'
+import zhBahtText from 'thai-baht-text/i18n/zh'
 
-ThaiBahtText(10050)                 // => 'หนึ่งหมื่นห้าสิบบาทถ้วน'
-ThaiBahtText('895.75')              // => 'แปดร้อยเก้าสิบห้าบาทเจ็ดสิบห้าสตางค์'
-ThaiBahtText(-250.5)                // => 'ลบสองร้อยห้าสิบบาทห้าสิบสตางค์'
-ThaiBahtText('10000000000000001')   // => 'หนึ่งหมื่นล้านล้านเอ็ดบาทถ้วน'
+ThaiBahtText(10050)                                           // => 'หนึ่งหมื่นห้าสิบบาทถ้วน'
+ThaiBahtText('895.75', { rounding: 'half-up' })               // => 'แปดร้อยเก้าสิบห้าบาทเจ็ดสิบห้าสตางค์'
+ThaiBahtText(9007199254740993n)                               // => 'เก้าพันเจ็ดล้าน...เก้าสิบสามบาทถ้วน'
+
+// Two-way conversion (TH text -> number or exact arbitrary-precision decimal string)
+parseThaiBahtText('หนึ่งหมื่นห้าสิบบาทถ้วน')                   // => 10050
+parseThaiBahtDecimal('หนึ่งหมื่นล้านล้านเอ็ดบาทถ้วน')          // => '10000000000000001'
+
+// Tree-shakeable i18n output (0 B added to core)
+enBahtText(10050)                                             // => 'Ten Thousand Fifty Baht Only'
+zhBahtText(10050, { variant: 'financial' })                   // => '壹万零伍拾泰铢整'
 ```
 
 ---
 
 ## At a Glance
 
-- **Royal Society accuracy** — Follows the 6-digit Thai million cycle (`เอ็ด`, `ยี่สิบ`, recurring `ล้าน` every 6 digits).
-- **Arbitrary string precision** — Parses decimal strings digit-by-digit without IEEE-754 float loss past `Number.MAX_SAFE_INTEGER`, including scientific notation and negative amounts.
-- **Strict input guards** — Rejects malformed strings, commas, non-decimal literals, and non-finite numbers with `TypeError`; enforces safety caps with `RangeError`.
-- **Dual-registry distribution** — Published on [npm (`thai-baht-text`)](https://www.npmjs.com/package/thai-baht-text) and [JSR (`@antronic/thai-baht-text`)](https://jsr.io/@antronic/thai-baht-text) with ESM, CJS, UMD, and native TypeScript types.
+- **Ultra-minimal root + tree-shakeable subpaths** — `"sideEffects": false` across 10 isolated entrypoints. Core `thai-baht-text` stays **1.49 kB brotli** (`0 B` added by `parse`, `i18n/*`, `cache`, `number`, or `numerals`).
+- **Two-way conversion (`thai-baht-text/parse`)** — O(n) zero-regex reverse parser converting Thai Baht text and plain `จุด` numbers back into exact decimal strings or safe JS numbers, with strict Royal Society validation and optional `lenient` mode for cheques/OCR.
+- **Modular i18n (`thai-baht-text/i18n/*`)** — First-party packs for **Thai (`th`)**, **English (`en`)**, **Chinese (`zh`: Simplified, Traditional & Financial `大写`)**, **Japanese (`ja`: standard & `大字`)**, and **Lao (`lo`)**, plus custom currency labels (`USD`, `EUR`, etc.) with zero global mutable state.
+- **Royal Society accuracy & arbitrary precision** — 6-digit Thai million cycle (`เอ็ด`, `ยี่สิบ`, recurring `ล้าน`), `BigInt` support, string-level rounding (`truncate`, `half-up`, `half-even`, `ceil`, `floor`), and exact precision past `Number.MAX_SAFE_INTEGER`.
+- **Blazingly fast** — **7.08M ops/sec** on safe integers, **2.81M ops/sec** mixed stateless, and **24.9M ops/sec** on hot workloads with opt-in 2-generation QuickLRU (`thai-baht-text/cache`).
 
-| Spec | Value |
+| Spec | Verified Value (v2.2.0, Node v24.22.3) |
 | :--- | :--- |
-| **Runtimes** | Node.js 18+, Deno, Bun, modern browsers |
-| **Dependencies** | 0 runtime dependencies |
-| **Bundle size (brotli)** | 1.01 kB minified UMD |
-| **Bundle size (gzip)** | 1.16 kB minified UMD |
-| **Throughput** | 2,304,227 ops/sec on Node.js 24 |
+| **Runtimes** | Node.js 18+, Deno, Bun, edge/serverless, modern browsers |
+| **Runtime dependencies** | `0` |
+| **Root bundle (`thai-baht-text`)** | `3,038 B` min UMD · `1.69 kB` gzip · **`1.50 kB` (`1,496 B`) brotli** |
+| **Reverse parser (`thai-baht-text/parse`)** | `3,144 B` min UMD · `1.59 kB` gzip · **`1.40 kB` (`1,400 B`) brotli** |
+| **Throughput (stateless)** | **`7,084,641 ops/sec`** (safe ints) · **`2,807,054 ops/sec`** (mixed) |
+| **Throughput (opt-in QuickLRU)** | **`24,910,749 ops/sec`** (hot) · **`3,938,060 ops/sec`** (80/20 skewed) |
+| **Throughput (reverse parse)** | **`1,124,240 ops/sec`** (`parseThaiBahtDecimal`) |
 | **AI / Agent docs** | [AGENTS.md](https://github.com/antronic/thai-baht-text-js/blob/master/AGENTS.md) · [llms.txt](https://profile.jirachai.me/thai-baht-text-js/llms.txt) · [llms-full.txt](https://profile.jirachai.me/thai-baht-text-js/llms-full.txt) |
+
+---
+
+## Modular Subpath Exports
+
+Every feature beyond core forward Thai Baht conversion lives in its own isolated subpath (identical on both **npm** and **JSR**):
+
+| Subpath | Exports | Minified Brotli | Overhead on Root `.` |
+| :--- | :--- | :---: | :---: |
+| `thai-baht-text` (`.`) | `ThaiBahtText` (default/named), `THBText` | `1,496 B` (standalone UMD) | Baseline |
+| `thai-baht-text/parse` | `parseThaiBahtText`, `parseThaiBahtDecimal`, `parseThaiNumberText` | `1,400 B` (standalone UMD) | `0 B` |
+| `thai-baht-text/number` | `ThaiNumberText` (plain numbers with `จุด`, no currency units) | `354 B` (ESM) | `0 B` |
+| `thai-baht-text/numerals` | `toThaiNumerals`, `fromThaiNumerals` (`0–9` ↔ `๐–๙`) | `283 B` (ESM) | `0 B` |
+| `thai-baht-text/cache` | `createThaiBahtText`, `createCachedConverter` (2-Gen QuickLRU) | `610 B` (ESM) | `0 B` |
+| `thai-baht-text/i18n` | `createI18nFormatter`, `thLocale` (pure dispatcher, no global registry) | `327 B` (ESM) | `0 B` |
+| `thai-baht-text/i18n/en` | `enBahtText`, `enNumberText`, `enLocale` | `1,231 B` (ESM) | `0 B` |
+| `thai-baht-text/i18n/zh` | `zhBahtText`, `zhNumberText`, `zhLocale` (Simplified, Traditional, `大写`) | `1,177 B` (ESM) | `0 B` |
+| `thai-baht-text/i18n/ja` | `jaBahtText`, `jaNumberText`, `jaLocale` (Standard & `大字`) | `997 B` (ESM) | `0 B` |
+| `thai-baht-text/i18n/lo` | `loBahtText`, `loNumberText`, `loLocale` (6-digit `ລ້ານ`, `ຊາວ`) | `838 B` (ESM) | `0 B` |
 
 ---
 
@@ -54,207 +86,181 @@ ThaiBahtText('10000000000000001')   // => 'หนึ่งหมื่นล้�
 
 ```bash
 npm install thai-baht-text
-# or
-pnpm add thai-baht-text
-# or
-yarn add thai-baht-text
-# or
-bun add thai-baht-text
+# or: pnpm add thai-baht-text / yarn add thai-baht-text / bun add thai-baht-text
 ```
 
 ### From JSR (Deno, Bun, Node.js)
 
 ```bash
-# Deno
 deno add jsr:@antronic/thai-baht-text
-
-# Bun
-bunx jsr add @antronic/thai-baht-text
-
-# Node.js (npm / pnpm / yarn)
-npx jsr add @antronic/thai-baht-text
+# or: bunx jsr add @antronic/thai-baht-text / npx jsr add @antronic/thai-baht-text
 ```
 
 ---
 
 ## Usage
 
-### ESM & TypeScript
+### 1. Core Forward Conversion (`thai-baht-text`)
+
+100% backwards-compatible with v2.x defaults, plus opt-in options and `BigInt`:
 
 ```ts
 import ThaiBahtText, { THBText } from 'thai-baht-text'
 
-// Integers and satang
-ThaiBahtText(10050)     // => 'หนึ่งหมื่นห้าสิบบาทถ้วน'
-ThaiBahtText('895.75')  // => 'แปดร้อยเก้าสิบห้าบาทเจ็ดสิบห้าสตางค์'
+// Default v2.x semantics
+ThaiBahtText(10050)                     // => 'หนึ่งหมื่นห้าสิบบาทถ้วน'
+ThaiBahtText('895.75')                  // => 'แปดร้อยเก้าสิบห้าบาทเจ็ดสิบห้าสตางค์'
+ThaiBahtText(-250.5)                    // => 'ลบสองร้อยห้าสิบบาทห้าสิบสตางค์'
+ThaiBahtText(9007199254740993n)         // => 'เก้าพันเจ็ดล้านหนึ่งแสนเก้าหมื่นเก้าพันสองร้อยห้าสิบสี่ล้านเจ็ดแสนสี่หมื่นเก้าร้อยเก้าสิบสามบาทถ้วน'
 
-// Negative amounts
-ThaiBahtText(-250.5)    // => 'ลบสองร้อยห้าสิบบาทห้าสิบสตางค์'
+// Explicit zero wording (Excel BAHTTEXT / invoice style)
+ThaiBahtText(0, { zeroText: 'ศูนย์บาทถ้วน' }) // => 'ศูนย์บาทถ้วน'
 
-// Royal Society 6-digit grouping across multiple million cycles
-ThaiBahtText(12345678988888.50)
-// => 'สิบสองล้านสามแสนสี่หมื่นห้าพันหกร้อยเจ็ดสิบแปดล้านเก้าแสนแปดหมื่นแปดพันแปดร้อยแปดสิบแปดบาทห้าสิบสตางค์'
+// Arbitrary-precision string-level rounding ('truncate' | 'half-up' | 'half-even' | 'ceil' | 'floor')
+ThaiBahtText(0.255, { rounding: 'half-up' })                  // => 'ยี่สิบหกสตางค์'
+ThaiBahtText('0.245', { rounding: 'half-even' })              // => 'ยี่สิบสี่สตางค์'
+ThaiBahtText('99999999999999999999.999', { rounding: 'half-up' }) // => 'หนึ่งร้อยล้านล้านล้านบาทถ้วน'
 
-// Arbitrary-precision strings past Number.MAX_SAFE_INTEGER (9007199254740991)
-ThaiBahtText('9007199254740993')
-// => 'เก้าพันเจ็ดล้านหนึ่งแสนเก้าหมื่นเก้าพันสองร้อยห้าสิบสี่ล้านเจ็ดแสนสี่หมื่นเก้าร้อยเก้าสิบสามบาทถ้วน'
-
-// Scientific notation (expanded without float precision loss)
-ThaiBahtText('1.2345e2') // => 'หนึ่งร้อยยี่สิบสามบาทสี่สิบห้าสตางค์'
-ThaiBahtText(1e21)       // => 'หนึ่งพันล้านล้านล้านบาทถ้วน'
-
-// Named export & legacy v1 alias (THBText) share the same signature
-const amount: number | string = 567.01
-THBText(amount)          // => 'ห้าร้อยหกสิบเจ็ดบาทหนึ่งสตางค์'
+// Comma/underscore separators, Thai numeral input, edRule & custom Thai currency units
+ThaiBahtText('1,250,000.50', { allowSeparators: true })       // => 'หนึ่งล้านสองแสนห้าหมื่นบาทห้าสิบสตางค์'
+ThaiBahtText('๑๐,๐๕๐.๗๕', { allowSeparators: true, thaiNumerals: true })
+ThaiBahtText(101, { edRule: 'tens-only' })                    // => 'หนึ่งร้อยหนึ่งบาทถ้วน'
+ThaiBahtText(100, { currency: { primary: 'ดอลลาร์สหรัฐ', secondary: 'เซนต์' } }) // => 'หนึ่งร้อยดอลลาร์สหรัฐถ้วน'
 ```
 
-### JSR (Deno, Bun, Node.js)
+### 2. Two-Way Conversion: Thai Text → Number (`thai-baht-text/parse`)
 
 ```ts
-import ThaiBahtText, { THBText } from '@antronic/thai-baht-text'
+import parseThaiBahtText, { parseThaiBahtDecimal, parseThaiNumberText } from 'thai-baht-text/parse'
 
-ThaiBahtText(10050)      // => 'หนึ่งหมื่นห้าสิบบาทถ้วน'
-THBText('895.75')        // => 'แปดร้อยเก้าสิบห้าบาทเจ็ดสิบห้าสตางค์'
+// Safe JS number (throws RangeError past Number.MAX_SAFE_INTEGER unless allowUnsafeNumber: true)
+parseThaiBahtText('หนึ่งหมื่นห้าสิบบาทถ้วน')                   // => 10050
+parseThaiBahtText('ลบสองร้อยห้าสิบบาทห้าสิบสตางค์')            // => -250.5
+
+// Exact canonical decimal string (arbitrary precision — never loses digits past 2^53)
+parseThaiBahtDecimal('หนึ่งหมื่นล้านล้านเอ็ดบาทถ้วน')          // => '10000000000000001'
+parseThaiBahtDecimal('แปดร้อยเก้าสิบห้าบาทเจ็ดสิบห้าสตางค์')   // => '895.75'
+
+// Lenient mode for real-world cheques, OCR spacing, and colloquial phrasing
+parseThaiBahtDecimal('(หนึ่งหมื่นห้าสิบบาทถ้วน)', { lenient: true })  // => '10050'
+parseThaiBahtDecimal('ติดลบ สองร้อยบาท ห้าสิบ สตางค์', { lenient: true }) // => '-200.50'
+parseThaiBahtDecimal('หนึ่งร้อยหนึ่งบาท', { lenient: true })           // => '101'
+
+// Plain Thai number wording with จุด
+parseThaiNumberText('ลบสามจุดหนึ่งสี่หนึ่งห้าเก้า')            // => '-3.14159'
 ```
 
-In Deno, you can also import directly without an install step:
+### 3. Modular Tree-Shakeable i18n Output (`thai-baht-text/i18n/*`)
+
+Import only the language packs you need — unused locales are never bundled:
 
 ```ts
-import { ThaiBahtText } from 'jsr:@antronic/thai-baht-text@2'
+import enBahtText, { enLocale } from 'thai-baht-text/i18n/en'
+import zhBahtText, { zhLocale } from 'thai-baht-text/i18n/zh'
+import jaBahtText, { jaLocale } from 'thai-baht-text/i18n/ja'
+import loBahtText, { loLocale } from 'thai-baht-text/i18n/lo'
+import { createI18nFormatter, thLocale } from 'thai-baht-text/i18n'
 
-ThaiBahtText(-250.5)     // => 'ลบสองร้อยห้าสิบบาทห้าสิบสตางค์'
+// Direct single-locale imports
+enBahtText(10050)                                  // => 'Ten Thousand Fifty Baht Only'
+enBahtText(10050, { britishAnd: true })            // => 'Ten Thousand and Fifty Baht Only'
+enBahtText(2.25, { currency: { primary: 'Dollar', primaryPlural: 'Dollars', secondary: 'Cent', secondaryPlural: 'Cents' } })
+// => 'Two Dollars and Twenty-Five Cents'
+
+zhBahtText(10050)                                  // => '一万零五十泰铢整'
+zhBahtText(10050, { variant: 'financial' })        // => '壹万零伍拾泰铢整'
+zhBahtText(1234, { variant: 'financial', script: 'traditional' }) // => '壹仟貳佰參拾肆泰銖整'
+
+jaBahtText(10050)                                  // => '一万五十バーツ'
+jaBahtText(10050, { financial: true })             // => '壱萬五拾バーツ'
+
+loBahtText('21.25')                                // => 'ຊາວເອັດບາດຊາວຫ້າສະຕາງ'
+
+// Pure functional multi-locale dispatcher (zero global registry, SSR-safe)
+const format = createI18nFormatter({ th: thLocale, en: enLocale, zh: zhLocale, ja: jaLocale, lo: loLocale })
+format(10050, 'th')                                // => 'หนึ่งหมื่นห้าสิบบาทถ้วน'
+format(10050, 'en')                                // => 'Ten Thousand Fifty Baht Only'
+format.number('100.50', 'en')                      // => 'One Hundred Point Five Zero'
 ```
 
-### CommonJS (Node.js)
+### 4. Plain Number Reader, Thai Numerals & Opt-In QuickLRU Cache
 
-Both default and named CommonJS exports reference the identical function:
+```ts
+import ThaiNumberText from 'thai-baht-text/number'
+import { toThaiNumerals, fromThaiNumerals } from 'thai-baht-text/numerals'
+import { createThaiBahtText, createCachedConverter } from 'thai-baht-text/cache'
+import { parseThaiBahtDecimal } from 'thai-baht-text/parse'
+
+// Plain Thai number wording (decimals read digit-by-digit after จุด)
+ThaiNumberText(0)          // => 'ศูนย์'
+ThaiNumberText('100.50')   // => 'หนึ่งร้อยจุดห้าศูนย์'
+ThaiNumberText(-3.14159)   // => 'ลบสามจุดหนึ่งสี่หนึ่งห้าเก้า'
+
+// Arabic <-> Thai numerals (๐–๙)
+toThaiNumerals('1,250.50 บาท')   // => '๑,๒๕๐.๕๐ บาท'
+fromThaiNumerals('๑,๒๕๐.๕๐ บาท') // => '1,250.50 บาท'
+
+// Opt-in bounded 2-generation QuickLRU cache (up to ~24.9M ops/sec on hot SKU sets)
+const formatInvoice = createThaiBahtText({
+  zeroText: 'ศูนย์บาทถ้วน',
+  rounding: 'half-up',
+  allowSeparators: true,
+  cache: { maxSize: 2048, maxKeyLength: 64 },
+})
+formatInvoice('1,250.50')  // cached!
+formatInvoice.size         // => 1
+formatInvoice.clear()
+
+// Generic cache wrapper works with ANY converter (parse, enBahtText, zhBahtText, ...)
+const cachedParse = createCachedConverter(parseThaiBahtDecimal, { maxSize: 1024 })
+```
+
+### 5. CommonJS & Browser CDN
 
 ```js
+// CommonJS (root keeps callable default + named exports)
 const ThaiBahtText = require('thai-baht-text')
-const { ThaiBahtText: toThaiBaht, THBText } = require('thai-baht-text')
-
-console.log(ThaiBahtText(10050))
-// => 'หนึ่งหมื่นห้าสิบบาทถ้วน'
-
-console.log(toThaiBaht(-250.5))
-// => 'ลบสองร้อยห้าสิบบาทห้าสิบสตางค์'
-
-console.log(THBText('9007199254740993'))
-// => 'เก้าพันเจ็ดล้านหนึ่งแสนเก้าหมื่นเก้าพันสองร้อยห้าสิบสี่ล้านเจ็ดแสนสี่หมื่นเก้าร้อยเก้าสิบสามบาทถ้วน'
+const { parseThaiBahtText } = require('thai-baht-text/parse')
+const { enBahtText } = require('thai-baht-text/i18n/en')
 ```
 
-### Browser (CDN — UMD & Native ESM)
-
-**UMD `<script>` tag** registers both `globalThis.ThaiBahtText` and the legacy alias `globalThis.THBText`:
-
 ```html
-<!DOCTYPE html>
-<html lang="th">
-  <body>
-    <script src="https://cdn.jsdelivr.net/npm/thai-baht-text@2/dist/thai-baht-text.min.js"></script>
-    <script>
-      console.log(ThaiBahtText(12500.25))
-      // => 'หนึ่งหมื่นสองพันห้าร้อยบาทยี่สิบห้าสตางค์'
-
-      console.log(THBText(-250.5))
-      // => 'ลบสองร้อยห้าสิบบาทห้าสิบสตางค์'
-    </script>
-  </body>
-</html>
-```
-
-**Native ES Module** (zero imports, works directly in modern browsers):
-
-```html
-<script type="module">
-  import ThaiBahtText from 'https://cdn.jsdelivr.net/npm/thai-baht-text@2/dist/esm/thai-baht-text.js'
-
-  console.log(ThaiBahtText('10000000000000001'))
-  // => 'หนึ่งหมื่นล้านล้านเอ็ดบาทถ้วน'
+<!-- Browser UMD CDN (standalone root + optional standalone reverse parser) -->
+<script src="https://cdn.jsdelivr.net/npm/thai-baht-text@2/dist/thai-baht-text.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/thai-baht-text@2/dist/parse.min.js"></script>
+<script>
+  const text = ThaiBahtText(12500.25)        // 'หนึ่งหมื่นสองพันห้าร้อยบาทยี่สิบห้าสตางค์'
+  const num = parseThaiBahtText(text)        // 12500.25
 </script>
 ```
-
-### Practical Recipes
-
-#### Invoice / ERP formatter (strip commas & explicit zero wording)
-
-```ts
-import ThaiBahtText from 'thai-baht-text'
-
-export function formatInvoiceBaht(input: number | string): string {
-  const normalized = typeof input === 'string' ? input.replace(/,/g, '').trim() : input
-  return ThaiBahtText(normalized) || 'ศูนย์บาทถ้วน'
-}
-
-formatInvoiceBaht('1,250,000.50') // => 'หนึ่งล้านสองแสนห้าหมื่นบาทห้าสิบสตางค์'
-formatInvoiceBaht(0)              // => 'ศูนย์บาทถ้วน'
-formatInvoiceBaht('-1,500.25')    // => 'ลบหนึ่งพันห้าร้อยบาทยี่สิบห้าสตางค์'
-```
-
-#### Safe form-input wrapper (catch `TypeError` & `RangeError`)
-
-```ts
-import ThaiBahtText from 'thai-baht-text'
-
-export function tryThaiBahtText(input: unknown): string | null {
-  if (typeof input !== 'string' && typeof input !== 'number') {
-    return null
-  }
-  try {
-    return ThaiBahtText(input)
-  } catch (error) {
-    if (error instanceof TypeError || error instanceof RangeError) {
-      return null
-    }
-    throw error
-  }
-}
-
-tryThaiBahtText('895.75') // => 'แปดร้อยเก้าสิบห้าบาทเจ็ดสิบห้าสตางค์'
-tryThaiBahtText(0)        // => ''
-tryThaiBahtText('1,000')  // => null
-tryThaiBahtText('abc')    // => null
-```
-
-### More Examples
-
-| Format | File |
-| :--- | :--- |
-| CommonJS (Node.js) | [example/example_es5.js](https://github.com/antronic/thai-baht-text-js/blob/master/example/example_es5.js) |
-| ES Module (`.mjs`) | [example/example_es6.mjs](https://github.com/antronic/thai-baht-text-js/blob/master/example/example_es6.mjs) |
-| Browser UMD (CDN HTML) | [example/example_umd/index_git.html](https://github.com/antronic/thai-baht-text-js/blob/master/example/example_umd/index_git.html) |
-| Browser UMD (local script) | [example/example_umd/example_umd.js](https://github.com/antronic/thai-baht-text-js/blob/master/example/example_umd/example_umd.js) |
 
 ---
 
 ## API Reference
 
 ```ts
-export function ThaiBahtText(input: string | number): string
-export const THBText: (input: string | number) => string // legacy v1 alias
+// Root: 'thai-baht-text'
+export type ThaiBahtInput = string | number | bigint
+export type RoundingMode = 'truncate' | 'half-up' | 'half-even' | 'ceil' | 'floor'
+export type EdRule = 'royal' | 'tens-only'
+export function ThaiBahtText(input: ThaiBahtInput, options?: ThaiBahtTextOptions): string
+export const THBText: typeof ThaiBahtText
 export default ThaiBahtText
+
+// Subpaths:
+// 'thai-baht-text/parse'    -> parseThaiBahtText, parseThaiBahtDecimal, parseThaiNumberText
+// 'thai-baht-text/number'   -> ThaiNumberText
+// 'thai-baht-text/numerals' -> toThaiNumerals, fromThaiNumerals
+// 'thai-baht-text/cache'    -> createThaiBahtText, createCachedConverter
+// 'thai-baht-text/i18n'     -> createI18nFormatter, thLocale
+// 'thai-baht-text/i18n/en'  -> enBahtText, enNumberText, enLocale
+// 'thai-baht-text/i18n/zh'  -> zhBahtText, zhNumberText, zhLocale
+// 'thai-baht-text/i18n/ja'  -> jaBahtText, jaNumberText, jaLocale
+// 'thai-baht-text/i18n/lo'  -> loBahtText, loNumberText, loLocale
 ```
 
-Browser UMD builds also attach `ThaiBahtText` and `THBText` to `globalThis` (`window`).
-
-- **Parameters (`input: number | string`):** Finite base-10 numeric value or decimal string. Leading/trailing whitespace is trimmed; optional leading `+`/`-`, decimal fraction, and `e`/`E` exponent are supported.
-- **Returns (`string`):** Thai Baht wording with `บาท`, `ถ้วน`, and/or `สตางค์`. Negative amounts are prefixed with `ลบ`. Zero and sub-satang amounts (`< 0.01`) return `''`.
-- **Throws `TypeError`:**
-  - Non-string and non-number inputs (`null`, `undefined`, booleans, arrays, objects, symbols)
-  - Non-finite numbers (`NaN`, `Infinity`, `-Infinity`)
-  - Empty or whitespace-only strings (`''`, `'   '`)
-  - Non-decimal literals (`'0x10'`, `'0b101'`, `'0o10'`), commas (`'1,000'`), or malformed decimal syntax (`'10a'`, `'000e'`)
-- **Throws `RangeError`:**
-  - Trimmed input length exceeds 1,000 characters
-  - Scientific-notation exponent exceeds `|exp| > 1000`
-
----
-
-## How It Works
-
-![Thai Baht Text JS Conversion Flow — 4-step pipeline validating 1234567.255, truncating to 2 decimals, applying Royal Society 6-digit Thai rules, and attaching currency units](https://raw.githubusercontent.com/antronic/thai-baht-text-js/master/content/conversion-flow.svg)
-
-A single forward pass over ASCII digit characters validates base-10 input, expands exponents without floating-point casts, groups digits in 6-digit Thai million cycles, and attaches currency units (`ลบ`, `บาท`, `ถ้วน`, `สตางค์`).
+- **Throws `TypeError`:** Non-numeric types (`null`, `undefined`, booleans, arrays, objects, symbols), non-finite numbers (`NaN`, `Infinity`), empty strings, non-decimal literals (`'0x10'`), unopted commas (`'1,000'` without `allowSeparators: true`), or malformed Thai wording passed to `/parse`.
+- **Throws `RangeError`:** Input exceeding safety limits (`1,000` chars / `|exp| > 1,000` forward; `5,000` chars reverse), invalid option enum values, locale scale overflow (`en` > 66 digits, `zh`/`ja` > 48 digits), or `parseThaiBahtText()` exceeding `Number.MAX_SAFE_INTEGER` precision (use `parseThaiBahtDecimal()` or `{ allowUnsafeNumber: true }`).
 
 ---
 
@@ -268,111 +274,65 @@ This library follows standard Thai place-value grouping in cycles of 6 digits (`
 | `0.11` | `สิบเอ็ดสตางค์` | Unit 1 after tens reads `เอ็ด` |
 | `0.21` | `ยี่สิบเอ็ดสตางค์` | Tens-place 2 reads `ยี่` |
 | `10` | `สิบบาทถ้วน` | Tens-place 1 omits `หนึ่ง` |
-| `101` | `หนึ่งร้อยเอ็ดบาทถ้วน` | Unit 1 in multi-digit number reads `เอ็ด` |
+| `101` | `หนึ่งร้อยเอ็ดบาทถ้วน` | Unit 1 after higher digit reads `เอ็ด` (`edRule: 'tens-only'` → `หนึ่งร้อยหนึ่งบาทถ้วน`) |
 | `1000000` | `หนึ่งล้านบาทถ้วน` | Leading 1 at 10⁶ reads `หนึ่งล้าน` |
 | `1000001` | `หนึ่งล้านเอ็ดบาทถ้วน` | Unit 1 after millions reads `เอ็ด` |
 | `11000000` | `สิบเอ็ดล้านบาทถ้วน` | Digit 1 at 10⁶ after higher digit reads `เอ็ดล้าน` |
 | `1000000000000` | `หนึ่งล้านล้านบาทถ้วน` | Repeats `ล้าน` every 6 digits |
-| `12345678988888.50` | `สิบสองล้านสามแสนสี่หมื่นห้าพันหกร้อยเจ็ดสิบแปดล้านเก้าแสนแปดหมื่นแปดพันแปดร้อยแปดสิบแปดบาทห้าสิบสตางค์` | Groups right-to-left: `(12)ล้าน(345,678)ล้าน(988,888)` |
-
----
-
-## Edge Cases & Safeguards
-
-| Case | Input | Output | Behavior |
-| :--- | :--- | :--- | :--- |
-| **Decimal truncation** | `0.255` | `'ยี่สิบห้าสตางค์'` | Truncates past 2 decimals (v2.x compatibility) |
-| **Zero & sub-satang** | `0.009` | `''` | Empty string (never bare `'ลบ'` for `-0`) |
-| **Negative amount** | `-250.5` | `'ลบสองร้อยห้าสิบบาทห้าสิบสตางค์'` | Prefixes valid non-zero amounts with `'ลบ'` |
-| **Accepted formatting** | `' +100 '` | `'หนึ่งร้อยบาทถ้วน'` | Trims spaces; allows `+`, `.5`, and `123.` |
-| **Scientific notation** | `1e21` | `'หนึ่งพันล้านล้านล้านบาทถ้วน'` | Expands digits without float precision loss |
-| **Past `MAX_SAFE_INTEGER`** | `'10000000000000001'` | `'หนึ่งหมื่นล้านล้านเอ็ดบาทถ้วน'` | Pass as string for exact digit-by-digit conversion |
-| **Comma-formatted string** | `'1,000'` | Throws `TypeError` | Strip commas before calling (see [Practical Recipes](#practical-recipes)) |
-| **Non-decimal / invalid** | `'0x10'` | Throws `TypeError` | Strict finite base-10 validation |
-| **Overlong input** | `'1'.repeat(1001)` | Throws `RangeError` | Caps trimmed length at 1,000 characters |
-| **Huge exponent** | `'1e1001'` | Throws `RangeError` | Caps scientific exponent at `\|exp\| <= 1000` |
+| `12345678988888.50` | `สิบสองล้านสามแสนสี่หมื่นห้าพันหกร้อยเจ็ดสิบแปดล้านเก้าแสนแปดหมื่นแปดพันแปดร้อยแปดสิบแปดบาทห้าสิบสตางค์` | Right-to-left 6-digit chunks: `(12)ล้าน(345,678)ล้าน(988,888)` |
 
 ---
 
 ## Frequently Asked Questions
 
 **What is the JavaScript/TypeScript equivalent of Excel's `BAHTTEXT` function?**  
-`thai-baht-text` (`npm install thai-baht-text` or JSR `@antronic/thai-baht-text`) converts numbers and decimal strings to Thai Baht text using Royal Society of Thailand 6-digit grouping. For v2.x compatibility, zero and sub-satang amounts (`< 0.01`) return `""` (use `ThaiBahtText(n) || 'ศูนย์บาทถ้วน'` for explicit zero wording) and decimals past 2 places are truncated (pass `n.toFixed(2)` if half-up rounding is required).
+`thai-baht-text` (`npm install thai-baht-text` or JSR `@antronic/thai-baht-text`) converts numbers, `BigInt`s, and decimal strings to Thai Baht wording following Royal Society 6-digit rules. For Excel-identical zero & rounding behavior, pass `{ zeroText: 'ศูนย์บาทถ้วน', rounding: 'half-up' }`.
 
-**How do I convert amounts larger than `Number.MAX_SAFE_INTEGER`?**  
-Pass the amount as a decimal string — e.g. `ThaiBahtText('9007199254740993')` or `ThaiBahtText('10000000000000001')`. Strings are parsed digit-by-digit without floating-point casts up to 1,000 characters.
+**Can it convert Thai Baht text back into a number (two-way conversion)?**  
+Yes — import `parseThaiBahtText` (returns safe JS `number`) or `parseThaiBahtDecimal` (returns exact arbitrary-precision decimal string) from `thai-baht-text/parse`. It supports both strict Royal Society grammar and `{ lenient: true }` for cheques/OCR text with zero overhead on the root bundle.
 
-**How do I handle formatted numbers with commas like `'1,250,000.50'`?**  
-Strip commas before calling so strict input validation passes: `ThaiBahtText(input.replace(/,/g, '').trim()) || 'ศูนย์บาทถ้วน'` (see [Practical Recipes](#practical-recipes)).
+**Can it output English, Chinese, Japanese, or Lao currency text?**  
+Yes — import isolated tree-shakeable locale packs from `thai-baht-text/i18n/en`, `thai-baht-text/i18n/zh` (including formal financial `大写`), `thai-baht-text/i18n/ja`, or `thai-baht-text/i18n/lo`, or combine only the locales you use with `createI18nFormatter` from `thai-baht-text/i18n`.
 
-**Does it work in React, Next.js, Vue, Deno, Bun, and browsers?**  
-Yes. It has zero runtime dependencies, uses no Node-specific globals, and ships ESM, CommonJS, UMD, and `.d.ts` declarations on both npm and JSR.
+**How do I handle formatted strings like `'1,250,000.50'` or Thai numerals `'๑,๒๕๐.๕๐'`?**  
+Pass `{ allowSeparators: true }` (and `{ thaiNumerals: true }` for `๐–๙`), or convert display digits with `toThaiNumerals` / `fromThaiNumerals` from `thai-baht-text/numerals`.
 
 ---
 
 ## Roadmap
 
-See past releases in [GitHub Releases](https://github.com/antronic/thai-baht-text-js/releases). Planned enhancements:
+All planned v2.x roadmap items are now complete in **v2.2.0**:
 
-- [ ] Option to return number text without currency units (`บาท` / `สตางค์`)
-- [ ] Option to output `'ศูนย์บาทถ้วน'` for zero and sub-satang amounts
-- [ ] Optional rounding mode (truncate vs. half-up)
-- [ ] Convert digits to Thai numerals (`๐-๙`)
-- [ ] Support `BigInt` input
+- [x] Option to return number text without currency units (`thai-baht-text/number` — `ThaiNumberText` with proper `จุด` decimal reading)
+- [x] Option to output `'ศูนย์บาทถ้วน'` for zero and sub-satang amounts (`{ zeroText: 'ศูนย์บาทถ้วน' }`)
+- [x] Optional rounding modes (`{ rounding: 'truncate' | 'half-up' | 'half-even' | 'ceil' | 'floor' }`)
+- [x] Convert digits to/from Thai numerals (`thai-baht-text/numerals` + `{ thaiNumerals: true }`)
+- [x] Support `BigInt` input (`ThaiBahtText(9007199254740993n)`)
+- [x] Two-way conversion: Thai text → number / exact decimal string (`thai-baht-text/parse`)
+- [x] Modular tree-shakeable i18n output (`thai-baht-text/i18n` + `en`, `zh`, `ja`, `lo` + custom currency units)
+- [x] Opt-in bounded 2-generation QuickLRU cache (`thai-baht-text/cache`) & stateless safe-int fast-path
 
 ---
 
 ## Contributing & Development
 
-Contributions, bug reports, and pull requests are welcome!
-
 1. Fork the repository and create a branch from `master`.
-2. Add or update unit tests in `tests/unit/thai-baht-text.spec.ts` (and `tests/unit/dist.test.mjs` for export or bundle changes).
-3. Run `npm run lint && npm run build && npm run test:node && npm test` so lint, tests, and `dist/` stay in sync with `src/`.
+2. Add or update unit tests in `tests/unit/*.spec.ts` and `tests/unit/dist.test.mjs`.
+3. Run `npm run lint && npm run build && npm test && npm run test:node` (the build enforces strict brotli byte budgets across all 10 entrypoints).
 4. Open a pull request describing your change and test results.
-
-Found a bug or have a feature request? [Open an issue](https://github.com/antronic/thai-baht-text-js/issues).
 
 <details>
 <summary><strong>Development Scripts &amp; Project Structure</strong></summary>
 
-### Scripts
-
 | Command | Description |
 | :--- | :--- |
 | `npm run lint` | Lint `src`, `tests`, and `scripts` with ESLint 9 |
-| `npm run build` | Build CJS, ESM, `.d.ts`, UMD, and minified bundles into `dist/` |
-| `npm run test:node` | Run zero-dependency `node:test` smoke tests against `dist/` |
-| `npm test` | Run Mocha unit tests with `nyc` code coverage |
-| `npm run test-mocha` | Run unit tests directly via `ts-mocha` |
-| `npm run test:watch` | Run tests in watch mode |
+| `npm run build` | Build CJS, ESM, `.d.ts`, UMD (`root` + `parse`) and enforce brotli size budgets |
+| `npm test` | Run Mocha + Chai unit tests with `nyc` coverage (`100%` functions, `>= 95%` branches/lines) |
+| `npm run test:node` | Run zero-dependency `node:test` smoke tests against all `dist/` formats & subpaths |
+| `npm run bench` | Run Node throughput benchmark across stateless, QuickLRU, reverse parse, and i18n |
 | `npm run test:mutation` | Run Stryker mutation testing |
-| `npx jsr publish --dry-run` | Validate `jsr.json` and dry-run JSR publishing |
-
-### Project Structure
-
-```text
-thai-baht-text-js/
-├── src/thai-baht-text.ts             # Core TypeScript implementation (single source of truth)
-├── scripts/build.mjs                 # Zero-dep build script (CJS, ESM, .d.ts, UMD, minified)
-├── tests/unit/
-│   ├── thai-baht-text.spec.ts        # Mocha + Chai unit tests
-│   └── dist.test.mjs                 # Zero-dep node:test smoke tests for dist/
-├── dist/                             # Built CJS, ESM, UMD, minified bundle, source maps & .d.ts
-├── docs/                             # Interactive GitHub Pages docs, sitemap.xml, llms.txt & llms-full.txt
-├── example/                          # CommonJS, ESM, and browser UMD examples
-├── content/                          # README banner & conversion flow diagram SVG
-├── .github/workflows/                # CI, GitHub Pages, and npm/JSR publish workflows
-├── AGENTS.md                         # AI coding agent guide & repository invariants
-├── context7.json                     # Context7 AI documentation indexing config
-├── README.md                         # English documentation
-├── README.th.md                      # Thai documentation (คู่มือภาษาไทย)
-├── jsr.json                          # JSR package manifest
-├── eslint.config.mjs                 # ESLint 9 flat config
-├── tsconfig.json                     # TypeScript config (CJS + declarations)
-├── tsconfig.esm.json                 # TypeScript config (ESM build)
-└── package.json                      # Scripts & npm package metadata
-```
+| `npx jsr publish --dry-run` | Validate `jsr.json` multi-entrypoint exports and slow-type checks |
 
 </details>
 

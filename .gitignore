@@ -12,3 +12,6 @@ old
 # Stryker mutation reports
 .stryker-tmp
 reports
+
+# Lockfile (CI uses npm install; avoid committing local proxy URLs)
+package-lock.json

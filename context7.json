@@ -1,7 +1,7 @@
 {
   "$schema": "https://context7.com/schema/context7.json",
   "projectTitle": "Thai Baht Text JS (thai-baht-text)",
-  "description": "Zero-dependency TypeScript library converting numbers and numeric strings into standard Thai Baht currency text (Excel BAHTTEXT equivalent / แปลงตัวเลขเป็นตัวอักษรบาทไทย) following Royal Society of Thailand 6-digit grouping for Node.js, Deno, Bun, and browsers.",
+  "description": "Zero-dependency TypeScript library for bidirectional Thai Baht currency text conversion (number/BigInt/string <-> Thai Baht wording), plain Thai number reading, Thai numerals, QuickLRU caching, and modular tree-shakeable i18n (en, zh, ja, lo).",
   "folders": [
     "docs"
   ],
@@ -22,10 +22,10 @@
   ],
   "rules": [
     "Install via `npm install thai-baht-text` (npm) or `npx jsr add @antronic/thai-baht-text` / `deno add jsr:@antronic/thai-baht-text` (JSR).",
-    "Use `import ThaiBahtText from 'thai-baht-text'` (ESM/TS), `const ThaiBahtText = require('thai-baht-text')` (CommonJS), or `THBText` for the legacy v1 alias.",
-    "Pass large amounts past Number.MAX_SAFE_INTEGER (9007199254740991) as decimal strings (e.g. ThaiBahtText('9007199254740993')) to preserve exact digit-by-digit precision.",
-    "Strip thousand-separator commas before calling (e.g. input.replace(/,/g, '').trim()); comma-formatted strings throw TypeError by design.",
-    "Zero and sub-satang amounts (< 0.01) return ''; use `ThaiBahtText(amount) || 'ศูนย์บาทถ้วน'` when explicit zero wording is required for invoices or receipts.",
-    "Decimals past 2 places are truncated, not rounded (0.255 -> 'ยี่สิบห้าสตางค์'); round with `.toFixed(2)` beforehand if half-up rounding is required."
+    "Use `import ThaiBahtText from 'thai-baht-text'` (1.50 kB brotli ultra-minimal root) for forward Thai Baht conversion; accepts `number | string | bigint` plus optional `ThaiBahtTextOptions` (`zeroText`, `rounding`, `edRule`, `allowSeparators`, `thaiNumerals`, `currency`).",
+    "Use `import { parseThaiBahtText, parseThaiBahtDecimal, parseThaiNumberText } from 'thai-baht-text/parse'` for two-way Thai text -> number or exact decimal string conversion (`{ lenient: true }` for cheques/OCR).",
+    "Use tree-shakeable subpaths for i18n (`thai-baht-text/i18n`, `thai-baht-text/i18n/en`, `thai-baht-text/i18n/zh`, `thai-baht-text/i18n/ja`, `thai-baht-text/i18n/lo`), plain numbers (`thai-baht-text/number`), Thai numerals (`thai-baht-text/numerals`), and opt-in QuickLRU cache (`thai-baht-text/cache`).",
+    "For Excel BAHTTEXT compatibility (explicit zero and half-up rounding), call `ThaiBahtText(amount, { zeroText: 'ศูนย์บาทถ้วน', rounding: 'half-up' })`; default v2.x mode keeps `''` for zero and truncates past 2 decimals.",
+    "Pass large amounts past Number.MAX_SAFE_INTEGER as decimal strings or BigInts (`ThaiBahtText('9007199254740993')` or `ThaiBahtText(9007199254740993n)`), and use `parseThaiBahtDecimal()` when reverse-parsing values > 2^53."
   ]
 }

@@ -1,15 +1,26 @@
 {
   "name": "@antronic/thai-baht-text",
-  "version": "2.1.2",
+  "version": "2.2.0",
   "license": "MIT",
-  "exports": "./src/thai-baht-text.ts",
+  "exports": {
+    ".": "./src/thai-baht-text.ts",
+    "./number": "./src/number.ts",
+    "./numerals": "./src/numerals.ts",
+    "./cache": "./src/cache.ts",
+    "./parse": "./src/parse.ts",
+    "./i18n": "./src/i18n/index.ts",
+    "./i18n/en": "./src/i18n/en.ts",
+    "./i18n/zh": "./src/i18n/zh.ts",
+    "./i18n/ja": "./src/i18n/ja.ts",
+    "./i18n/lo": "./src/i18n/lo.ts"
+  },
   "publish": {
     "include": [
       "jsr.json",
       "LICENSE",
       "README.md",
       "README.th.md",
-      "src/thai-baht-text.ts"
+      "src/**/*.ts"
     ]
   }
 }

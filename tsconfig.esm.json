@@ -3,7 +3,6 @@
   "compilerOptions": {
     "module": "ES2015",
     "outDir": "./dist/esm",
-    "declaration": true,
-    "sourceMap": true
+    "declaration": true
   }
 }
