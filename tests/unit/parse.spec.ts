@@ -120,6 +120,9 @@ describe('Subpath: thai-baht-text/parse (Two-Way TH Text → Number)', () => {
 			'ร้อยบาทถ้วน',
 			'ล้านบาทถ้วน',
 			'หนึ่งสตางค์เกิน',
+			'หบาทถ้วน',
+			'หนึ่บาทถ้วน',
+			'สิxบาทถ้วน',
 		]
 
 		for (const bad of invalidStrict) {

@@ -7,7 +7,6 @@ exports.normalizeCurrency = normalizeCurrency;
 exports.MAX_INPUT_LENGTH = 1000;
 exports.MAX_EXPONENT = 1000;
 exports.INVALID_INPUT_MESSAGE = 'Invalid input. Expected a number or a string representing a number.';
-const DECIMAL_RE = /^([+-]?)(?:(\d+)(?:\.(\d*))?|\.(\d+))(?:[eE]([+-]?\d+))?$/;
 const ROUNDING_MODES = ['truncate', 'half-up', 'half-even', 'ceil', 'floor'];
 const BAD_SEP = /(?:^|[+-])[,_]|[,_](?:$|[.eE])|[,_]{2}|[.eE].*[,_]/;
 function fail() {
@@ -15,6 +14,12 @@ function fail() {
 }
 function rangeFail() {
     throw new RangeError('Out of range.');
+}
+function scanDigits(s, p) {
+    let c;
+    while (p < s.length && (c = s.charCodeAt(p)) >= 48 && c <= 57)
+        p += 1;
+    return p;
 }
 function normalizeDecimal(input, options) {
     const isStr = typeof input === 'string';
@@ -36,14 +41,29 @@ function normalizeDecimal(input, options) {
             s = s.replace(/[,_]/g, '');
         }
     }
-    const m = DECIMAL_RE.exec(s);
-    if (!m)
-        fail();
-    const neg = m[1] === '-';
-    let ip = m[2] || '0';
-    let fp = m[3] || m[4] || '';
-    if (m[5]) {
-        const exp = parseInt(m[5], 10);
+    const len = s.length;
+    let c = s.charCodeAt(0);
+    const neg = c === 45;
+    let p = neg || c === 43 ? 1 : 0;
+    let ip = s.slice(p, (p = scanDigits(s, p)));
+    let fp = '';
+    if (p < len && s.charCodeAt(p) === 46) {
+        fp = s.slice(++p, (p = scanDigits(s, p)));
+    }
+    if (!ip) {
+        if (!fp)
+            fail();
+        ip = '0';
+    }
+    if (p < len) {
+        if ((s.charCodeAt(p) | 32) !== 101)
+            fail();
+        const eStart = ++p;
+        if (p < len && ((c = s.charCodeAt(p)) === 45 || c === 43))
+            p += 1;
+        if (p === len || scanDigits(s, p) !== len)
+            fail();
+        const exp = +s.slice(eStart);
         if (Math.abs(exp) > exports.MAX_EXPONENT)
             rangeFail();
         const digits = ip + fp;
@@ -68,8 +88,9 @@ function normalizeCurrency(input, rounding, options) {
     if (rMode < 0)
         rangeFail();
     const [neg, intPart, frac] = normalizeDecimal(input, options);
-    let satang = (frac.charCodeAt(0) - 48 || 0) * 10 + (frac.charCodeAt(1) - 48 || 0);
-    if (rMode > 0 && frac.length > 2) {
+    const fLen = frac.length;
+    let satang = fLen ? (frac.charCodeAt(0) - 48) * 10 + (fLen > 1 ? frac.charCodeAt(1) - 48 : 0) : 0;
+    if (rMode > 0 && fLen > 2) {
         const next = frac.charCodeAt(2) - 48;
         const tail = /[^0]/.test(frac.slice(3));
         const rem = next > 0 || tail;

@@ -12,6 +12,10 @@ const PLACES_FIN = ['', '拾', '佰', '仟'];
 const MYRIAD_SC = ['', '万', '亿', '兆', '京', '垓', '秭', '穰', '沟', '涧', '正', '载'];
 const MYRIAD_TC = ['', '萬', '億', '兆', '京', '垓', '秭', '穰', '溝', '澗', '正', '載'];
 const MAX_ZH_DIGITS = MYRIAD_SC.length * 4;
+const CS_STD_SC = { isFin: false, isTrad: false, digits: DIGITS_STD, places: PLACES_STD, myriads: MYRIAD_SC };
+const CS_STD_TC = { isFin: false, isTrad: true, digits: DIGITS_STD, places: PLACES_STD, myriads: MYRIAD_TC };
+const CS_FIN_SC = { isFin: true, isTrad: false, digits: DIGITS_FIN_SC, places: PLACES_FIN, myriads: MYRIAD_SC };
+const CS_FIN_TC = { isFin: true, isTrad: true, digits: DIGITS_FIN_TC, places: PLACES_FIN, myriads: MYRIAD_TC };
 function resolveCharset(variant = 'standard', script = 'simplified') {
     if (variant !== 'standard' && variant !== 'financial') {
         throw new RangeError(`Invalid Chinese variant: ${String(variant)}.`);
@@ -19,44 +23,85 @@ function resolveCharset(variant = 'standard', script = 'simplified') {
     if (script !== 'simplified' && script !== 'traditional') {
         throw new RangeError(`Invalid Chinese script: ${String(script)}.`);
     }
-    const isFin = variant === 'financial';
-    const isTrad = script === 'traditional';
-    return {
-        isFin,
-        isTrad,
-        digits: isFin ? (isTrad ? DIGITS_FIN_TC : DIGITS_FIN_SC) : DIGITS_STD,
-        places: isFin ? PLACES_FIN : PLACES_STD,
-        myriads: isTrad ? MYRIAD_TC : MYRIAD_SC,
-    };
+    return variant === 'financial'
+        ? script === 'traditional' ? CS_FIN_TC : CS_FIN_SC
+        : script === 'traditional' ? CS_STD_TC : CS_STD_SC;
 }
 function readGroup4(val, isLeadingGroup, isFin, digits, places) {
     const d3 = (val / 1000) | 0;
     const d2 = ((val / 100) | 0) % 10;
     const d1 = ((val / 10) | 0) % 10;
     const d0 = val % 10;
-    const arr = [d3, d2, d1, d0];
     let out = '';
-    let seenNonZero = false;
-    let pendingZero = false;
-    for (let i = 0; i < 4; i += 1) {
-        const d = arr[i];
-        const placeIdx = 3 - i;
-        if (d === 0) {
-            if (seenNonZero) {
-                pendingZero = true;
-            }
+    let seen = false;
+    let zero = false;
+    if (d3) {
+        out += digits[d3] + places[3];
+        seen = true;
+    }
+    if (d2) {
+        out += digits[d2] + places[2];
+        seen = true;
+    }
+    else if (seen) {
+        zero = true;
+    }
+    if (d1) {
+        if (zero) {
+            out += digits[0];
+            zero = false;
         }
-        else {
-            if (pendingZero) {
-                out += digits[0];
-                pendingZero = false;
-            }
-            if (!(placeIdx === 1 && d === 1 && !seenNonZero && isLeadingGroup && !isFin)) {
-                out += digits[d];
-            }
-            out += places[placeIdx];
-            seenNonZero = true;
+        if (!(d1 === 1 && !seen && isLeadingGroup && !isFin)) {
+            out += digits[d1];
         }
+        out += places[1];
+        seen = true;
+    }
+    else if (seen) {
+        zero = true;
+    }
+    if (d0) {
+        if (zero)
+            out += digits[0];
+        out += digits[d0];
+    }
+    return out;
+}
+function readZhSafeInt(n, cs) {
+    if (n < 10000)
+        return readGroup4(n, true, cs.isFin, cs.digits, cs.places);
+    const g0 = n % 10000;
+    const r1 = (n - g0) / 10000;
+    const g1 = r1 % 10000;
+    const r2 = (r1 - g1) / 10000;
+    const g2 = r2 % 10000;
+    const g3 = (r2 - g2) / 10000;
+    let out = '';
+    let needZero = false;
+    if (g3) {
+        out += readGroup4(g3, true, cs.isFin, cs.digits, cs.places) + cs.myriads[3];
+    }
+    if (g2) {
+        if (out && g2 < 1000)
+            out += cs.digits[0];
+        out += readGroup4(g2, !out, cs.isFin, cs.digits, cs.places) + cs.myriads[2];
+    }
+    else if (out) {
+        needZero = true;
+    }
+    if (g1) {
+        if (out && (needZero || g1 < 1000))
+            out += cs.digits[0];
+        out += readGroup4(g1, !out, cs.isFin, cs.digits, cs.places) + cs.myriads[1];
+        needZero = false;
+    }
+    else if (out) {
+        needZero = true;
+    }
+    if (g0) {
+        if (out && (needZero || g0 < 1000))
+            out += cs.digits[0];
+        out += readGroup4(g0, !out, cs.isFin, cs.digits, cs.places);
     }
     return out;
 }
@@ -102,6 +147,14 @@ function readZhIntString(digitsStr, isFin, digits, places, myriads) {
 function zhBahtText(input, options) {
     var _a, _b, _c, _d, _e;
     const cs = resolveCharset(options === null || options === void 0 ? void 0 : options.variant, options === null || options === void 0 ? void 0 : options.script);
+    if (Number.isSafeInteger(input) &&
+        !(options && (options.rounding !== undefined || options.currency !== undefined || options.zeroText !== undefined))) {
+        const n = input;
+        const primary = cs.isTrad ? '泰銖' : '泰铢';
+        if (!n)
+            return cs.digits[0] + primary + '整';
+        return (n < 0 ? (cs.isTrad ? '負' : '负') : '') + readZhSafeInt(n < 0 ? -n : n, cs) + primary + '整';
+    }
     const [negative, intPart, satang] = (0, normalize_ts_1.normalizeCurrency)(input, options === null || options === void 0 ? void 0 : options.rounding, options);
     const cur = options === null || options === void 0 ? void 0 : options.currency;
     const primary = (_a = cur === null || cur === void 0 ? void 0 : cur.primary) !== null && _a !== void 0 ? _a : (cs.isTrad ? '泰銖' : '泰铢');
@@ -128,6 +181,10 @@ function zhBahtText(input, options) {
 function zhNumberText(input, options) {
     var _a, _b;
     const cs = resolveCharset(options === null || options === void 0 ? void 0 : options.variant, options === null || options === void 0 ? void 0 : options.script);
+    if (options === undefined && Number.isSafeInteger(input)) {
+        const n = input;
+        return n ? (n < 0 ? '负' : '') + readZhSafeInt(n < 0 ? -n : n, cs) : cs.digits[0];
+    }
     const [negative, intPart, fracPart] = (0, normalize_ts_1.normalizeDecimal)(input, options);
     const intText = readZhIntString(intPart, cs.isFin, cs.digits, cs.places, cs.myriads);
     let fracNonZero = false;

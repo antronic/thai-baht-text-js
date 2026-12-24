@@ -12,16 +12,17 @@
 const MAX_PARSE_LENGTH = 5000
 const PLACE_MULT = [1, 10, 100, 1000, 10000, 100000] as const
 
-// Dense O(1) first-codepoint table spanning U+0E1E ('พ'=3614) .. U+0E41 ('แ'=3649).
+// Dense O(1) 2-codepoint dispatch table (c0 ∈ U+0E1E..U+0E41, c1 ∈ U+0E01..U+0E49).
+// Every Thai number token has a unique (c0, c1) pair -> zero bucket collisions.
 const WORDS = [
 	'ศูนย์', 'หนึ่ง', 'สอง', 'สาม', 'สี่', 'ห้า', 'หก', 'เจ็ด', 'แปด', 'เก้า',
 	'ยี่', 'เอ็ด', 'สิบ', 'ร้อย', 'พัน', 'หมื่น', 'แสน', 'ล้าน',
 ] as const
 const KINDS = [0x00, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x22, 0x31, 0x41, 0x42, 0x43, 0x44, 0x45, 0x56] as const
-const BUCKETS: (number[] | undefined)[] = []
+const LUT = new Int8Array(36 << 7)
 for (let i = 0; i < WORDS.length; i += 1) {
-	const slot = WORDS[i].charCodeAt(0) - 3614
-	;(BUCKETS[slot] || (BUCKETS[slot] = [])).push(i)
+	const w = WORDS[i]
+	LUT[((w.charCodeAt(0) - 3614) << 7) | (w.charCodeAt(1) - 3585)] = i + 1
 }
 
 /** Options controlling Thai text parsing strictness and number precision safety. */
@@ -38,16 +39,20 @@ function rangeFail(): never {
 	throw new RangeError('Out of range.')
 }
 
-function matchWord(s: string, p: number): number {
-	const list = BUCKETS[s.charCodeAt(p) - 3614]
-	if (list) {
-		for (let i = 0; i < list.length; i += 1) {
-			const idx = list[i]
-			const w = WORDS[idx]
-			if (s.startsWith(w, p)) return (KINDS[idx] << 4) | w.length
-		}
+function matchWord(s: string, p: number, end: number): number {
+	if (p + 1 >= end) return -1
+	const a = s.charCodeAt(p) - 3614
+	const b = s.charCodeAt(p + 1) - 3585
+	const hit = (a | b) >= 0 && b < 128 ? LUT[(a << 7) | b] : 0
+	if (!hit) return -1
+	const idx = hit - 1
+	const w = WORDS[idx]
+	const wLen = w.length
+	if (p + wLen > end) return -1
+	for (let k = 2; k < wLen; k += 1) {
+		if (s.charCodeAt(p + k) !== w.charCodeAt(k)) return -1
 	}
-	return -1
+	return (KINDS[idx] << 4) | wLen
 }
 
 function skip(s: string, pos: number, end: number, lenient: boolean): number {
@@ -59,7 +64,7 @@ function parseThaiInteger(s: string, start: number, end: number, lenient: boolea
 	let pos = skip(s, start, end, lenient)
 	if (pos >= end) fail()
 
-	if (matchWord(s, pos) === 5) {
+	if (matchWord(s, pos, end) === 5) {
 		if (skip(s, pos + 5, end, lenient) !== end) fail()
 		return '0'
 	}
@@ -72,7 +77,7 @@ function parseThaiInteger(s: string, start: number, end: number, lenient: boolea
 	let hasToken = false
 
 	while (pos < end) {
-		const packed = matchWord(s, pos)
+		const packed = matchWord(s, pos, end)
 		if (packed <= 5) fail()
 		const kind = packed >> 8
 		const val = (packed >> 4) & 15
@@ -150,11 +155,12 @@ function prepare(input: string, lenient: boolean): [string, boolean, number] {
 	return [s, false, 0]
 }
 
-function parseSatang(s: string, start: number, satangIdx: number, lenient: boolean): number {
-	if (skip(s, satangIdx + 6, s.length, lenient) !== s.length) fail()
-	const str = parseThaiInteger(s, start, satangIdx, lenient)
+function parseSatang(s: string, start: number, lenient: boolean): number {
+	const idx = s.indexOf('สตางค์', start)
+	if (idx === -1 || skip(s, idx + 6, s.length, lenient) !== s.length) fail()
+	const str = parseThaiInteger(s, start, idx, lenient)
 	if (str.length > 2) fail()
-	const val = parseInt(str, 10)
+	const val = +str
 	if (!val && !lenient) fail()
 	return val
 }
@@ -180,14 +186,10 @@ export function parseThaiBahtDecimal(
 		} else if (s.startsWith('ถ้วน', after)) {
 			if (skip(s, after + 4, len, lenient) !== len) fail()
 		} else {
-			const sIdx = s.indexOf('สตางค์', after)
-			if (sIdx === -1) fail()
-			satang = parseSatang(s, after, sIdx, lenient)
+			satang = parseSatang(s, after, lenient)
 		}
 	} else {
-		const sIdx = s.indexOf('สตางค์', bodyStart)
-		if (sIdx === -1) fail()
-		satang = parseSatang(s, bodyStart, sIdx, lenient)
+		satang = parseSatang(s, bodyStart, lenient)
 	}
 
 	if (intPart === '0' && !satang) {
@@ -229,7 +231,7 @@ export function parseThaiNumberText(
 		let pos = skip(s, dotIdx + 3, len, lenient)
 		if (pos >= len) fail()
 		while (pos < len) {
-			const packed = matchWord(s, pos)
+			const packed = matchWord(s, pos, len)
 			if (packed === 5) fracPart += '0'
 			else if (packed > 5 && (packed >> 8) === 1) {
 				fracPart += String((packed >> 4) & 15)

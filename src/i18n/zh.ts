@@ -64,6 +64,14 @@ export interface ZhNumberTextOptions extends NormalizeOptions {
 	decimalPointText?: string
 }
 
+interface ZhCharset {
+	readonly isFin: boolean
+	readonly isTrad: boolean
+	readonly digits: readonly string[]
+	readonly places: readonly string[]
+	readonly myriads: readonly string[]
+}
+
 const DIGITS_STD = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'] as const
 const DIGITS_FIN_SC = ['零', '壹', '贰', '叁', '肆', '伍', '陆', '柒', '捌', '玖'] as const
 const DIGITS_FIN_TC = ['零', '壹', '貳', '參', '肆', '伍', '陸', '柒', '捌', '玖'] as const
@@ -76,22 +84,21 @@ const MYRIAD_TC = ['', '萬', '億', '兆', '京', '垓', '秭', '穰', '溝', '
 
 const MAX_ZH_DIGITS = MYRIAD_SC.length * 4 // 48 digits
 
-function resolveCharset(variant: ZhVariant = 'standard', script: ZhScript = 'simplified') {
+const CS_STD_SC: ZhCharset = { isFin: false, isTrad: false, digits: DIGITS_STD, places: PLACES_STD, myriads: MYRIAD_SC }
+const CS_STD_TC: ZhCharset = { isFin: false, isTrad: true, digits: DIGITS_STD, places: PLACES_STD, myriads: MYRIAD_TC }
+const CS_FIN_SC: ZhCharset = { isFin: true, isTrad: false, digits: DIGITS_FIN_SC, places: PLACES_FIN, myriads: MYRIAD_SC }
+const CS_FIN_TC: ZhCharset = { isFin: true, isTrad: true, digits: DIGITS_FIN_TC, places: PLACES_FIN, myriads: MYRIAD_TC }
+
+function resolveCharset(variant: ZhVariant = 'standard', script: ZhScript = 'simplified'): ZhCharset {
 	if (variant !== 'standard' && variant !== 'financial') {
 		throw new RangeError(`Invalid Chinese variant: ${String(variant)}.`)
 	}
 	if (script !== 'simplified' && script !== 'traditional') {
 		throw new RangeError(`Invalid Chinese script: ${String(script)}.`)
 	}
-	const isFin = variant === 'financial'
-	const isTrad = script === 'traditional'
-	return {
-		isFin,
-		isTrad,
-		digits: isFin ? (isTrad ? DIGITS_FIN_TC : DIGITS_FIN_SC) : DIGITS_STD,
-		places: isFin ? PLACES_FIN : PLACES_STD,
-		myriads: isTrad ? MYRIAD_TC : MYRIAD_SC,
-	}
+	return variant === 'financial'
+		? script === 'traditional' ? CS_FIN_TC : CS_FIN_SC
+		: script === 'traditional' ? CS_STD_TC : CS_STD_SC
 }
 
 /** Reads a non-zero 4-digit Chinese group (`1..9999`) with exact internal `零` and `十` rules. */
@@ -106,33 +113,74 @@ function readGroup4(
 	const d2 = ((val / 100) | 0) % 10
 	const d1 = ((val / 10) | 0) % 10
 	const d0 = val % 10
-	const arr = [d3, d2, d1, d0]
 
 	let out = ''
-	let seenNonZero = false
-	let pendingZero = false
+	let seen = false
+	let zero = false
 
-	for (let i = 0; i < 4; i += 1) {
-		const d = arr[i]
-		const placeIdx = 3 - i
-		if (d === 0) {
-			if (seenNonZero) {
-				pendingZero = true
-			}
-		} else {
-			if (pendingZero) {
-				out += digits[0]
-				pendingZero = false
-			}
-			// Omit leading '一' before '十' ONLY for standalone 10..19 in standard (non-financial) mode.
-			if (!(placeIdx === 1 && d === 1 && !seenNonZero && isLeadingGroup && !isFin)) {
-				out += digits[d]
-			}
-			out += places[placeIdx]
-			seenNonZero = true
+	if (d3) {
+		out += digits[d3] + places[3]
+		seen = true
+	}
+	if (d2) {
+		out += digits[d2] + places[2]
+		seen = true
+	} else if (seen) {
+		zero = true
+	}
+	if (d1) {
+		if (zero) {
+			out += digits[0]
+			zero = false
 		}
+		// Omit leading '一' before '十' ONLY for standalone 10..19 in standard (non-financial) mode.
+		if (!(d1 === 1 && !seen && isLeadingGroup && !isFin)) {
+			out += digits[d1]
+		}
+		out += places[1]
+		seen = true
+	} else if (seen) {
+		zero = true
+	}
+	if (d0) {
+		if (zero) out += digits[0]
+		out += digits[d0]
 	}
 
+	return out
+}
+
+function readZhSafeInt(n: number, cs: ZhCharset): string {
+	if (n < 10000) return readGroup4(n, true, cs.isFin, cs.digits, cs.places)
+	const g0 = n % 10000
+	const r1 = (n - g0) / 10000
+	const g1 = r1 % 10000
+	const r2 = (r1 - g1) / 10000
+	const g2 = r2 % 10000
+	const g3 = (r2 - g2) / 10000
+
+	let out = ''
+	let needZero = false
+	if (g3) {
+		out += readGroup4(g3, true, cs.isFin, cs.digits, cs.places) + cs.myriads[3]
+	}
+	if (g2) {
+		if (out && g2 < 1000) out += cs.digits[0]
+		out += readGroup4(g2, !out, cs.isFin, cs.digits, cs.places) + cs.myriads[2]
+	} else if (out) {
+		needZero = true
+	}
+	if (g1) {
+		if (out && (needZero || g1 < 1000)) out += cs.digits[0]
+		out += readGroup4(g1, !out, cs.isFin, cs.digits, cs.places) + cs.myriads[1]
+		needZero = false
+	} else if (out) {
+		needZero = true
+	}
+	if (g0) {
+		if (out && (needZero || g0 < 1000)) out += cs.digits[0]
+		out += readGroup4(g0, !out, cs.isFin, cs.digits, cs.places)
+	}
 	return out
 }
 
@@ -188,6 +236,16 @@ function readZhIntString(
 /** Converts a numeric amount into Chinese Thai Baht wording (Simplified, Traditional, or Financial `大写`). */
 export function zhBahtText(input: ThaiBahtInput, options?: ZhBahtTextOptions): string {
 	const cs = resolveCharset(options?.variant, options?.script)
+	if (
+		Number.isSafeInteger(input) &&
+		!(options && (options.rounding !== undefined || options.currency !== undefined || options.zeroText !== undefined))
+	) {
+		const n = input as number
+		const primary = cs.isTrad ? '泰銖' : '泰铢'
+		if (!n) return cs.digits[0] + primary + '整'
+		return (n < 0 ? (cs.isTrad ? '負' : '负') : '') + readZhSafeInt(n < 0 ? -n : n, cs) + primary + '整'
+	}
+
 	const [negative, intPart, satang] = normalizeCurrency(input, options?.rounding, options)
 
 	const cur = options?.currency
@@ -219,6 +277,11 @@ export function zhBahtText(input: ThaiBahtInput, options?: ZhBahtTextOptions): s
 /** Converts a numeric amount into plain Chinese number wording (`100.50` → `'一百点五零'`). */
 export function zhNumberText(input: ThaiBahtInput, options?: ZhNumberTextOptions): string {
 	const cs = resolveCharset(options?.variant, options?.script)
+	if (options === undefined && Number.isSafeInteger(input)) {
+		const n = input as number
+		return n ? (n < 0 ? '负' : '') + readZhSafeInt(n < 0 ? -n : n, cs) : cs.digits[0]
+	}
+
 	const [negative, intPart, fracPart] = normalizeDecimal(input, options)
 
 	const intText = readZhIntString(intPart, cs.isFin, cs.digits, cs.places, cs.myriads)

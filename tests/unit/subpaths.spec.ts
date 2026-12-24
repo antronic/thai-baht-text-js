@@ -11,6 +11,7 @@ describe('Subpath: thai-baht-text/number (ThaiNumberText)', () => {
 		expect(ThaiNumberText(0n)).to.equal('ศูนย์')
 		expect(ThaiNumberText('-0.00')).to.equal('ศูนย์จุดศูนย์ศูนย์')
 		expect(ThaiNumberText(1)).to.equal('หนึ่ง')
+		expect(ThaiNumberText(-10050)).to.equal('ลบหนึ่งหมื่นห้าสิบ')
 		expect(ThaiNumberText(101)).to.equal('หนึ่งร้อยเอ็ด')
 		expect(ThaiNumberText(101, { edRule: 'tens-only' })).to.equal('หนึ่งร้อยหนึ่ง')
 		expect(ThaiNumberText('100.50')).to.equal('หนึ่งร้อยจุดห้าศูนย์')
@@ -82,8 +83,26 @@ describe('Subpath: thai-baht-text/cache (2-Gen QuickLRU)', () => {
 		// Fill curr (genLimit = 2), rotate to prev, promote key 1 from prev to curr
 		tracked(2)
 		tracked(3) // curr rotated to prev: prev={1,2}, curr={3}
-		expect(tracked(1)).to.equal('v:1') // promoted from prev -> curr
+		expect(tracked(1)).to.equal('v:1') // promoted from prev -> curr (curr={3,1}, size=2=genLimit)
+		expect(tracked(2)).to.equal('v:2') // promoted from prev when curr.size >= genLimit triggers rotation!
 		expect(calls).to.equal(3)
+
+		// Undefined-returning converters cache cleanly without redundant .has() probes for normal strings
+		let undefCalls = 0
+		const undefCached = createCachedConverter((k: number) => {
+			undefCalls += 1
+			return k === 1 ? undefined : `v:${k}`
+		}, { maxSize: 4 })
+		expect(undefCached(1)).to.equal(undefined)
+		expect(undefCached(1)).to.equal(undefined)
+		expect(undefCalls).to.equal(1)
+		undefCached(2)
+		undefCached(3) // rotates key 1 into prev
+		expect(undefCached(1)).to.equal(undefined) // hits prev via hasUndef
+		expect(undefCalls).to.equal(3)
+		undefCached.clear()
+		expect(undefCached(1)).to.equal(undefined)
+		expect(undefCalls).to.equal(4)
 
 		// Push more keys so eviction occurs and total size stays bounded <= 4
 		tracked(4)

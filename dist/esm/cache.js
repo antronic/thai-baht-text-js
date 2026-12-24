@@ -12,7 +12,21 @@ export function createCachedConverter(converter, options) {
     const genLimit = Math.max(1, Math.ceil(maxSize / 2));
     let curr = new Map();
     let prev = new Map();
+    let hasUndef = false;
     const cached = ((input) => {
+        let hit = curr.get(input);
+        if (hit !== undefined || (hasUndef && curr.has(input))) {
+            return hit;
+        }
+        hit = prev.get(input);
+        if (hit !== undefined || (hasUndef && prev.has(input))) {
+            if (curr.size >= genLimit) {
+                prev = curr;
+                curr = new Map();
+            }
+            curr.set(input, hit);
+            return hit;
+        }
         const isCacheable = typeof input === 'number'
             ? Number.isFinite(input)
             : typeof input === 'string'
@@ -23,20 +37,9 @@ export function createCachedConverter(converter, options) {
         if (!isCacheable) {
             return converter(input);
         }
-        let hit = curr.get(input);
-        if (hit !== undefined || curr.has(input)) {
-            return hit;
-        }
-        hit = prev.get(input);
-        if (hit !== undefined || prev.has(input)) {
-            if (curr.size >= genLimit) {
-                prev = curr;
-                curr = new Map();
-            }
-            curr.set(input, hit);
-            return hit;
-        }
         const value = converter(input);
+        if (value === undefined)
+            hasUndef = true;
         if (curr.size >= genLimit) {
             prev = curr;
             curr = new Map();
@@ -47,6 +50,7 @@ export function createCachedConverter(converter, options) {
     cached.clear = () => {
         curr.clear();
         prev.clear();
+        hasUndef = false;
     };
     Object.defineProperty(cached, 'size', {
         get() {

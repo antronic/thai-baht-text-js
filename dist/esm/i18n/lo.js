@@ -26,6 +26,15 @@ function readGroup6Lo(val, hasHigher) {
         out += readUnder100Lo(rem);
     return out;
 }
+function pick(v, d) {
+    return v !== undefined ? v : d;
+}
+function readLoSafeInt(n) {
+    if (n < 1e6)
+        return readGroup6Lo(n, false);
+    const hi = Math.floor(n / 1e6);
+    return readLoSafeInt(hi) + 'ລ້ານ' + readGroup6Lo(n - hi * 1e6, true);
+}
 function readLoDigits(digits) {
     const total = digits.length;
     let pos = 0;
@@ -54,16 +63,20 @@ function readLoDigits(digits) {
     return out;
 }
 export function loBahtText(input, options) {
+    if (options === undefined && Number.isSafeInteger(input)) {
+        const n = input;
+        return (n ? (n < 0 ? 'ລົບ' : '') + readLoSafeInt(n < 0 ? -n : n) : LO_D[0]) + 'ບາດ' + 'ຖ້ວນ';
+    }
     const [negative, intPart, satang] = normalizeCurrency(input, options && options.rounding, options);
     const cur = options && options.currency;
-    const primary = cur && cur.primary !== undefined ? cur.primary : 'ບາດ';
-    const secondary = cur && cur.secondary !== undefined ? cur.secondary : 'ສະຕາງ';
-    const whole = cur && cur.whole !== undefined ? cur.whole : 'ຖ້ວນ';
-    const negText = cur && cur.negative !== undefined ? cur.negative : 'ລົບ';
+    const primary = pick(cur && cur.primary, 'ບາດ');
+    const secondary = pick(cur && cur.secondary, 'ສະຕາງ');
+    const whole = pick(cur && cur.whole, 'ຖ້ວນ');
+    const negText = pick(cur && cur.negative, 'ລົບ');
     const intText = readLoDigits(intPart);
     const satangText = satang === 0 ? '' : readUnder100Lo(satang);
     if (!intText && !satangText) {
-        return options && options.zeroText !== undefined ? options.zeroText : LO_D[0] + primary + whole;
+        return pick(options && options.zeroText, LO_D[0] + primary + whole);
     }
     let out = negative ? negText : '';
     if (intText) {
@@ -87,9 +100,9 @@ export function loNumberText(input, options) {
         fracText += LO_D[d];
     }
     const isZero = !intText && !fracNonZero;
-    const prefix = negative && !isZero ? (options && options.negativeText !== undefined ? options.negativeText : 'ລົບ') : '';
+    const prefix = negative && !isZero ? pick(options && options.negativeText, 'ລົບ') : '';
     const base = intText || LO_D[0];
-    const pt = options && options.decimalPointText !== undefined ? options.decimalPointText : 'ຈຸດ';
+    const pt = pick(options && options.decimalPointText, 'ຈຸດ');
     return fracText ? prefix + base + pt + fracText : prefix + base;
 }
 export const loLocale = {

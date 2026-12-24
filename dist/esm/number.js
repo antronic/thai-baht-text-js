@@ -1,7 +1,11 @@
 import { normalizeDecimal } from "./shared/normalize.js";
-import { DIGIT_TEXTS, isRoyalEd, readDigitString } from "./shared/thai-words.js";
+import { DIGIT_TEXTS, isRoyalEd, readDigitString, readSafeInt } from "./shared/thai-words.js";
 export function ThaiNumberText(input, options) {
     var _a, _b;
+    if (options === undefined && Number.isSafeInteger(input)) {
+        const n = input;
+        return n ? (n < 0 ? 'ลบ' : '') + readSafeInt(n < 0 ? -n : n) : DIGIT_TEXTS[0];
+    }
     const royalEd = (options === null || options === void 0 ? void 0 : options.edRule) === undefined ? true : isRoyalEd(options.edRule);
     const [negative, intPart, fracPart] = normalizeDecimal(input, options);
     const intWords = readDigitString(intPart, royalEd);

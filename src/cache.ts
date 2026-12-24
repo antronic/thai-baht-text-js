@@ -61,8 +61,24 @@ export function createCachedConverter<TInput extends string | number | bigint, T
 	const genLimit = Math.max(1, Math.ceil(maxSize / 2))
 	let curr = new Map<TInput, TOutput>()
 	let prev = new Map<TInput, TOutput>()
+	let hasUndef = false
 
 	const cached = ((input: TInput): TOutput => {
+		let hit = curr.get(input)
+		if (hit !== undefined || (hasUndef && curr.has(input))) {
+			return hit as TOutput
+		}
+
+		hit = prev.get(input)
+		if (hit !== undefined || (hasUndef && prev.has(input))) {
+			if (curr.size >= genLimit) {
+				prev = curr
+				curr = new Map()
+			}
+			curr.set(input, hit as TOutput)
+			return hit as TOutput
+		}
+
 		const isCacheable =
 			typeof input === 'number'
 				? Number.isFinite(input)
@@ -76,22 +92,8 @@ export function createCachedConverter<TInput extends string | number | bigint, T
 			return converter(input)
 		}
 
-		let hit = curr.get(input)
-		if (hit !== undefined || curr.has(input)) {
-			return hit as TOutput
-		}
-
-		hit = prev.get(input)
-		if (hit !== undefined || prev.has(input)) {
-			if (curr.size >= genLimit) {
-				prev = curr
-				curr = new Map()
-			}
-			curr.set(input, hit as TOutput)
-			return hit as TOutput
-		}
-
 		const value = converter(input)
+		if (value === undefined) hasUndef = true
 		if (curr.size >= genLimit) {
 			prev = curr
 			curr = new Map()
@@ -103,6 +105,7 @@ export function createCachedConverter<TInput extends string | number | bigint, T
 	cached.clear = () => {
 		curr.clear()
 		prev.clear()
+		hasUndef = false
 	}
 
 	Object.defineProperty(cached, 'size', {

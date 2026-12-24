@@ -14,7 +14,8 @@ export type EdRule = 'royal' | 'tens-only'
 export const DIGIT_TEXTS = ['ศูนย์', 'หนึ่ง', 'สอง', 'สาม', 'สี่', 'ห้า', 'หก', 'เจ็ด', 'แปด', 'เก้า'] as const
 
 const MILLION = 'ล้าน'
-const PLACES = ['แสน', 'หมื่น', 'พัน', 'ร้อย'] as const
+
+const [P5, P4, P3, P2] = ['แสน', 'หมื่น', 'พัน', 'ร้อย'].map((u) => DIGIT_TEXTS.map((d, i) => (i ? d + u : '')))
 
 /** Precomputed spoken Thai text for integers 0–99 (index 0 is empty string). */
 export const UNDER_100: readonly string[] = (() => {
@@ -41,43 +42,55 @@ export function isRoyalEd(edRule?: EdRule): boolean {
 
 /** Converts a single 6-digit integer chunk (`0..999_999`) to Thai wording. */
 export function readGroup6(val: number, hasHigher: boolean, royalEd: boolean): string {
-	if (!val) return ''
-	let out = ''
-	let rem = val
-	for (let i = 0, div = 1e5; i < 4; i += 1, div /= 10) {
-		if (rem >= div) {
-			const d = (rem / div) | 0
-			out += DIGIT_TEXTS[d] + PLACES[i]
-			rem -= d * div
+	if (val < 100) {
+		return val === 1 ? (royalEd && hasHigher ? 'เอ็ด' : 'หนึ่ง') : UNDER_100[val]
+	}
+	const q2 = (val / 100) | 0
+	const rem = val - q2 * 100
+	let out: string
+	if (q2 < 10) {
+		out = P2[q2]
+	} else {
+		const q3 = (q2 / 10) | 0
+		if (q3 < 10) {
+			out = P3[q3] + P2[q2 - q3 * 10]
+		} else {
+			const q4 = (q3 / 10) | 0
+			if (q4 < 10) {
+				out = P4[q4] + P3[q3 - q4 * 10] + P2[q2 - q3 * 10]
+			} else {
+				const q5 = (q4 / 10) | 0
+				out = P5[q5] + P4[q4 - q5 * 10] + P3[q3 - q4 * 10] + P2[q2 - q3 * 10]
+			}
 		}
 	}
-	return rem === 1
-		? out + (royalEd && (hasHigher || out) ? 'เอ็ด' : 'หนึ่ง')
-		: rem > 1
-			? out + UNDER_100[rem]
-			: out
+	return rem === 1 ? out + (royalEd ? 'เอ็ด' : 'หนึ่ง') : out + UNDER_100[rem]
 }
 
 /** Fast path for positive safe integers (`1 <= n <= Number.MAX_SAFE_INTEGER`). */
 export function readSafeInt(n: number): string {
 	if (n < 1e6) return readGroup6(n, false, true)
+	if (n < 1e12) {
+		const hi = (n / 1e6) | 0
+		return readGroup6(hi, false, true) + MILLION + readGroup6(n - hi * 1e6, true, true)
+	}
 	const hi = Math.floor(n / 1e6)
 	return readSafeInt(hi) + MILLION + readGroup6(n - hi * 1e6, true, true)
 }
 
 /** Converts an unsigned ASCII decimal digit string of arbitrary length into Thai wording. */
 export function readDigitString(digits: string, royalEd: boolean): string {
-	const d = digits[0] === '0' ? digits.replace(/^0+/, '') : digits
-	const totalLen = d.length
-	if (!totalLen) return ''
+	let pos = 0
+	const totalLen = digits.length
+	while (pos < totalLen && digits.charCodeAt(pos) === 48) pos += 1
+	if (pos === totalLen) return ''
 
 	let out = ''
-	let pos = 0
-	let chunkLen = ((totalLen - 1) % 6) + 1
+	let chunkLen = ((totalLen - pos - 1) % 6) + 1
 	let hasHigher = false
 	while (pos < totalLen) {
 		let val = 0
-		for (const end = pos + chunkLen; pos < end; pos += 1) val = val * 10 + (d.charCodeAt(pos) - 48)
+		for (const end = pos + chunkLen; pos < end; pos += 1) val = val * 10 + (digits.charCodeAt(pos) - 48)
 		if (val) out += readGroup6(val, hasHigher, royalEd)
 		chunkLen = 6
 		if (pos < totalLen) {

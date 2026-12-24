@@ -94,6 +94,29 @@ function readGroup4Ja(
 	return out
 }
 
+function readJaSafeInt(
+	n: number,
+	financial: boolean,
+	digits: readonly string[],
+	places: readonly string[],
+	myriads: readonly string[],
+): string {
+	if (n < 10000) return readGroup4Ja(n, 0, false, financial, digits, places)
+	const g0 = n % 10000
+	const r1 = (n - g0) / 10000
+	const g1 = r1 % 10000
+	const r2 = (r1 - g1) / 10000
+	const g2 = r2 % 10000
+	const g3 = (r2 - g2) / 10000
+
+	let out = ''
+	if (g3) out += readGroup4Ja(g3, 3, false, financial, digits, places) + myriads[3]
+	if (g2) out += readGroup4Ja(g2, 2, out.length > 0, financial, digits, places) + myriads[2]
+	if (g1) out += readGroup4Ja(g1, 1, out.length > 0, financial, digits, places) + myriads[1]
+	if (g0) out += readGroup4Ja(g0, 0, out.length > 0, financial, digits, places)
+	return out
+}
+
 function readJaIntString(
 	digitsStr: string,
 	financial: boolean,
@@ -139,6 +162,16 @@ export function jaBahtText(input: ThaiBahtInput, options?: JaBahtTextOptions): s
 	const places = financial ? PLACES_DAIJI : PLACES_STD
 	const myriads = financial ? MYRIAD_DAIJI : MYRIAD_STD
 
+	if (
+		Number.isSafeInteger(input) &&
+		!(options && (options.rounding !== undefined || options.currency !== undefined || options.zeroText !== undefined))
+	) {
+		const n = input as number
+		return n
+			? (n < 0 ? 'マイナス' : '') + readJaSafeInt(n < 0 ? -n : n, financial, digits, places, myriads) + 'バーツ'
+			: digits[0] + 'バーツ'
+	}
+
 	const [negative, intPart, satang] = normalizeCurrency(input, options?.rounding, options)
 
 	const cur = options?.currency
@@ -173,6 +206,11 @@ export function jaNumberText(input: ThaiBahtInput, options?: JaNumberTextOptions
 	const digits = financial ? DIGITS_DAIJI : DIGITS_STD
 	const places = financial ? PLACES_DAIJI : PLACES_STD
 	const myriads = financial ? MYRIAD_DAIJI : MYRIAD_STD
+
+	if (options === undefined && Number.isSafeInteger(input)) {
+		const n = input as number
+		return n ? (n < 0 ? 'マイナス' : '') + readJaSafeInt(n < 0 ? -n : n, false, digits, places, myriads) : digits[0]
+	}
 
 	const [negative, intPart, fracPart] = normalizeDecimal(input, options)
 	const intText = readJaIntString(intPart, financial, digits, places, myriads)

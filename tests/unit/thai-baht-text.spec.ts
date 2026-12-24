@@ -242,6 +242,14 @@ describe('Thai Baht Text (Core)', () => {
 		expect(ThaiBahtText(11.25)).to.equal('สิบเอ็ดบาทยี่สิบห้าสตางค์')
 		expect(ThaiBahtText(100.50)).to.equal('หนึ่งร้อยบาทห้าสิบสตางค์')
 		expect(ThaiBahtText(567.01)).to.equal('ห้าร้อยหกสิบเจ็ดบาทหนึ่งสตางค์')
+		expect(ThaiBahtText(0.29)).to.equal('ยี่สิบเก้าสตางค์')
+		expect(ThaiBahtText(19.99)).to.equal('สิบเก้าบาทเก้าสิบเก้าสตางค์')
+		expect(ThaiBahtText(39999999999999.99)).to.equal(ThaiBahtText('39999999999999.99'))
+		expect(ThaiBahtText(40000000000000.01)).to.equal(ThaiBahtText('40000000000000.01'))
+		expect(ThaiBahtText(70368744177664.1)).to.equal(ThaiBahtText(String(70368744177664.1)))
+		expect(ThaiBahtText('1e0')).to.equal('หนึ่งบาทถ้วน')
+		expect(ThaiBahtText('1e-0')).to.equal('หนึ่งบาทถ้วน')
+		expect(() => ThaiBahtText('1e9999a')).to.throw(TypeError, INVALID_MSG)
 		expect(ThaiBahtText(123456789.999)).to.equal(
 			'หนึ่งร้อยยี่สิบสามล้านสี่แสนห้าหมื่นหกพันเจ็ดร้อยแปดสิบเก้าบาทเก้าสิบเก้าสตางค์',
 		)

@@ -127,7 +127,7 @@ for (const [srcFile, outFile, mapName] of [
 
 // 6. Measure & enforce strict minified brotli size budgets across all entrypoints.
 const budgets = [
-	{ label: 'root UMD (dist/thai-baht-text.min.js)', path: minPath, preMin: true, maxBrotli: 1650 },
+	{ label: 'root UMD (dist/thai-baht-text.min.js)', path: minPath, preMin: true, maxBrotli: 1750 },
 	{ label: 'parse UMD (dist/parse.min.js)', path: parseMinPath, preMin: true, maxBrotli: 1500 },
 	{ label: 'subpath ./number (min ESM)', path: resolve(dist, 'esm', 'number.js'), preMin: false, maxBrotli: 600 },
 	{ label: 'subpath ./numerals (min ESM)', path: resolve(dist, 'esm', 'numerals.js'), preMin: false, maxBrotli: 350 },

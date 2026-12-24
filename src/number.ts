@@ -9,7 +9,7 @@
  */
 
 import { normalizeDecimal, type ThaiBahtInput } from './shared/normalize.ts'
-import { DIGIT_TEXTS, isRoyalEd, readDigitString, type EdRule } from './shared/thai-words.ts'
+import { DIGIT_TEXTS, isRoyalEd, readDigitString, readSafeInt, type EdRule } from './shared/thai-words.ts'
 
 export type { EdRule, ThaiBahtInput }
 
@@ -41,6 +41,11 @@ export interface ThaiNumberTextOptions {
  * ```
  */
 export function ThaiNumberText(input: ThaiBahtInput, options?: ThaiNumberTextOptions): string {
+	if (options === undefined && Number.isSafeInteger(input)) {
+		const n = input as number
+		return n ? (n < 0 ? 'ลบ' : '') + readSafeInt(n < 0 ? -n : n) : DIGIT_TEXTS[0]
+	}
+
 	const royalEd = options?.edRule === undefined ? true : isRoyalEd(options.edRule)
 	const [negative, intPart, fracPart] = normalizeDecimal(input, options)
 

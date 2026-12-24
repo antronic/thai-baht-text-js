@@ -12,7 +12,6 @@
   const MAX_INPUT_LENGTH = 1000;
   const MAX_EXPONENT = 1000;
   const INVALID_INPUT_MESSAGE = 'Invalid input. Expected a number or a string representing a number.';
-  const DECIMAL_RE = /^([+-]?)(?:(\d+)(?:\.(\d*))?|\.(\d+))(?:[eE]([+-]?\d+))?$/;
   const ROUNDING_MODES = ['truncate', 'half-up', 'half-even', 'ceil', 'floor'];
   const BAD_SEP = /(?:^|[+-])[,_]|[,_](?:$|[.eE])|[,_]{2}|[.eE].*[,_]/;
   function fail() {
@@ -20,6 +19,12 @@
   }
   function rangeFail() {
       throw new RangeError('Out of range.');
+  }
+  function scanDigits(s, p) {
+      let c;
+      while (p < s.length && (c = s.charCodeAt(p)) >= 48 && c <= 57)
+          p += 1;
+      return p;
   }
   function normalizeDecimal(input, options) {
       const isStr = typeof input === 'string';
@@ -41,14 +46,29 @@
               s = s.replace(/[,_]/g, '');
           }
       }
-      const m = DECIMAL_RE.exec(s);
-      if (!m)
-          fail();
-      const neg = m[1] === '-';
-      let ip = m[2] || '0';
-      let fp = m[3] || m[4] || '';
-      if (m[5]) {
-          const exp = parseInt(m[5], 10);
+      const len = s.length;
+      let c = s.charCodeAt(0);
+      const neg = c === 45;
+      let p = neg || c === 43 ? 1 : 0;
+      let ip = s.slice(p, (p = scanDigits(s, p)));
+      let fp = '';
+      if (p < len && s.charCodeAt(p) === 46) {
+          fp = s.slice(++p, (p = scanDigits(s, p)));
+      }
+      if (!ip) {
+          if (!fp)
+              fail();
+          ip = '0';
+      }
+      if (p < len) {
+          if ((s.charCodeAt(p) | 32) !== 101)
+              fail();
+          const eStart = ++p;
+          if (p < len && ((c = s.charCodeAt(p)) === 45 || c === 43))
+              p += 1;
+          if (p === len || scanDigits(s, p) !== len)
+              fail();
+          const exp = +s.slice(eStart);
           if (Math.abs(exp) > MAX_EXPONENT)
               rangeFail();
           const digits = ip + fp;
@@ -73,8 +93,9 @@
       if (rMode < 0)
           rangeFail();
       const [neg, intPart, frac] = normalizeDecimal(input, options);
-      let satang = (frac.charCodeAt(0) - 48 || 0) * 10 + (frac.charCodeAt(1) - 48 || 0);
-      if (rMode > 0 && frac.length > 2) {
+      const fLen = frac.length;
+      let satang = fLen ? (frac.charCodeAt(0) - 48) * 10 + (fLen > 1 ? frac.charCodeAt(1) - 48 : 0) : 0;
+      if (rMode > 0 && fLen > 2) {
           const next = frac.charCodeAt(2) - 48;
           const tail = /[^0]/.test(frac.slice(3));
           const rem = next > 0 || tail;
@@ -94,7 +115,7 @@
   }
   const DIGIT_TEXTS = ['ศูนย์', 'หนึ่ง', 'สอง', 'สาม', 'สี่', 'ห้า', 'หก', 'เจ็ด', 'แปด', 'เก้า'];
   const MILLION = 'ล้าน';
-  const PLACES = ['แสน', 'หมื่น', 'พัน', 'ร้อย'];
+  const [P5, P4, P3, P2] = ['แสน', 'หมื่น', 'พัน', 'ร้อย'].map((u) => DIGIT_TEXTS.map((d, i) => (i ? d + u : '')));
   const UNDER_100 = (() => {
       const t = [''];
       for (let i = 1; i < 100; i += 1) {
@@ -115,42 +136,57 @@
       rangeFail();
   }
   function readGroup6(val, hasHigher, royalEd) {
-      if (!val)
-          return '';
-      let out = '';
-      let rem = val;
-      for (let i = 0, div = 1e5; i < 4; i += 1, div /= 10) {
-          if (rem >= div) {
-              const d = (rem / div) | 0;
-              out += DIGIT_TEXTS[d] + PLACES[i];
-              rem -= d * div;
+      if (val < 100) {
+          return val === 1 ? (royalEd && hasHigher ? 'เอ็ด' : 'หนึ่ง') : UNDER_100[val];
+      }
+      const q2 = (val / 100) | 0;
+      const rem = val - q2 * 100;
+      let out;
+      if (q2 < 10) {
+          out = P2[q2];
+      }
+      else {
+          const q3 = (q2 / 10) | 0;
+          if (q3 < 10) {
+              out = P3[q3] + P2[q2 - q3 * 10];
+          }
+          else {
+              const q4 = (q3 / 10) | 0;
+              if (q4 < 10) {
+                  out = P4[q4] + P3[q3 - q4 * 10] + P2[q2 - q3 * 10];
+              }
+              else {
+                  const q5 = (q4 / 10) | 0;
+                  out = P5[q5] + P4[q4 - q5 * 10] + P3[q3 - q4 * 10] + P2[q2 - q3 * 10];
+              }
           }
       }
-      return rem === 1
-          ? out + (royalEd && (hasHigher || out) ? 'เอ็ด' : 'หนึ่ง')
-          : rem > 1
-              ? out + UNDER_100[rem]
-              : out;
+      return rem === 1 ? out + (royalEd ? 'เอ็ด' : 'หนึ่ง') : out + UNDER_100[rem];
   }
   function readSafeInt(n) {
       if (n < 1e6)
           return readGroup6(n, false, true);
+      if (n < 1e12) {
+          const hi = (n / 1e6) | 0;
+          return readGroup6(hi, false, true) + MILLION + readGroup6(n - hi * 1e6, true, true);
+      }
       const hi = Math.floor(n / 1e6);
       return readSafeInt(hi) + MILLION + readGroup6(n - hi * 1e6, true, true);
   }
   function readDigitString(digits, royalEd) {
-      const d = digits[0] === '0' ? digits.replace(/^0+/, '') : digits;
-      const totalLen = d.length;
-      if (!totalLen)
+      let pos = 0;
+      const totalLen = digits.length;
+      while (pos < totalLen && digits.charCodeAt(pos) === 48)
+          pos += 1;
+      if (pos === totalLen)
           return '';
       let out = '';
-      let pos = 0;
-      let chunkLen = ((totalLen - 1) % 6) + 1;
+      let chunkLen = ((totalLen - pos - 1) % 6) + 1;
       let hasHigher = false;
       while (pos < totalLen) {
           let val = 0;
           for (const end = pos + chunkLen; pos < end; pos += 1)
-              val = val * 10 + (d.charCodeAt(pos) - 48);
+              val = val * 10 + (digits.charCodeAt(pos) - 48);
           if (val)
               out += readGroup6(val, hasHigher, royalEd);
           chunkLen = 6;
@@ -161,13 +197,25 @@
       }
       return out;
   }
+  const EMPTY_CUR = {};
   function pick(v, d) {
       return v !== undefined ? v : d;
   }
   function ThaiBahtText(input, options) {
-      if (options === undefined && Number.isSafeInteger(input)) {
-          const n = input;
-          return n ? (n < 0 ? 'ลบ' : '') + readSafeInt(n < 0 ? -n : n) + 'บาทถ้วน' : '';
+      if (options === undefined && typeof input === 'number') {
+          const neg = input < 0;
+          const abs = neg ? -input : input;
+          if (Number.isSafeInteger(abs)) {
+              return abs ? (neg ? 'ลบ' : '') + readSafeInt(abs) + 'บาทถ้วน' : '';
+          }
+          if (abs < 4e13) {
+              const scaled = Math.round(abs * 100);
+              if (scaled / 100 === abs) {
+                  const st = scaled % 100;
+                  const bt = (scaled - st) / 100;
+                  return (neg ? 'ลบ' : '') + (bt ? readSafeInt(bt) + 'บาท' : '') + UNDER_100[st] + 'สตางค์';
+              }
+          }
       }
       const royalEd = isRoyalEd(options && options.edRule);
       const [neg, intPart, satang] = normalizeCurrency(input, options && options.rounding, options);
@@ -175,7 +223,7 @@
       const satangText = satang ? UNDER_100[satang] : '';
       if (!bahtText && !satangText)
           return pick(options && options.zeroText, '');
-      const cur = (options && options.currency) || {};
+      const cur = (options && options.currency) || EMPTY_CUR;
       return ((neg ? pick(cur.negative, 'ลบ') : '') +
           (bahtText ? bahtText + pick(cur.primary, 'บาท') + (satangText ? '' : pick(cur.whole, 'ถ้วน')) : '') +
           (satangText ? satangText + pick(cur.secondary, 'สตางค์') : ''));

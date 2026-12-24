@@ -5,10 +5,10 @@ const WORDS = [
     'ยี่', 'เอ็ด', 'สิบ', 'ร้อย', 'พัน', 'หมื่น', 'แสน', 'ล้าน',
 ];
 const KINDS = [0x00, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x22, 0x31, 0x41, 0x42, 0x43, 0x44, 0x45, 0x56];
-const BUCKETS = [];
+const LUT = new Int8Array(36 << 7);
 for (let i = 0; i < WORDS.length; i += 1) {
-    const slot = WORDS[i].charCodeAt(0) - 3614;
-    (BUCKETS[slot] || (BUCKETS[slot] = [])).push(i);
+    const w = WORDS[i];
+    LUT[((w.charCodeAt(0) - 3614) << 7) | (w.charCodeAt(1) - 3585)] = i + 1;
 }
 function fail() {
     throw new TypeError('Invalid Thai text.');
@@ -16,17 +16,24 @@ function fail() {
 function rangeFail() {
     throw new RangeError('Out of range.');
 }
-function matchWord(s, p) {
-    const list = BUCKETS[s.charCodeAt(p) - 3614];
-    if (list) {
-        for (let i = 0; i < list.length; i += 1) {
-            const idx = list[i];
-            const w = WORDS[idx];
-            if (s.startsWith(w, p))
-                return (KINDS[idx] << 4) | w.length;
-        }
+function matchWord(s, p, end) {
+    if (p + 1 >= end)
+        return -1;
+    const a = s.charCodeAt(p) - 3614;
+    const b = s.charCodeAt(p + 1) - 3585;
+    const hit = (a | b) >= 0 && b < 128 ? LUT[(a << 7) | b] : 0;
+    if (!hit)
+        return -1;
+    const idx = hit - 1;
+    const w = WORDS[idx];
+    const wLen = w.length;
+    if (p + wLen > end)
+        return -1;
+    for (let k = 2; k < wLen; k += 1) {
+        if (s.charCodeAt(p + k) !== w.charCodeAt(k))
+            return -1;
     }
-    return -1;
+    return (KINDS[idx] << 4) | wLen;
 }
 function skip(s, pos, end, lenient) {
     if (lenient)
@@ -38,7 +45,7 @@ function parseThaiInteger(s, start, end, lenient) {
     let pos = skip(s, start, end, lenient);
     if (pos >= end)
         fail();
-    if (matchWord(s, pos) === 5) {
+    if (matchWord(s, pos, end) === 5) {
         if (skip(s, pos + 5, end, lenient) !== end)
             fail();
         return '0';
@@ -50,7 +57,7 @@ function parseThaiInteger(s, start, end, lenient) {
     let maxPlace = 6;
     let hasToken = false;
     while (pos < end) {
-        const packed = matchWord(s, pos);
+        const packed = matchWord(s, pos, end);
         if (packed <= 5)
             fail();
         const kind = packed >> 8;
@@ -145,13 +152,14 @@ function prepare(input, lenient) {
         return [s, true, skip(s, 5, s.length, true)];
     return [s, false, 0];
 }
-function parseSatang(s, start, satangIdx, lenient) {
-    if (skip(s, satangIdx + 6, s.length, lenient) !== s.length)
+function parseSatang(s, start, lenient) {
+    const idx = s.indexOf('สตางค์', start);
+    if (idx === -1 || skip(s, idx + 6, s.length, lenient) !== s.length)
         fail();
-    const str = parseThaiInteger(s, start, satangIdx, lenient);
+    const str = parseThaiInteger(s, start, idx, lenient);
     if (str.length > 2)
         fail();
-    const val = parseInt(str, 10);
+    const val = +str;
     if (!val && !lenient)
         fail();
     return val;
@@ -175,17 +183,11 @@ export function parseThaiBahtDecimal(input, options) {
                 fail();
         }
         else {
-            const sIdx = s.indexOf('สตางค์', after);
-            if (sIdx === -1)
-                fail();
-            satang = parseSatang(s, after, sIdx, lenient);
+            satang = parseSatang(s, after, lenient);
         }
     }
     else {
-        const sIdx = s.indexOf('สตางค์', bodyStart);
-        if (sIdx === -1)
-            fail();
-        satang = parseSatang(s, bodyStart, sIdx, lenient);
+        satang = parseSatang(s, bodyStart, lenient);
     }
     if (intPart === '0' && !satang) {
         if (neg && !lenient)
@@ -216,7 +218,7 @@ export function parseThaiNumberText(input, options) {
         if (pos >= len)
             fail();
         while (pos < len) {
-            const packed = matchWord(s, pos);
+            const packed = matchWord(s, pos, len);
             if (packed === 5)
                 fracPart += '0';
             else if (packed > 5 && (packed >> 8) === 1) {
