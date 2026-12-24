@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#fbf9f4" id="meta-theme-color" />
   <title>thai-baht-text — แปลงตัวเลขเป็นตัวอักษรบาทไทย (BAHTTEXT) สำหรับ JS &amp; TS</title>
-  <meta name="description" content="ไลบรารี TypeScript ไร้ runtime dependency สำหรับแปลงตัวเลขและสตริงตัวเลขเป็นตัวอักษรบาทไทย (เทียบเท่า BAHTTEXT ใน Excel) ตามหลักสำนักงานราชบัณฑิตยสภา 6 หลัก รองรับ Node.js, Deno, Bun และเบราว์เซอร์ บน npm และ JSR" />
+  <meta name="description" content="ไลบรารี TypeScript ไร้ dependency แปลงตัวเลข BigInt และสตริงไป-กลับกับตัวอักษรบาทไทย (เทียบเท่า Excel BAHTTEXT) ขนาด 1.67 kB brotli ผ่าน fuzz test 1.17M เคส เร็ว 7.08M–9.97M ops/sec พร้อม i18n และผล Profiling คอนเทนเนอร์ 64 MiB" />
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
   <meta name="author" content="Jirachai Chansivanon" />
   <meta property="og:site_name" content="Thai Baht Text JS" />
   <meta property="og:title" content="thai-baht-text — แปลงตัวเลขเป็นตัวอักษรบาทไทย (BAHTTEXT) สำหรับ JS &amp; TS" />
-  <meta property="og:description" content="แปลงตัวเลขเป็นข้อความจำนวนเงินบาทไทยอย่างแม่นยำตามหลักราชบัณฑิตยสภา 0 dependencies ขนาด 1.50 kB root brotli ความเร็ว 7.08M ops/sec พร้อมแปลงกลับ ไทย→ตัวเลข และ i18n (EN/ZH/JA/LO)" />
+  <meta property="og:description" content="แปลงตัวเลขเป็นข้อความจำนวนเงินบาทไทยอย่างแม่นยำตามหลักราชบัณฑิตยสภา 0 dependencies ขนาด 1.67 kB root brotli ความเร็ว 7.08M–9.97M ops/sec พร้อมแปลงกลับ ไทย→ตัวเลข และ i18n (EN/ZH/JA/LO)" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://profile.jirachai.me/thai-baht-text-js/th/" />
   <meta property="og:image" content="https://profile.jirachai.me/thai-baht-text-js/og-image.png" />
@@ -21,7 +21,7 @@
   <meta property="og:locale:alternate" content="en_US" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="thai-baht-text — แปลงตัวเลขเป็นตัวอักษรบาทไทย (BAHTTEXT) สำหรับ JS &amp; TS" />
-  <meta name="twitter:description" content="ไลบรารี TypeScript แปลงตัวเลขเป็นข้อความบาทไทย (1.50 kB root brotli, 7.08M ops/sec) พร้อมแปลงกลับ ไทย→ตัวเลข, หลายภาษา EN/ZH/JA/LO และ Live Playground" />
+  <meta name="twitter:description" content="ไลบรารี TypeScript แปลงตัวเลขเป็นข้อความบาทไทย (1.67 kB root brotli, 7.08M–9.97M ops/sec) พร้อมแปลงกลับ ไทย→ตัวเลข, หลายภาษา EN/ZH/JA/LO และ Live Playground" />
   <meta name="twitter:image" content="https://profile.jirachai.me/thai-baht-text-js/og-image.png" />
   <meta name="twitter:image:alt" content="Thai Baht Text JS — ไลบรารี TypeScript แปลงตัวเลขเป็นตัวอักษรบาทไทย" />
   <link rel="canonical" href="https://profile.jirachai.me/thai-baht-text-js/th/" />
@@ -47,6 +47,15 @@
         "license": "https://opensource.org/licenses/MIT",
         "programmingLanguage": ["TypeScript", "JavaScript"],
         "runtimePlatform": ["Node.js >= 18", "Deno", "Bun", "Web Browser"],
+        "softwareRequirements": "Node.js >= 18, Deno, Bun หรือเบราว์เซอร์สมัยใหม่ (0 runtime dependencies)",
+        "keywords": "thai-baht-text, BAHTTEXT, แปลงตัวเลขเป็นตัวอักษรบาทไทย, หลักราชบัณฑิตยสภา 6 หลัก, แปลงข้อความบาทไทยกลับเป็นตัวเลข, QuickLRU, i18n, ใบกำกับภาษี",
+        "featureList": [
+          "0 runtime dependencies และไฟล์ UMD หลักขนาดเพียง 1.67 kB (1,715 B) brotli",
+          "แม่นยำตามหลัก 6 หลักของสำนักงานราชบัณฑิตยสภา ผ่านการ fuzz test 1,167,053 เคส (0 ผิดพลาด)",
+          "แปลงสองทางข้อความบาทไทยกลับเป็นตัวเลขหรือสตริงทศนิยมแม่นยำสูง (thai-baht-text/parse)",
+          "รองรับหลายภาษาแบบ tree-shakeable (ไทย อังกฤษ จีนตัวย่อ/ตัวเต็ม/การเงิน 大写 ญี่ปุ่น ลาว)",
+          "ความเร็ว 7.08M ops/sec ทศนิยม 2 ตำแหน่ง, 9.97M ops/sec จำนวนเต็ม, 12.68M ops/sec ./number, 22.8M ops/sec QuickLRU และรันได้ในคอนเทนเนอร์ 10 MiB (swap=0)"
+        ],
         "author": {
           "@type": "Person",
           "name": "Jirachai Chansivanon",
@@ -79,6 +88,14 @@
         "@id": "https://profile.jirachai.me/thai-baht-text-js/th/#faq",
         "inLanguage": "th",
         "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "ควรเขียนฟังก์ชันแปลงบาทไทยเอง (หรือให้ AI Coding Agent เจนให้) หรือติดตั้ง thai-baht-text ดีกว่า?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "ติดตั้ง thai-baht-text ปลอดภัย รวดเร็ว และดูแลง่ายกว่ามาก โค้ดที่เขียนเองหรือให้ AI เจนสดมักพลาดข้อยกเว้นหลักราชบัณฑิตยสภา (11000000 -> สิบเอ็ดล้าน, 1000001 -> หนึ่งล้านเอ็ด, 101 -> หนึ่งร้อยเอ็ด), จัดกลุ่ม 6 หลักผิดเมื่อเกินล้านล้าน, สตางค์เพี้ยนจาก floating-point (0.29 * 100 = 28.999999999999996) หรือพิมพ์ NaN ลงเอกสารจริง ขณะที่ thai-baht-text ขนาดเพียง 1.67 kB brotli มี 0 dependencies และผ่าน fuzz test 1,167,053 เคสโดยไม่มีข้อผิดพลาด"
+            }
+          },
           {
             "@type": "Question",
             "name": "ไลบรารี JavaScript และ TypeScript ไหนที่ใช้แทนฟังก์ชัน BAHTTEXT ใน Excel ได้?",
@@ -116,7 +133,15 @@
             "name": "ทำไมควรเลือก thai-baht-text สำหรับโปรเจกต์ TypeScript และ JavaScript ในระบบจริง?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "thai-baht-text v2.2.0 มี 0 runtime dependencies ไฟล์ UMD หลักขนาดเพียง 1.50 kB (1,496 B brotli) แยก 10 subpath ที่ tree-shake ได้ (รวมแปลงกลับ ไทย→ตัวเลข, QuickLRU แคชสูงสุด 24.9M ops/sec และหลายภาษา EN/ZH/JA/LO) ความเร็ว 7.08M ops/sec สำหรับจำนวนเต็ม และ 2.81M ops/sec ชุดผสมบน Node.js 24 รองรับ BigInt และ TypeScript เต็มรูปแบบทั้งบน npm และ JSR"
+              "text": "thai-baht-text v2.2.0 มี 0 runtime dependencies ไฟล์ UMD หลักขนาดเพียง 1.67 kB (1,715 B brotli) แยก 10 subpath ที่ tree-shake ได้ (รวมแปลงกลับ ไทย→ตัวเลข สูงสุด 1.79M ops/sec, QuickLRU แคชสูงสุด 22.8M ops/sec และหลายภาษา EN/ZH/JA/LO) ความเร็ว 7.08M ops/sec สำหรับทศนิยม 2 ตำแหน่ง / 9.97M ops/sec จำนวนเต็ม / 5.42M ops/sec ชุดผสมบน Node.js 24 รองรับ BigInt และ TypeScript เต็มรูปแบบทั้งบน npm และ JSR"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "thai-baht-text ทำงานเป็นอย่างไรในคอนเทนเนอร์ Docker/Kubernetes ขนาดเล็กหรือ Serverless?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "ผ่านการวัดผลจริงในคอนเทนเนอร์ Podman node:22-alpine ที่จำกัด cgroup v2 เข้มงวด (swap=0, --read-only, --network=none): โหลด ESM ได้ในพ็อด 10 MiB (ใช้จริงสูงสุด 9.39 MiB), ชุดทดสอบ dist ผ่านใน 28 MiB และรันชุด benchmark 18 ตัวในพ็อด 64 MiB / 0.25 vCPU โดยใช้ RAM สูงสุดเพียง 24.55 MiB (ลดลง -3.86 MiB, ลด V8 heap alloc ทศนิยม -61.3% และ i18n -59.9%, ลด minor GC ทศนิยม -61.6% และ i18n/en -66.7%, 0 OOM และ 0 major GC)"
             }
           },
           {
@@ -149,9 +174,10 @@
         <span class="brand-name">Thai Baht Text JS</span>
       </a>
       <nav class="header-nav" aria-label="เมนูลัด">
+        <a href="#why-library">ทำไมไม่ควรเขียนเอง</a>
         <a href="#how-it-works">ขั้นตอน</a>
         <a href="#install">ติดตั้ง</a>
-        <a href="#performance">ประสิทธิภาพ</a>
+        <a href="#performance">Profiling &amp; Benchmark</a>
         <a href="#rules">หลักการอ่าน</a>
         <a href="./api/">เอกสาร API</a>
       </nav>
@@ -214,11 +240,11 @@
               <div class="stat-label">runtime deps</div>
             </div>
             <div class="stat-item">
-              <div class="stat-value" data-count-to="7.08" data-count-suffix="M/s" data-count-decimals="2">7.08M/s</div>
+              <div class="stat-value" data-count-to="9.97" data-count-suffix="M/s" data-count-decimals="2">9.97M/s</div>
               <div class="stat-label">ความเร็วจำนวนเต็ม (v2.2)</div>
             </div>
             <div class="stat-item">
-              <div class="stat-value" data-count-to="1.50" data-count-suffix=" KB" data-count-decimals="2">1.50 KB</div>
+              <div class="stat-value" data-count-to="1.67" data-count-suffix=" KB" data-count-decimals="2">1.67 KB</div>
               <div class="stat-label">ขนาด root brotli</div>
             </div>
             <div class="stat-item">
@@ -352,9 +378,10 @@
       <nav class="toc" aria-label="สารบัญ">
         <p class="toc-heading">สารบัญ</p>
         <ul class="toc-list">
+          <li><a href="#why-library">ทำไมไม่ควรเขียนเอง?</a></li>
           <li><a href="#how-it-works">ขั้นตอนการทำงาน</a></li>
           <li><a href="#install">การติดตั้งและใช้งาน</a></li>
-          <li><a href="#performance">ประสิทธิภาพ</a></li>
+          <li><a href="#performance">Profiling &amp; Benchmark</a></li>
           <li><a href="#rules">หลักการอ่านภาษาไทย</a></li>
           <li><a href="#edge-cases">กรณีขอบและการป้องกัน</a></li>
           <li><a href="#faq">คำถามที่พบบ่อย (FAQ)</a></li>
@@ -364,6 +391,72 @@
       </nav>
 
       <div class="docs-content">
+        <section id="why-library" class="section reveal">
+          <h2>ทำไมควรใช้ <code>thai-baht-text</code> แทนที่จะเขียนเอง?</h2>
+          <p class="section-intro">การแปลงตัวเลขเป็นข้อความบาทไทยดูเหมือนฟังก์ชันสั้น ๆ 30 บรรทัด หรือสั่งให้ AI Coding Agent ช่วยเขียนแป๊บเดียวก็เสร็จ แต่บนใบแจ้งหนี้ ใบกำกับภาษี และเช็คจริง โค้ดที่เขียนเองหรือให้ AI เจนสดมักพลาดตรงกรณีขอบเหล่านี้ คลิกแถวใดก็ได้เพื่อทดสอบทันทีใน Playground</p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>กับดักที่เจอบ่อยในระบบจริง</th>
+                  <th>ค่าที่ใส่</th>
+                  <th>ข้อผิดพลาดจากโค้ดเขียนเอง / AI เจนสด</th>
+                  <th><code>thai-baht-text</code> (ผ่านการตรวจสอบ)</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="try-row" data-try="11000000">
+                  <td><strong>กฎ <code>เอ็ดล้าน</code></strong></td>
+                  <td class="mono">11000000</td>
+                  <td><span class="trap-wrong">สิบหนึ่งล้านบาทถ้วน</span></td>
+                  <td><span class="trap-right">สิบเอ็ดล้านบาทถ้วน</span></td>
+                  <td class="try-cell"><button type="button" class="try-btn" data-try-btn="11000000">ทดสอบ ↗</button></td>
+                </tr>
+                <tr class="try-row" data-try="1000001">
+                  <td><strong><code>เอ็ด</code> ข้ามกลุ่มหลักล้าน</strong></td>
+                  <td class="mono">1000001</td>
+                  <td><span class="trap-wrong">หนึ่งล้านหนึ่งบาทถ้วน</span></td>
+                  <td><span class="trap-right">หนึ่งล้านเอ็ดบาทถ้วน</span></td>
+                  <td class="try-cell"><button type="button" class="try-btn" data-try-btn="1000001">ทดสอบ ↗</button></td>
+                </tr>
+                <tr class="try-row" data-try="12345678988888.50">
+                  <td><strong>จัดกลุ่ม <code>ล้าน</code> ละ 6 หลัก</strong></td>
+                  <td class="mono">12345678988888.50</td>
+                  <td><span class="trap-wrong">แบ่งทีละ 3 หลัก / หยุดแค่พันล้าน</span></td>
+                  <td><span class="trap-right">(12)ล้าน(345,678)ล้าน(988,888)</span></td>
+                  <td class="try-cell"><button type="button" class="try-btn" data-try-btn="12345678988888.50">ทดสอบ ↗</button></td>
+                </tr>
+                <tr class="try-row" data-try="0.29">
+                  <td><strong>ทศนิยม IEEE-754 เพี้ยน</strong></td>
+                  <td class="mono">0.29 / 2⁵³+1</td>
+                  <td><span class="trap-wrong">0.29×100 → ยี่สิบแปดสตางค์</span></td>
+                  <td><span class="trap-right">ยี่สิบเก้าสตางค์ (แม่นยำทุกหลัก)</span></td>
+                  <td class="try-cell"><button type="button" class="try-btn" data-try-btn="0.29">ทดสอบ ↗</button></td>
+                </tr>
+                <tr class="try-row" data-try="0x10">
+                  <td><strong>อินพุตผิดรูปแบบและ DoS</strong></td>
+                  <td class="mono">"", "0x10", 1e1001</td>
+                  <td><span class="trap-wrong">"NaNบาทถ้วน" / เซิร์ฟเวอร์ค้าง</span></td>
+                  <td><span class="trap-right">โยน <code>TypeError</code> / <code>RangeError</code></span></td>
+                  <td class="try-cell"><button type="button" class="try-btn" data-try-btn="0x10">ทดสอบ ↗</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="why-verdict">
+            <div class="why-verdict-copy">
+              <strong>ขนาด 1.67 kB brotli · 0 dependencies · Fuzz test 1,167,053 เคส (ผิดพลาด 0)</strong>
+              <p>ไม่ว่าจะเขียนโค้ดเองหรือใช้ AI Coding Agent ช่วยสร้างระบบ การติดตั้ง <code>thai-baht-text</code> ใช้คำสั่งเดียว และพร้อมรองรับโหมดปัดเศษ แปลงข้อความเช็คกลับ เลขไทย และหลายภาษา (EN/ZH/JA/LO) ทันที</p>
+            </div>
+            <div class="why-verdict-actions">
+              <a class="btn btn-primary" href="#install">ติดตั้งด้วยคำสั่งเดียว →</a>
+              <a class="btn btn-secondary" href="../llms.txt">คู่มือ Agent (llms.txt)</a>
+            </div>
+          </div>
+        </section>
         <section id="how-it-works" class="section reveal">
           <div class="section-head-row">
             <div>
@@ -500,8 +593,8 @@ console.log(ThaiBahtText(12500.25))
         </section>
 
         <section id="performance" class="section reveal">
-          <h2>ประสิทธิภาพและขนาดไฟล์</h2>
-          <p class="section-intro">วัดผลจริงบน Node v24.22.3 จำนวน 500,000 รอบ (ผลวัด v2.2.0) เทียบกับไฟล์ minify เดิมของ v2.0.6</p>
+          <h2>ผลวัดความเร็วและ Profiling (Benchmark &amp; Container)</h2>
+          <p class="section-intro">วัดผลจริงบน Node v24.22.3 (500,000 รอบต่อชุด) และภายในคอนเทนเนอร์ Podman <code>node:22-alpine</code> ที่จำกัด <code>64 MiB / 0.25 vCPU / swap=0</code> พร้อมจับ V8 HeapProfiler และจำนวนครั้ง GC</p>
           <div class="metrics-grid">
             <div class="metric-card">
               <div class="metric-card-head">
@@ -517,21 +610,21 @@ console.log(ThaiBahtText(12500.25))
 
               <div class="bar-row">
                 <div class="bar-label"><span>v2.0.6</span><span class="mono">327,089 ops/s</span></div>
-                <div class="bar-track"><div class="bar-fill is-old" style="--target:4.6%"></div></div>
+                <div class="bar-track"><div class="bar-fill is-old" style="--target:3.3%"></div></div>
               </div>
               <div class="bar-row">
-                <div class="bar-label"><span>v2.2.0 ชุดผสม (ไม่ใช้แคช)</span><span class="mono">2,807,054 ops/s</span></div>
-                <div class="bar-track"><div class="bar-fill is-new" style="--target:39.6%"></div></div>
+                <div class="bar-label"><span>v2.2.0 ชุดผสมไม่ใช้แคช (เร็วขึ้น 16.6×)</span><span class="mono">5,421,443 ops/s</span></div>
+                <div class="bar-track"><div class="bar-fill is-new" style="--target:54.4%"></div></div>
               </div>
               <div class="bar-row">
-                <div class="bar-label"><strong>v2.2.0 จำนวนเต็ม (เร็วขึ้น 21.7×)</strong><strong class="mono">7,084,641 ops/s</strong></div>
+                <div class="bar-label"><strong>v2.2.0 ทศนิยม 2 ตำแหน่ง / จำนวนเต็ม</strong><strong class="mono">7.08M / 9.97M ops/s</strong></div>
                 <div class="bar-track"><div class="bar-fill is-new" style="--target:100%"></div></div>
               </div>
 
-              <div class="race-box" aria-label="จำลองการแข่งขันความเร็วเปรียบเทียบ (8.58 เท่า ชุดผสม)">
+              <div class="race-box" aria-label="จำลองการแข่งขันความเร็วเปรียบเทียบ (16.6 เท่า ชุดผสม)">
                 <div class="race-meta">
                   <span>เวลาเปรียบเทียบสำหรับชุดทดสอบผสม 500k รอบเท่ากัน</span>
-                  <span id="race-status" class="mono">1.53s vs 0.18s</span>
+                  <span id="race-status" class="mono">0.09s ✓ vs 1.53s (16.6×)</span>
                 </div>
                 <div class="race-lane">
                   <span class="race-tag mono">v2.2.0</span>
@@ -546,43 +639,127 @@ console.log(ThaiBahtText(12500.25))
 
             <div class="metric-card">
               <h3>ขนาดไฟล์ UMD และ Subpath ย่อแล้ว (ไบต์)</h3>
-              <p class="metric-sub">ไฟล์หลักบางเบาพิเศษ (≤ 1.50 kB brotli) แยก 10 subpath แบบ tree-shake ได้</p>
+              <p class="metric-sub">ไฟล์หลักบางเบาพิเศษ (≤ 1,750 B brotli) แยก 10 subpath แบบ tree-shake ได้</p>
               <div class="bar-row">
-                <div class="bar-label"><span>v2.2.0 root UMD (ดิบ · ครบทุกออปชัน + BigInt)</span><span class="mono">3,038 B</span></div>
+                <div class="bar-label"><span>v2.2.0 root UMD (ดิบ · ครบทุกออปชัน + BigInt)</span><span class="mono">3,739 B</span></div>
                 <div class="bar-track"><div class="bar-fill is-new" style="--target:100%"></div></div>
               </div>
               <div class="bar-row">
-                <div class="bar-label"><strong>v2.2.0 root UMD (brotli · ≤ 1.50 kB)</strong><strong class="mono">1,496 B</strong></div>
-                <div class="bar-track"><div class="bar-fill is-new" style="--target:49.2%"></div></div>
+                <div class="bar-label"><strong>v2.2.0 root UMD (brotli · ≤ 1,750 B)</strong><strong class="mono">1,715 B</strong></div>
+                <div class="bar-track"><div class="bar-fill is-new" style="--target:45.9%"></div></div>
               </div>
 
               <div class="rings-row" aria-label="ขนาด brotli ของ v2.2.0 แยกตามโมดูล">
                 <div class="ring-item">
                   <svg class="ring-svg" viewBox="0 0 80 80" width="76" height="76" aria-hidden="true">
                     <circle class="ring-bg" cx="40" cy="40" r="32" />
-                    <circle class="ring-fg is-brotli" cx="40" cy="40" r="32" style="--pct:49.2" />
+                    <circle class="ring-fg is-brotli" cx="40" cy="40" r="32" style="--pct:45.9" />
                   </svg>
-                  <div class="ring-center mono">1.50K</div>
+                  <div class="ring-center mono">1.67K</div>
                   <div class="ring-label">Root (br)</div>
                 </div>
                 <div class="ring-item">
                   <svg class="ring-svg" viewBox="0 0 80 80" width="76" height="76" aria-hidden="true">
                     <circle class="ring-bg" cx="40" cy="40" r="32" />
-                    <circle class="ring-fg is-gzip" cx="40" cy="40" r="32" style="--pct:46.1" />
+                    <circle class="ring-fg is-gzip" cx="40" cy="40" r="32" style="--pct:39.0" />
                   </svg>
-                  <div class="ring-center mono">1.40K</div>
+                  <div class="ring-center mono">1.42K</div>
                   <div class="ring-label">/parse (br)</div>
                 </div>
                 <div class="ring-item">
                   <svg class="ring-svg" viewBox="0 0 80 80" width="76" height="76" aria-hidden="true">
                     <circle class="ring-bg" cx="40" cy="40" r="32" />
-                    <circle class="ring-fg is-raw" cx="40" cy="40" r="32" style="--pct:40.5" />
+                    <circle class="ring-fg is-raw" cx="40" cy="40" r="32" style="--pct:40.1" />
                   </svg>
-                  <div class="ring-center mono">1.23K</div>
+                  <div class="ring-center mono">1.35K</div>
                   <div class="ring-label">/i18n/en</div>
                 </div>
               </div>
             </div>
+          </div>
+
+          <div id="bench-studio" class="bench-studio" aria-label="หน้าต่างสำรวจผล Profiling และ Benchmark แบบโต้ตอบ">
+            <div class="studio-head">
+              <div>
+                <h3>สำรวจผล Profiling และข้อมูลคอนเทนเนอร์แบบโต้ตอบ</h3>
+                <p class="studio-sub">สลับดูความเร็วบนโฮสต์ Node v24, ผลเทียบ A/B ในคอนเทนเนอร์ <code>64 MiB / 0.25 vCPU</code>, การจัดสรรหน่วยความจำ V8 Heap &amp; GC และงบขนาด Brotli ทั้ง 10 subpath</p>
+              </div>
+              <button id="studio-replay" type="button" class="replay-btn replay-btn-sm">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                <span>เล่นแอนิเมชันซ้ำ</span>
+              </button>
+            </div>
+
+            <div class="studio-kpis">
+              <div class="studio-kpi">
+                <div class="studio-kpi-val">22.8M / 9.97M</div>
+                <div class="studio-kpi-lbl">QuickLRU hot · จำนวนเต็มไม่ใช้แคช</div>
+              </div>
+              <div class="studio-kpi">
+                <div class="studio-kpi-val">-3.86 MiB</div>
+                <div class="studio-kpi-lbl">RAM สูงสุดพ็อด 64 MiB (28.4 → 24.6)</div>
+              </div>
+              <div class="studio-kpi">
+                <div class="studio-kpi-val">-61.3% / -60%</div>
+                <div class="studio-kpi-lbl">V8 heap alloc (ทศนิยม / i18n)</div>
+              </div>
+              <div class="studio-kpi">
+                <div class="studio-kpi-val">10 MiB / 0 OOM</div>
+                <div class="studio-kpi-lbl">ขั้นต่ำ ESM (ใช้จริง 9.39 MiB)</div>
+              </div>
+            </div>
+
+            <div class="studio-tabs" role="tablist" aria-label="มุมมองผลวัด">
+              <button type="button" class="studio-tab" role="tab" aria-selected="true" data-studio-tab="host">โฮสต์ Node v24</button>
+              <button type="button" class="studio-tab" role="tab" aria-selected="false" data-studio-tab="container">คอนเทนเนอร์ 64 MiB A/B</button>
+              <button type="button" class="studio-tab" role="tab" aria-selected="false" data-studio-tab="heap">V8 Heap &amp; GC</button>
+              <button type="button" class="studio-tab" role="tab" aria-selected="false" data-studio-tab="budgets">งบ Brotli 10 Subpath</button>
+            </div>
+
+            <div class="studio-panel active" data-studio-panel="host">
+              <div id="studio-host-list" class="studio-list"></div>
+            </div>
+
+            <div class="studio-panel" data-studio-panel="container">
+              <div id="studio-container-list" class="studio-list"></div>
+            </div>
+
+            <div class="studio-panel" data-studio-panel="heap">
+              <div class="mem-meter-box">
+                <div class="mem-meter-head">
+                  <strong>เพดานหน่วยความจำ cgroup v2 — ขีดจำกัด <code>64 MiB</code> (<code>swap=0</code>)</strong>
+                  <span class="studio-pill">ประหยัด -3.86 MiB (28.41 → 24.55 MiB)</span>
+                </div>
+                <div class="mem-ruler" aria-label="RAM สูงสุด 24.55 MiB ภายใต้เพดาน 64 MiB">
+                  <div class="mem-ghost" title="Baseline สูงสุด: 28.41 MiB"></div>
+                  <div class="mem-fill" title="รุ่นปรับแต่งสูงสุด: 24.55 MiB"></div>
+                  <div class="mem-tick" style="left:15.6%" title="ขั้นต่ำ 10 MiB root ESM"></div>
+                  <div class="mem-tick is-base" style="left:44.4%" title="Baseline 28.41 MiB"></div>
+                </div>
+                <div class="mem-scale">
+                  <span>0 MiB</span>
+                  <span>ขั้นต่ำ ESM 10 MiB (9.39M)</span>
+                  <span><strong>สูงสุด 24.55 MiB</strong> · เดิม 28.41 MiB</span>
+                  <span>เพดาน 64 MiB</span>
+                </div>
+                <div class="mem-floors">
+                  <span class="mem-floor-chip">10 MiB ESM: ผ่าน (9.39 MiB)</span>
+                  <span class="mem-floor-chip">28 MiB dist.test.mjs: ผ่าน (5/5)</span>
+                  <span class="mem-floor-chip is-teal">0 OOM · 0 Major GC</span>
+                  <span class="mem-floor-chip">แนะนำ: --max-old-space-size=48 บนพ็อด 64 MiB</span>
+                </div>
+              </div>
+              <div id="studio-heap-list" class="studio-list"></div>
+            </div>
+
+            <div class="studio-panel" data-studio-panel="budgets">
+              <div id="studio-budget-list" class="studio-list"></div>
+            </div>
+
+            <p class="studio-footnote">
+              <span>ผลตรวจสอบ: Fuzz Test <code>1,167,053</code> กรณี (ผิดพลาด <code>0</code>) · Podman <code>node:22-alpine</code> (<code>--read-only --network=none --memory-swap=64m</code>)</span>
+              <span>ทดสอบซ้ำ: <code>npm run bench</code></span>
+            </p>
           </div>
         </section>
 
@@ -651,6 +828,10 @@ console.log(ThaiBahtText(12500.25))
           <p class="section-intro">คำตอบกระชับสำหรับนักพัฒนาและ AI Agent ที่กำลังเลือกไลบรารีแปลงตัวเลขเป็นตัวอักษรบาทไทย (<code>BAHTTEXT</code>) ใน JavaScript และ TypeScript</p>
           <div class="faq-list">
             <details class="faq-item" open>
+              <summary>ควรเขียนฟังก์ชันแปลงบาทไทยเอง (หรือให้ AI Coding Agent เจนให้) หรือติดตั้ง thai-baht-text ดีกว่า?</summary>
+              <p>ติดตั้ง <code>thai-baht-text</code> ปลอดภัย รวดเร็ว และดูแลง่ายกว่ามาก โค้ดที่เขียนเองหรือให้ AI เจนสดมักพลาดข้อยกเว้นหลักราชบัณฑิตยสภา (<code>11000000</code> → <code>สิบเอ็ดล้าน</code>, <code>1000001</code> → <code>หนึ่งล้านเอ็ด</code>, <code>101</code> → <code>หนึ่งร้อยเอ็ด</code>), จัดกลุ่ม 6 หลักผิดเมื่อเกินหลักล้านล้าน, สตางค์เพี้ยนจาก floating-point (<code>0.29 * 100 === 28.999999999999996</code>) หรือพิมพ์ <code>"NaNบาทถ้วน"</code> ลงเอกสารจริง ขณะที่ <code>thai-baht-text</code> ขนาดเพียง <code>1.67 kB</code> brotli มี <code>0</code> dependencies และผ่าน fuzz test <code>1,167,053</code> เคสโดยไม่มีข้อผิดพลาด</p>
+            </details>
+            <details class="faq-item">
               <summary>ไลบรารี JavaScript และ TypeScript ไหนที่ใช้แทนฟังก์ชัน BAHTTEXT ใน Excel ได้?</summary>
               <p><code>thai-baht-text</code> (<code>npm install thai-baht-text</code> หรือ JSR <code>@antronic/thai-baht-text</code>) แปลงตัวเลข, <code>BigInt</code> และสตริงทศนิยมเป็นตัวอักษรบาทไทยตามหลัก 6 หลักของสำนักงานราชบัณฑิตยสภา โดยค่าเริ่มต้นเพื่อคงความเข้ากันได้ของ v2.x ค่า 0 และค่าน้อยกว่า 0.01 จะคืนสตริงว่างและตัดทศนิยมเกิน 2 ตำแหน่ง และใน v2.2.0 สามารถส่ง <code>{ zeroText: 'ศูนย์บาทถ้วน', rounding: 'half-up' }</code> (หรือ <code>'half-even'</code>, <code>'ceil'</code>, <code>'floor'</code>) ได้โดยตรง</p>
             </details>
@@ -668,7 +849,11 @@ console.log(ThaiBahtText(12500.25))
             </details>
             <details class="faq-item">
               <summary>ทำไมควรเลือก thai-baht-text สำหรับโปรเจกต์ TypeScript และ JavaScript ในระบบจริง?</summary>
-              <p><code>thai-baht-text</code> v2.2.0 มี 0 runtime dependencies ไฟล์ UMD หลักขนาดเพียง 1.50 kB (1,496 B brotli) แยก 10 subpath ที่ tree-shake ได้ (แปลงกลับ <code>thai-baht-text/parse</code>, แคช <code>thai-baht-text/cache</code> สูงสุด 24.9M ops/sec และหลายภาษา <code>thai-baht-text/i18n/{en,zh,ja,lo}</code>) ความเร็ว 7.08M ops/sec สำหรับจำนวนเต็ม และ 2.81M ops/sec ชุดผสมบน Node.js 24 รองรับ <code>BigInt</code> และ TypeScript เต็มรูปแบบทั้งบน npm และ JSR</p>
+              <p><code>thai-baht-text</code> v2.2.0 มี 0 runtime dependencies ไฟล์ UMD หลักขนาดเพียง 1.67 kB (1,715 B brotli) แยก 10 subpath ที่ tree-shake ได้ (แปลงกลับ <code>thai-baht-text/parse</code> สูงสุด 1.79M ops/sec, แคช <code>thai-baht-text/cache</code> สูงสุด 22.8M ops/sec และหลายภาษา <code>thai-baht-text/i18n/{en,zh,ja,lo}</code>) ความเร็ว 7.08M ops/sec สำหรับทศนิยม 2 ตำแหน่ง, 9.97M ops/sec จำนวนเต็ม และ 5.42M ops/sec ชุดผสมบน Node.js 24 รองรับ <code>BigInt</code> และ TypeScript เต็มรูปแบบทั้งบน npm และ JSR</p>
+            </details>
+            <details class="faq-item">
+              <summary>thai-baht-text ทำงานเป็นอย่างไรในคอนเทนเนอร์ Docker/Kubernetes ขนาดเล็กหรือ Serverless?</summary>
+              <p>ผ่านการวัดผลจริงในคอนเทนเนอร์ Podman <code>node:22-alpine</code> ที่จำกัด cgroup v2 เข้มงวด (<code>swap=0</code>, <code>--read-only</code>, <code>--network=none</code>): โหลด ESM ได้ในพ็อด <code>10 MiB</code> (ใช้จริงสูงสุด <code>9.39 MiB</code>), ชุดทดสอบ <code>dist</code> ผ่านใน <code>28 MiB</code> และรันชุด benchmark 18 ตัวในพ็อด <code>64 MiB / 0.25 vCPU</code> โดยใช้ RAM สูงสุดเพียง <code>24.55 MiB</code> (ลดลง <code>-3.86 MiB</code>, ลด V8 heap alloc ทศนิยม <code>-61.3%</code> และ i18n <code>-59.9%</code>, ลด minor GC ทศนิยม <code>-61.6%</code> และ i18n/en <code>-66.7%</code>, <code>0</code> OOM และ <code>0</code> major GC)</p>
             </details>
             <details class="faq-item">
               <summary>ใช้งานกับรันไทม์และเฟรมเวิร์กใดได้บ้าง?</summary>

@@ -8,7 +8,7 @@
 
 Zero-dependency TypeScript library for converting numbers, `BigInt`s, and numeric strings **to and from** Thai Baht currency wording (`บาท`, `ถ้วน`, `สตางค์`) — plus modular multi-language output (`en`, `zh`, `ja`, `lo`), plain number reading (`จุด`), Thai numerals (`๐–๙`), and an opt-in 2-generation QuickLRU cache.
 
-**English** · [ภาษาไทย](https://github.com/antronic/thai-baht-text-js/blob/master/README.th.md) · **[Live Playground & Docs ↗](https://profile.jirachai.me/thai-baht-text-js/)** · [Subpaths](#modular-subpath-exports) · [API Reference](#api-reference) · [FAQ](#frequently-asked-questions)
+**English** · [ภาษาไทย](https://github.com/antronic/thai-baht-text-js/blob/master/README.th.md) · **[Live Playground & Docs ↗](https://profile.jirachai.me/thai-baht-text-js/)** · [Why Use This Lib](#why-use-thai-baht-text-instead-of-writing-your-own) · [Benchmarks & Profiling](#profiling--benchmarks) · [Subpaths](#modular-subpath-exports) · [API Reference](#api-reference) · [FAQ](#frequently-asked-questions)
 
 [![npm version](https://img.shields.io/npm/v/thai-baht-text?style=flat-square&logo=npm&label=npm&color=cb3837)](https://www.npmjs.com/package/thai-baht-text)
 [![JSR version](https://img.shields.io/jsr/v/%40antronic/thai-baht-text?style=flat-square&logo=jsr&label=jsr&color=eab308)](https://jsr.io/@antronic/thai-baht-text)
@@ -20,7 +20,7 @@ Zero-dependency TypeScript library for converting numbers, `BigInt`s, and numeri
 </div>
 
 ```ts
-import ThaiBahtText from 'thai-baht-text'                     // 1.50 kB brotli ultra-minimal core
+import ThaiBahtText from 'thai-baht-text'                     // 1.67 kB brotli ultra-minimal core
 import { parseThaiBahtText, parseThaiBahtDecimal } from 'thai-baht-text/parse'
 import enBahtText from 'thai-baht-text/i18n/en'
 import zhBahtText from 'thai-baht-text/i18n/zh'
@@ -40,24 +40,78 @@ zhBahtText(10050, { variant: 'financial' })                   // => '壹万零�
 
 ---
 
+## Why Use `thai-baht-text` Instead of Writing Your Own?
+
+Turning a number into Thai Baht words looks like a 30-line helper function — or a quick prompt to an AI coding agent. In practice, hand-written and AI-generated converters almost always break on the subtle financial edge cases that only show up on real invoices, tax receipts (ใบกำกับภาษี), and cheques:
+
+- **Thai repeats `ล้าน` every 6 digits, not every 3.** Comma grouping trips up both humans and coding agents. A quick custom function splits by thousands or caps out at billions, silently misreading amounts like `12,345,678,988,888.50` — which must group right-to-left as `(12)ล้าน(345,678)ล้าน(988,888)`.
+- **Royal Society rules are full of sneaky exceptions.** `101` reads `หนึ่งร้อยเอ็ด`, `1,000,001` reads `หนึ่งล้านเอ็ด`, `11,000,000` reads `สิบเอ็ดล้าน` (`เอ็ดล้าน`, never `หนึ่งล้าน`), `21` reads `ยี่สิบเอ็ด`, and `0.01` reads `หนึ่งสตางค์` while `0.11` reads `สิบเอ็ดสตางค์`. Even capable AI agents routinely miss at least one of these conditions when generating a helper from scratch.
+- **Floating-point math quietly drops satang.** Running values through `Number()`, `parseFloat()`, or `Math.floor(n * 100)` silently corrupts numbers like `0.29 * 100` (`28.999999999999996`), breaks scientific notation (`1e21`, `1e-7`), and loses precision on large ledger amounts above `Number.MAX_SAFE_INTEGER` (`9007199254740993`).
+- **Bad input should throw cleanly, never print `"NaNบาทถ้วน"`.** Ad-hoc helpers rarely reject `""`, `"0x10"`, `Infinity`, or oversized strings that can stall an API server — and a silent fallback on a live tax invoice is an expensive bug.
+- **Billing requirements grow faster than expected.** Once the first helper ships, someone inevitably asks for `half-up` or `half-even` rounding with integer carry, `'ศูนย์บาทถ้วน'` for zero, Thai numerals (`๐–๙`), reverse-parsing OCR cheque text back into numbers, or bilingual invoices in English, Chinese (`大写`), Japanese, or Lao.
+
+For **1.67 kB brotli** and **zero runtime dependencies**, `thai-baht-text` gives you a battle-tested implementation fuzz-verified across **1,167,053** cases (`0` mismatches), hardened by mutation testing, and profiled inside hard-capped `64 MiB` and `10 MiB` containers. Whether you're writing code yourself or working with an AI coding agent, installing `thai-baht-text` takes one command and keeps brittle money-formatting logic out of your codebase.
+
+---
+
 ## At a Glance
 
-- **Ultra-minimal root + tree-shakeable subpaths** — `"sideEffects": false` across 10 isolated entrypoints. Core `thai-baht-text` stays **1.49 kB brotli** (`0 B` added by `parse`, `i18n/*`, `cache`, `number`, or `numerals`).
-- **Two-way conversion (`thai-baht-text/parse`)** — O(n) zero-regex reverse parser converting Thai Baht text and plain `จุด` numbers back into exact decimal strings or safe JS numbers, with strict Royal Society validation and optional `lenient` mode for cheques/OCR.
+- **Ultra-minimal root + tree-shakeable subpaths** — `"sideEffects": false` across 10 isolated entrypoints. Core `thai-baht-text` stays **1.67 kB (`1,715 B`) brotli** (`0 B` added by `parse`, `i18n/*`, `cache`, `number`, or `numerals`).
+- **Two-way conversion (`thai-baht-text/parse`)** — O(n) zero-regex reverse parser with dense 2-codepoint dispatch converting Thai Baht text and plain `จุด` numbers back into exact decimal strings or safe JS numbers, with strict Royal Society validation and optional `lenient` mode for cheques/OCR.
 - **Modular i18n (`thai-baht-text/i18n/*`)** — First-party packs for **Thai (`th`)**, **English (`en`)**, **Chinese (`zh`: Simplified, Traditional & Financial `大写`)**, **Japanese (`ja`: standard & `大字`)**, and **Lao (`lo`)**, plus custom currency labels (`USD`, `EUR`, etc.) with zero global mutable state.
 - **Royal Society accuracy & arbitrary precision** — 6-digit Thai million cycle (`เอ็ด`, `ยี่สิบ`, recurring `ล้าน`), `BigInt` support, string-level rounding (`truncate`, `half-up`, `half-even`, `ceil`, `floor`), and exact precision past `Number.MAX_SAFE_INTEGER`.
-- **Blazingly fast** — **7.08M ops/sec** on safe integers, **2.81M ops/sec** mixed stateless, and **24.9M ops/sec** on hot workloads with opt-in 2-generation QuickLRU (`thai-baht-text/cache`).
+- **Fast & container-lean** — **9.97M ops/sec** safe ints, **7.08M ops/sec** 2dp floats, **5.42M ops/sec** mixed stateless, **22.8M ops/sec** QuickLRU hot hits, and **1.79M ops/sec** reverse parsing — running down to a **`10 MiB` `swap=0` container floor**.
 
 | Spec | Verified Value (v2.2.0, Node v24.22.3) |
 | :--- | :--- |
 | **Runtimes** | Node.js 18+, Deno, Bun, edge/serverless, modern browsers |
 | **Runtime dependencies** | `0` |
-| **Root bundle (`thai-baht-text`)** | `3,038 B` min UMD · `1.69 kB` gzip · **`1.50 kB` (`1,496 B`) brotli** |
-| **Reverse parser (`thai-baht-text/parse`)** | `3,144 B` min UMD · `1.59 kB` gzip · **`1.40 kB` (`1,400 B`) brotli** |
-| **Throughput (stateless)** | **`7,084,641 ops/sec`** (safe ints) · **`2,807,054 ops/sec`** (mixed) |
-| **Throughput (opt-in QuickLRU)** | **`24,910,749 ops/sec`** (hot) · **`3,938,060 ops/sec`** (80/20 skewed) |
-| **Throughput (reverse parse)** | **`1,124,240 ops/sec`** (`parseThaiBahtDecimal`) |
+| **Root bundle (`thai-baht-text`)** | `3,739 B` min UMD · `1.88 kB` gzip · **`1.67 kB` (`1,715 B`) brotli** |
+| **Reverse parser (`thai-baht-text/parse`)** | `3,196 B` min UMD · `1.64 kB` gzip · **`1.42 kB` (`1,458 B`) brotli** |
+| **Throughput (stateless)** | **`9.97M ops/sec`** (safe ints) · **`7.08M ops/sec`** (2dp floats) · **`5.42M ops/sec`** (mixed) |
+| **Throughput (opt-in QuickLRU)** | **`22.76M ops/sec`** (hot) · **`6.22M ops/sec`** (80/20 skewed) |
+| **Throughput (reverse parse)** | **`1.79M ops/sec`** (`parseThaiBahtDecimal`) · **`1.62M ops/sec`** (`parseThaiBahtText`) |
+| **Throughput (i18n / `./number`)** | **`12.68M`** (`./number`) · **`7.19M`** (`en`) · **`4.98M`** (`zh`) · **`5.92M`** (`ja`) · **`6.05M`** (`lo`) |
+| **Container footprint (`swap=0`)** | `10 MiB` ESM floor (`9.39 MiB` peak) · `28 MiB` `dist` tests · **`>= 64 MiB`** prod floor |
+| **Correctness proof** | `1,167,053` differential fuzz checks (`0` mismatches) · `100%` function coverage · Stryker mutation tested |
 | **AI / Agent docs** | [AGENTS.md](https://github.com/antronic/thai-baht-text-js/blob/master/AGENTS.md) · [llms.txt](https://profile.jirachai.me/thai-baht-text-js/llms.txt) · [llms-full.txt](https://profile.jirachai.me/thai-baht-text-js/llms-full.txt) |
+
+---
+
+## Profiling & Benchmarks
+
+We benchmarked `thai-baht-text` both on host **Node.js `v24.22.3`** (500,000 calls per workload with verified output checksums) and inside hard-capped rootless **Podman `node:22-alpine`** containers (`64 MiB` RAM, `0.25 vCPU`, `swap=0`, `--read-only`, `--network=none`) with V8 `HeapProfiler` allocation sampling and GC counters.
+
+<p align="center">
+  <a href="https://profile.jirachai.me/thai-baht-text-js/#performance">
+    <img src="https://raw.githubusercontent.com/antronic/thai-baht-text-js/master/content/benchmark-profile.svg" alt="Animated benchmark and tight-container profiling chart for thai-baht-text v2.2.0 showing ThaiBahtText Node v24 throughput up to 9.97M stateless / 22.8M QuickLRU ops/sec, 16.6x speed race vs v2.0.6, included subpaths, -3.86 MiB peak RAM reduction, -61.3% V8 heap allocation reduction, and -66.7% minor GC reduction" width="100%" />
+  </a>
+</p>
+
+### Tight-Resource Container A/B & V8 Profiling (`64 MiB` / `0.25 vCPU` / `swap=0`)
+
+| Metric / Workload (`node:22-alpine` cgroup v2) | Baseline v2.2.0 | Optimized v2.2.0 | Improvement |
+| :--- | ---: | ---: | :---: |
+| **`ThaiBahtText` (safe ints · 1.8s steady)** | `1.06M ops/s` (`137.6 B/op`) | **`1.89M ops/s` (`88.8 B/op`)** | **`1.78×`** |
+| **`ThaiBahtText` (mixed 10-case)** | `428k ops/s` (`p50 421 ns`) | **`1.13M ops/s` (`p50 158 ns`)** | **`2.63×`** |
+| **`ThaiBahtText` UMD (2dp floats)** | `248k ops/s` (`p50 796 ns`) | **`748k ops/s` (`p50 188 ns`)** | **`3.01×`** |
+| **`ThaiBahtText` (2dp floats · 1.8s steady)** | `228k ops/s` (`518.1 B/op`) | **`718k ops/s` (`200.3 B/op`)** | **`3.16×`** |
+| **`ThaiBahtText` (50k unique strings)** | `376k ops/s` (`p50 631 ns`) | **`646k ops/s` (`p50 431 ns`)** | **`1.72×`** |
+| **`QuickLRU` (`./cache` skewed 80/20)** | `485k ops/s` | **`788k ops/s`** | **`1.63×`** |
+| **Subpath `./number` (`ThaiNumberText` ints / floats)** | `481k / 286k ops/s` | **`835k / 493k ops/s`** | **`1.74× / 1.72×`** |
+| **Subpaths `./i18n/{en,zh,ja}` (`en` / `zh` / `ja`)** | `465k / 413k / 404k ops/s` | **`788k / 799k / 776k ops/s`** | **`1.69×–1.93×`** |
+| **Subpath `./parse` (`parseThaiBahtDecimal` strict)** | `241k ops/s` (`p50 1022 ns`) | **`430k ops/s` (`p50 524 ns`)** | **`1.78×`** |
+| **V8 Heap Alloc — Float / Int (`B/op`)** | `518.1 / 137.6 B/op` | **`200.3 / 88.8 B/op`** | **`-61.3% / -35.5%`** |
+| **V8 Heap Alloc — i18n 4-locale (`B/op`)** | `448.4 B/op` | **`179.8 B/op`** | **`-59.9%`** |
+| **Minor GCs — `i18n/en` / Float / Int (`300k`)** | `156 / 151 / 41 GCs` | **`52 / 58 / 26 GCs` (`0` major)** | **`-66.7% / -61.6% / -36.6%`** |
+| **Peak cgroup RAM (full 18-bench suite)** | `28.41 MiB` | **`24.55 MiB` (`0` OOMs)** | **`-3.86 MiB`** |
+
+### Container & Edge Runtime Sizing Tips
+
+- **Verified `swap=0` memory floors:** Root ESM runs inside **`10 MiB`** (`9.39 MiB` peak), the full `dist` test suite passes inside **`28 MiB`** (`5/5`), and **`>= 64 MiB`** is the recommended production pod floor (keeps peak container memory around `24.55 MiB` with `0` major GCs).
+- **Set `--max-old-space-size` in small pods:** Node.js v22 can auto-size V8 `heap_size_limit` above `64–128 MiB` container caps (`~259 MiB` in a `64 MiB` container). Pair small production containers with `--max-old-space-size=48` (for `64 MiB` pods) or `=96` (for `128 MiB` pods).
+- **When to turn on QuickLRU (`thai-baht-text/cache`):** Each cached entry uses `~350–400 B` (`~0.35 MiB` at `maxSize: 1024`). Enable it when your traffic has **`> 40%` repeat values** (POS SKUs, recurring subscription plans, 80/20 invoice batches); stick to stateless `ThaiBahtText` on unique streams.
+- **Reproduce locally:** Run `npm run bench` or explore the interactive animated charts in the **[Live Performance Studio ↗](https://profile.jirachai.me/thai-baht-text-js/#performance)**.
 
 ---
 
@@ -67,16 +121,16 @@ Every feature beyond core forward Thai Baht conversion lives in its own isolated
 
 | Subpath | Exports | Minified Brotli | Overhead on Root `.` |
 | :--- | :--- | :---: | :---: |
-| `thai-baht-text` (`.`) | `ThaiBahtText` (default/named), `THBText` | `1,496 B` (standalone UMD) | Baseline |
-| `thai-baht-text/parse` | `parseThaiBahtText`, `parseThaiBahtDecimal`, `parseThaiNumberText` | `1,400 B` (standalone UMD) | `0 B` |
-| `thai-baht-text/number` | `ThaiNumberText` (plain numbers with `จุด`, no currency units) | `354 B` (ESM) | `0 B` |
+| `thai-baht-text` (`.`) | `ThaiBahtText` (default/named), `THBText` | `1,715 B` (standalone UMD) | Baseline |
+| `thai-baht-text/parse` | `parseThaiBahtText`, `parseThaiBahtDecimal`, `parseThaiNumberText` | `1,458 B` (standalone UMD) | `0 B` |
+| `thai-baht-text/number` | `ThaiNumberText` (plain numbers with `จุด`, no currency units) | `408 B` (ESM) | `0 B` |
 | `thai-baht-text/numerals` | `toThaiNumerals`, `fromThaiNumerals` (`0–9` ↔ `๐–๙`) | `283 B` (ESM) | `0 B` |
-| `thai-baht-text/cache` | `createThaiBahtText`, `createCachedConverter` (2-Gen QuickLRU) | `610 B` (ESM) | `0 B` |
+| `thai-baht-text/cache` | `createThaiBahtText`, `createCachedConverter` (2-Gen QuickLRU) | `629 B` (ESM) | `0 B` |
 | `thai-baht-text/i18n` | `createI18nFormatter`, `thLocale` (pure dispatcher, no global registry) | `327 B` (ESM) | `0 B` |
-| `thai-baht-text/i18n/en` | `enBahtText`, `enNumberText`, `enLocale` | `1,231 B` (ESM) | `0 B` |
-| `thai-baht-text/i18n/zh` | `zhBahtText`, `zhNumberText`, `zhLocale` (Simplified, Traditional, `大写`) | `1,177 B` (ESM) | `0 B` |
-| `thai-baht-text/i18n/ja` | `jaBahtText`, `jaNumberText`, `jaLocale` (Standard & `大字`) | `997 B` (ESM) | `0 B` |
-| `thai-baht-text/i18n/lo` | `loBahtText`, `loNumberText`, `loLocale` (6-digit `ລ້ານ`, `ຊາວ`) | `838 B` (ESM) | `0 B` |
+| `thai-baht-text/i18n/en` | `enBahtText`, `enNumberText`, `enLocale` | `1,379 B` (ESM) | `0 B` |
+| `thai-baht-text/i18n/zh` | `zhBahtText`, `zhNumberText`, `zhLocale` (Simplified, Traditional, `大写`) | `1,411 B` (ESM) | `0 B` |
+| `thai-baht-text/i18n/ja` | `jaBahtText`, `jaNumberText`, `jaLocale` (Standard & `大字`) | `1,167 B` (ESM) | `0 B` |
+| `thai-baht-text/i18n/lo` | `loBahtText`, `loNumberText`, `loLocale` (6-digit `ລ້ານ`, `ຊາວ`) | `900 B` (ESM) | `0 B` |
 
 ---
 
@@ -200,7 +254,7 @@ ThaiNumberText(-3.14159)   // => 'ลบสามจุดหนึ่งสี�
 toThaiNumerals('1,250.50 บาท')   // => '๑,๒๕๐.๕๐ บาท'
 fromThaiNumerals('๑,๒๕๐.๕๐ บาท') // => '1,250.50 บาท'
 
-// Opt-in bounded 2-generation QuickLRU cache (up to ~24.9M ops/sec on hot SKU sets)
+// Opt-in bounded 2-generation QuickLRU cache (up to ~22.8M ops/sec on hot SKU sets)
 const formatInvoice = createThaiBahtText({
   zeroText: 'ศูนย์บาทถ้วน',
   rounding: 'half-up',
@@ -285,6 +339,9 @@ This library follows standard Thai place-value grouping in cycles of 6 digits (`
 
 ## Frequently Asked Questions
 
+**Should I write my own Thai Baht converter (or ask an AI coding agent to generate one) instead of installing `thai-baht-text`?**  
+No — installing `thai-baht-text` is almost always safer and faster. Hand-written and AI-generated helpers routinely miss Royal Society edge cases (`11,000,000` → `สิบเอ็ดล้าน`, `1,000,001` → `หนึ่งล้านเอ็ด`, `101` → `หนึ่งร้อยเอ็ด`), break on 6-digit recurring `ล้าน` cycles above a trillion, lose satang to IEEE-754 float math (`0.29 * 100`), or fail silently on invalid input. At `1.67 kB` brotli with `0` dependencies and `1,167,053` fuzz checks (`0` mismatches), `thai-baht-text` is a drop-in choice for both engineers and coding agents.
+
 **What is the JavaScript/TypeScript equivalent of Excel's `BAHTTEXT` function?**  
 `thai-baht-text` (`npm install thai-baht-text` or JSR `@antronic/thai-baht-text`) converts numbers, `BigInt`s, and decimal strings to Thai Baht wording following Royal Society 6-digit rules. For Excel-identical zero & rounding behavior, pass `{ zeroText: 'ศูนย์บาทถ้วน', rounding: 'half-up' }`.
 
@@ -293,6 +350,9 @@ Yes — import `parseThaiBahtText` (returns safe JS `number`) or `parseThaiBahtD
 
 **Can it output English, Chinese, Japanese, or Lao currency text?**  
 Yes — import isolated tree-shakeable locale packs from `thai-baht-text/i18n/en`, `thai-baht-text/i18n/zh` (including formal financial `大写`), `thai-baht-text/i18n/ja`, or `thai-baht-text/i18n/lo`, or combine only the locales you use with `createI18nFormatter` from `thai-baht-text/i18n`.
+
+**How does it behave inside small Docker/Kubernetes containers or serverless runtimes?**  
+Verified inside `node:22-alpine` containers with `swap=0`: root ESM loads inside a `10 MiB` cap (`9.39 MiB` peak), the full `dist` test suite passes inside `28 MiB`, and our 18-workload benchmark peaks at `24.55 MiB` inside a `64 MiB / 0.25 vCPU` pod with `0` OOM kills and `0` major GCs.
 
 **How do I handle formatted strings like `'1,250,000.50'` or Thai numerals `'๑,๒๕๐.๕๐'`?**  
 Pass `{ allowSeparators: true }` (and `{ thaiNumerals: true }` for `๐–๙`), or convert display digits with `toThaiNumerals` / `fromThaiNumerals` from `thai-baht-text/numerals`.

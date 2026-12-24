@@ -1,0 +1,346 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 636" width="960" height="636" role="img" aria-labelledby="title desc">
+  <title id="title">thai-baht-text v2.2.0 — Throughput Benchmarks &amp; 64 MiB Container Profiling</title>
+  <desc id="desc">Empirically verified performance benchmarks on Node v24.22.3 (ThaiBahtText stateless up to 9.97M ops/sec safe integers, 7.08M ops/sec 2dp floats, 5.42M ops/sec mixed 10-case = 16.6x faster than v2.0.6 at 0.09s vs 1.53s for 500k calls, plus opt-in QuickLRU at 22.8M/s hot and 6.22M/s 80/20 skewed) and rootless Podman node:22-alpine 64 MiB / 0.25 vCPU swap=0 container profiling showing -3.86 MiB peak RAM reduction (28.41 to 24.55 MiB, 0 OOM, 0 major GCs), -61.3% float and -59.9% i18n V8 heap allocation reductions, and -66.7% / -61.6% minor GC reductions.</desc>
+  <defs>
+    <linearGradient id="canvasBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#151410"/>
+      <stop offset="100%" stop-color="#0e0e0b"/>
+    </linearGradient>
+    <linearGradient id="brandRule" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f5c400"/>
+      <stop offset="48%" stop-color="#eab308"/>
+      <stop offset="100%" stop-color="#2dd4bf"/>
+    </linearGradient>
+    <radialGradient id="glowGold" cx="15%" cy="6%" r="36%">
+      <stop offset="0%" stop-color="#f5c400" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#f5c400" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowTeal" cx="86%" cy="6%" r="34%">
+      <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#d9a404"/>
+      <stop offset="100%" stop-color="#f5c400"/>
+    </linearGradient>
+    <linearGradient id="tealGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#149689"/>
+      <stop offset="100%" stop-color="#2dd4bf"/>
+    </linearGradient>
+    <linearGradient id="sheenGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-4%" y="-5%" width="108%" height="114%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#000000" flood-opacity="0.34"/>
+    </filter>
+    <clipPath id="canvasClip">
+      <rect x="1" y="1" width="958" height="634" rx="18"/>
+    </clipPath>
+    <clipPath id="leftCardClip">
+      <rect x="28" y="166" width="442" height="420" rx="14"/>
+    </clipPath>
+    <clipPath id="rightCardClip">
+      <rect x="490" y="166" width="442" height="420" rx="14"/>
+    </clipPath>
+    <clipPath id="barsClipLeft">
+      <rect x="50" y="255" width="397" height="10" rx="5"/>
+      <rect x="50" y="299" width="282" height="10" rx="5"/>
+      <rect x="50" y="343" width="216" height="10" rx="5"/>
+      <rect x="110" y="524" width="16" height="12" rx="6"/>
+    </clipPath>
+    <clipPath id="barsClipRight">
+      <rect x="512" y="267" width="153" height="24" rx="6"/>
+      <rect x="512" y="402" width="153" height="9" rx="4.5"/>
+      <rect x="512" y="442" width="138" height="9" rx="4.5"/>
+      <rect x="512" y="513" width="129" height="9" rx="4.5"/>
+      <rect x="512" y="553" width="144" height="9" rx="4.5"/>
+    </clipPath>
+    <style>
+      .f-sans {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'IBM Plex Sans Thai', 'Noto Sans Thai', system-ui, sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      .f-mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-variant-numeric: tabular-nums;
+      }
+      .sheen-l {
+        animation: sheenLeft 7.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      }
+      .sheen-r {
+        animation: sheenRight 7.5s cubic-bezier(0.22, 1, 0.36, 1) 1.1s infinite;
+      }
+      @keyframes sheenLeft {
+        0%, 16% { transform: translateX(-110px); }
+        46%, 100% { transform: translateX(520px); }
+      }
+      @keyframes sheenRight {
+        0%, 16% { transform: translateX(360px); }
+        46%, 100% { transform: translateX(980px); }
+      }
+      .pulse-halo {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: haloPulse 3.2s ease-in-out infinite;
+      }
+      @keyframes haloPulse {
+        0%, 100% { opacity: 0.22; transform: scale(1); }
+        50% { opacity: 0.48; transform: scale(1.24); }
+      }
+      .finish-glow {
+        animation: tickGlow 3.2s ease-in-out infinite;
+      }
+      @keyframes tickGlow {
+        0%, 100% { opacity: 0.72; }
+        50% { opacity: 1; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .sheen-l, .sheen-r { display: none !important; }
+        .pulse-halo { animation: none !important; transform: none !important; opacity: 0.3 !important; }
+        .finish-glow { animation: none !important; opacity: 1 !important; }
+      }
+    </style>
+  </defs>
+
+  <!-- ==================== INK OBSIDIAN CANVAS ==================== -->
+  <rect x="1" y="1" width="958" height="634" rx="18" fill="url(#canvasBg)" stroke="#2c2a22" stroke-width="1.25"/>
+  <g clip-path="url(#canvasClip)">
+    <rect x="0" y="0" width="960" height="636" fill="url(#glowGold)"/>
+    <rect x="0" y="0" width="960" height="636" fill="url(#glowTeal)"/>
+    <rect x="0" y="0" width="960" height="3.5" fill="url(#brandRule)"/>
+  </g>
+
+  <!-- ==================== ZONE A: SLEEK OBSIDIAN HEADER ==================== -->
+  <text x="28" y="35" class="f-sans" font-size="19" font-weight="800" fill="#f4f1e8">
+    Throughput &amp; Container Profiling <tspan fill="#f5c400" font-weight="700">· v2.2.0</tspan>
+  </text>
+  <text x="28" y="56" class="f-sans" font-size="12" fill="#a6a091">
+    Node v24.22.3 (500k calls · checksum OK) · Podman node:22-alpine (64 MiB · 0.25 vCPU · swap=0)
+  </text>
+
+  <!-- Verified Correctness Pill -->
+  <rect x="682" y="18" width="250" height="28" rx="14" fill="#1a1914" stroke="#f5c400" stroke-opacity="0.32" stroke-width="1"/>
+  <circle cx="700" cy="32" r="5.5" fill="#2dd4bf" class="pulse-halo"/>
+  <circle cx="700" cy="32" r="3.2" fill="#2dd4bf"/>
+  <text x="713" y="36" class="f-mono" font-size="11.5" font-weight="600" fill="#ece7d9">
+    1.17M fuzz checks · 0 errors
+  </text>
+
+  <line x1="28" y1="70" x2="932" y2="70" stroke="#26241d" stroke-width="1"/>
+
+  <!-- ==================== ZONE B: 4-COLUMN HERO KPI STRIP ==================== -->
+  <rect x="28" y="82" width="904" height="70" rx="12" fill="#181712" stroke="#2a2821" stroke-width="1"/>
+  <line x1="254" y1="96" x2="254" y2="138" stroke="#2c2a22" stroke-width="1"/>
+  <line x1="480" y1="96" x2="480" y2="138" stroke="#2c2a22" stroke-width="1"/>
+  <line x1="706" y1="96" x2="706" y2="138" stroke="#2c2a22" stroke-width="1"/>
+
+  <!-- KPI 1 -->
+  <text x="48" y="117" class="f-mono" font-size="28" font-weight="800" fill="#f5c400">9.97M<tspan font-size="13" font-weight="600" fill="#c9ab38"> ops/s</tspan></text>
+  <text x="48" y="139" class="f-sans" font-size="12" font-weight="500" fill="#a6a091">Stateless core · 22.8M QuickLRU</text>
+
+  <!-- KPI 2 -->
+  <text x="274" y="117" class="f-mono" font-size="28" font-weight="800" fill="#f5c400">16.6×<tspan font-size="13" font-weight="600" fill="#c9ab38"> faster</tspan></text>
+  <text x="274" y="139" class="f-sans" font-size="12" font-weight="500" fill="#a6a091">vs v2.0.6 · 1.53s → 0.09s</text>
+
+  <!-- KPI 3 -->
+  <text x="500" y="117" class="f-mono" font-size="28" font-weight="800" fill="#2dd4bf">-61.3%<tspan font-size="13" font-weight="600" fill="#5eead4"> heap</tspan></text>
+  <text x="500" y="139" class="f-sans" font-size="12" font-weight="500" fill="#a6a091">Float B/op · -66.7% minor GCs</text>
+
+  <!-- KPI 4 -->
+  <text x="726" y="117" class="f-mono" font-size="28" font-weight="800" fill="#2dd4bf">24.55<tspan font-size="13" font-weight="600" fill="#5eead4"> MiB</tspan></text>
+  <text x="726" y="139" class="f-sans" font-size="12" font-weight="500" fill="#a6a091">Peak RAM (-3.86) · 0 OOM</text>
+
+  <!-- ==================== ZONE C — LEFT CARD: CORE THROUGHPUT ==================== -->
+  <g filter="url(#cardShadow)">
+    <rect x="28" y="166" width="442" height="420" rx="14" fill="#181713" stroke="#2c2a22" stroke-width="1.15"/>
+  </g>
+  <g clip-path="url(#leftCardClip)">
+    <rect x="28" y="166" width="442" height="3" fill="#f5c400"/>
+  </g>
+
+  <text x="50" y="195" class="f-mono" font-size="11.5" font-weight="700" fill="#f5c400" letter-spacing="0.7">01 · CORE THROUGHPUT</text>
+  <rect x="330" y="179" width="118" height="24" rx="12" fill="#252010" stroke="#f5c400" stroke-opacity="0.34" stroke-width="1"/>
+  <text x="389" y="195" text-anchor="middle" class="f-mono" font-size="11.5" font-weight="700" fill="#f5c400">Node v24.22.3</text>
+  <text x="50" y="216" class="f-sans" font-size="12" fill="#a6a091">ThaiBahtText stateless · higher is faster · checksum OK</text>
+
+  <!-- Bar 1: Safe integers -->
+  <text x="50" y="247" class="f-sans" font-size="12.5" font-weight="600" fill="#f4f1e8">Safe integers</text>
+  <text x="448" y="247" text-anchor="end" class="f-mono" font-size="12.5" font-weight="700" fill="#f5c400">9.97M ops/s</text>
+  <rect x="50" y="255" width="398" height="10" rx="5" fill="#25231c"/>
+  <rect x="50" y="255" width="397" height="10" rx="5" fill="url(#goldGrad)"/>
+
+  <!-- Bar 2: 2dp floats -->
+  <text x="50" y="291" class="f-sans" font-size="12.5" font-weight="600" fill="#f4f1e8">2dp floats (exact &lt; 4e13)</text>
+  <text x="448" y="291" text-anchor="end" class="f-mono" font-size="12.5" font-weight="700" fill="#f5c400">7.08M ops/s</text>
+  <rect x="50" y="299" width="398" height="10" rx="5" fill="#25231c"/>
+  <rect x="50" y="299" width="282" height="10" rx="5" fill="url(#goldGrad)"/>
+
+  <!-- Bar 3: Mixed 10-case -->
+  <text x="50" y="335" class="f-sans" font-size="12.5" font-weight="600" fill="#f4f1e8">Mixed 10-case (BigInt + str)</text>
+  <text x="448" y="335" text-anchor="end" class="f-mono" font-size="12.5" font-weight="700" fill="#f5c400">5.42M ops/s</text>
+  <rect x="50" y="343" width="398" height="10" rx="5" fill="#25231c"/>
+  <rect x="50" y="343" width="216" height="10" rx="5" fill="url(#goldGrad)"/>
+
+  <!-- Bar 4: Legacy v2.0.6 -->
+  <text x="50" y="379" class="f-sans" font-size="12.5" font-weight="500" fill="#9a9485">v2.0.6 legacy (same mixed)</text>
+  <text x="448" y="379" text-anchor="end" class="f-mono" font-size="12.5" font-weight="500" fill="#9a9485">0.33M ops/s</text>
+  <rect x="50" y="387" width="398" height="10" rx="5" fill="#25231c"/>
+  <rect x="50" y="387" width="13" height="10" rx="5" fill="#645f55"/>
+
+  <line x1="50" y1="415" x2="448" y2="415" stroke="#2a2820" stroke-width="1"/>
+
+  <!-- Opt-in QuickLRU Dedicated Callout Strip -->
+  <rect x="50" y="429" width="398" height="40" rx="9" fill="#1e1d17" stroke="#2dd4bf" stroke-opacity="0.26" stroke-width="1"/>
+  <rect x="50" y="438" width="3" height="22" rx="1.5" fill="#2dd4bf"/>
+  <text x="64" y="453" class="f-sans" font-size="12" font-weight="600" fill="#f4f1e8">
+    Opt-in QuickLRU <tspan class="f-mono" font-size="11.5" font-weight="500" fill="#a6a091">(./cache)</tspan>
+  </text>
+  <text x="436" y="453" text-anchor="end" class="f-sans" font-size="12" fill="#a6a091">
+    <tspan class="f-mono" font-weight="700" fill="#5eead4">22.8M/s</tspan> hot · <tspan class="f-mono" font-weight="700" fill="#5eead4">6.22M/s</tspan> 80/20
+  </text>
+
+  <line x1="50" y1="485" x2="448" y2="485" stroke="#2a2820" stroke-width="1"/>
+
+  <!-- 500k Mixed Batch Elapsed Time -->
+  <text x="50" y="507" class="f-sans" font-size="12.5" font-weight="700" fill="#f4f1e8">
+    500k Mixed Time <tspan fill="#a6a091" font-weight="400" font-size="11.5">· lower is faster</tspan>
+  </text>
+  <rect x="342" y="492" width="106" height="22" rx="11" fill="#252010" stroke="#f5c400" stroke-opacity="0.38" stroke-width="1"/>
+  <text x="395" y="507" text-anchor="middle" class="f-mono" font-size="11.5" font-weight="700" fill="#f5c400">16.6× faster</text>
+
+  <!-- v2.2.0 -->
+  <text x="50" y="535" class="f-mono" font-size="12" font-weight="700" fill="#f5c400">v2.2.0</text>
+  <rect x="110" y="524" width="270" height="12" rx="6" fill="#25231c"/>
+  <rect x="110" y="524" width="16" height="12" rx="6" fill="url(#goldGrad)"/>
+  <line x1="126" y1="522" x2="126" y2="538" stroke="#f5c400" stroke-width="1.4" stroke-linecap="round" class="finish-glow"/>
+  <text x="448" y="535" text-anchor="end" class="f-mono" font-size="12.5" font-weight="700" fill="#f5c400">0.09s ✓</text>
+
+  <!-- v2.0.6 -->
+  <text x="50" y="561" class="f-mono" font-size="12" font-weight="500" fill="#9a9485">v2.0.6</text>
+  <rect x="110" y="550" width="270" height="12" rx="6" fill="#5e5a50"/>
+  <text x="448" y="561" text-anchor="end" class="f-mono" font-size="12.5" font-weight="500" fill="#9a9485">1.53s</text>
+
+  <g clip-path="url(#barsClipLeft)">
+    <rect x="0" y="240" width="110" height="315" fill="url(#sheenGrad)" class="sheen-l"/>
+  </g>
+
+  <!-- ==================== ZONE C — RIGHT CARD: CONTAINER & V8 PROFILING ==================== -->
+  <g filter="url(#cardShadow)">
+    <rect x="490" y="166" width="442" height="420" rx="14" fill="#181713" stroke="#2c2a22" stroke-width="1.15"/>
+  </g>
+  <g clip-path="url(#rightCardClip)">
+    <rect x="490" y="166" width="442" height="3" fill="#2dd4bf"/>
+  </g>
+
+  <text x="512" y="195" class="f-mono" font-size="11.5" font-weight="700" fill="#2dd4bf" letter-spacing="0.7">02 · CONTAINER &amp; V8 PROFILING</text>
+  <rect x="758" y="179" width="152" height="24" rx="12" fill="#0f2522" stroke="#2dd4bf" stroke-opacity="0.36" stroke-width="1"/>
+  <text x="834" y="195" text-anchor="middle" class="f-mono" font-size="11.5" font-weight="700" fill="#5eead4">64 MiB · 0.25 vCPU</text>
+  <text x="512" y="215" class="f-sans" font-size="12" fill="#a6a091">Podman node:22-alpine · swap=0 · read-only · offline</text>
+
+  <!-- Explicit Baseline Legend -->
+  <rect x="512" y="225" width="12" height="7" rx="3.5" fill="#645f55"/>
+  <text x="530" y="233" class="f-sans" font-size="11.5" fill="#a6a091">Pre-opt v2.2.0</text>
+  <rect x="634" y="225" width="12" height="7" rx="3.5" fill="#2dd4bf"/>
+  <text x="652" y="233" class="f-sans" font-size="11.5" font-weight="600" fill="#5eead4">Tuned v2.2.0 (lower is better)</text>
+
+  <!-- Block A: Cgroup v2 Peak RAM -->
+  <text x="512" y="257" class="f-sans" font-size="12.5" font-weight="700" fill="#f4f1e8">Cgroup v2 Peak RAM</text>
+  <text x="824" y="257" text-anchor="end" class="f-mono" font-size="12" fill="#a6a091">28.41 → <tspan fill="#5eead4" font-weight="700">24.55 MiB</tspan></text>
+  <rect x="832" y="243" width="78" height="19" rx="9.5" fill="#0f2522" stroke="#2dd4bf" stroke-opacity="0.4" stroke-width="1"/>
+  <text x="871" y="256.5" text-anchor="middle" class="f-mono" font-size="11.5" font-weight="700" fill="#5eead4">-3.86 MiB</text>
+
+  <!-- 64 MiB Precision Memory Ruler -->
+  <rect x="512" y="267" width="398" height="24" rx="6" fill="#25231c" stroke="#343228" stroke-width="1"/>
+  <rect x="512" y="267" width="177" height="24" rx="6" fill="#645f55" fill-opacity="0.52"/>
+  <rect x="512" y="267" width="153" height="24" rx="6" fill="url(#tealGrad)"/>
+  <text x="657" y="283" text-anchor="end" class="f-mono" font-size="11.5" font-weight="800" fill="#081816">24.55 MiB</text>
+  <text x="900" y="283" text-anchor="end" class="f-mono" font-size="11.5" fill="#9a9485">64 MiB cap</text>
+
+  <line x1="612" y1="291" x2="612" y2="295" stroke="#423f35" stroke-width="1"/>
+  <line x1="711" y1="291" x2="711" y2="295" stroke="#423f35" stroke-width="1"/>
+  <line x1="811" y1="291" x2="811" y2="295" stroke="#423f35" stroke-width="1"/>
+  <line x1="574" y1="265" x2="574" y2="294" stroke="#f5c400" stroke-opacity="0.88" stroke-width="1.5"/>
+  <line x1="689" y1="265" x2="689" y2="294" stroke="#bcb6a6" stroke-width="1.5"/>
+
+  <text x="512" y="308" class="f-mono" font-size="11.5" fill="#9a9485">0</text>
+  <text x="574" y="308" text-anchor="middle" class="f-mono" font-size="11.5" font-weight="600" fill="#f5c400">10 MiB ESM</text>
+  <text x="689" y="308" text-anchor="middle" class="f-mono" font-size="11.5" fill="#bcb6a6">28.4 MiB base</text>
+  <text x="910" y="308" text-anchor="end" class="f-mono" font-size="11.5" fill="#9a9485">64 MiB</text>
+
+  <!-- Compact Verification & Container Speedup Summary Strip -->
+  <rect x="512" y="317" width="398" height="26" rx="7" fill="#1e1d17" stroke="#2f2d24" stroke-width="1"/>
+  <text x="711" y="334" text-anchor="middle" class="f-sans" font-size="11.5" fill="#d7d2c2">
+    <tspan class="f-mono" fill="#f5c400" font-weight="600">10 MiB</tspan> ESM (9.39) · <tspan class="f-mono" fill="#5eead4" font-weight="700">0 OOM · 0 Major GC</tspan> · A/B <tspan class="f-mono" fill="#f4f1e8" font-weight="600">1.72×–3.16×</tspan>
+  </text>
+
+  <line x1="512" y1="354" x2="910" y2="354" stroke="#2a2820" stroke-width="1"/>
+
+  <!-- Block B: V8 Heap Allocation -->
+  <text x="512" y="371" class="f-sans" font-size="12.5" font-weight="700" fill="#f4f1e8">
+    V8 Heap Allocation <tspan fill="#a6a091" font-weight="400" font-size="11.5">· B/op (HeapProfiler)</tspan>
+  </text>
+
+  <!-- Float 2dp: 518.1 -> 200.3 B -->
+  <text x="512" y="392" class="f-sans" font-size="12" font-weight="600" fill="#f4f1e8">2dp floats</text>
+  <text x="838" y="392" text-anchor="end" class="f-mono" font-size="12" fill="#a6a091">518.1 → <tspan fill="#5eead4" font-weight="700">200.3 B</tspan></text>
+  <rect x="846" y="378" width="64" height="18" rx="9" fill="#0f2522"/>
+  <text x="878" y="391" text-anchor="middle" class="f-mono" font-size="11.5" font-weight="700" fill="#5eead4">-61.3%</text>
+  <rect x="512" y="402" width="398" height="9" rx="4.5" fill="#25231c"/>
+  <rect x="512" y="402" width="397" height="9" rx="4.5" fill="#645f55"/>
+  <line x1="909" y1="400" x2="909" y2="413" stroke="#a6a091" stroke-width="1.2" stroke-linecap="round"/>
+  <rect x="512" y="402" width="153" height="9" rx="4.5" fill="url(#tealGrad)"/>
+
+  <!-- i18n 4-locale: 448.4 -> 179.8 B -->
+  <text x="512" y="432" class="f-sans" font-size="12" font-weight="600" fill="#f4f1e8">i18n (4-locale)</text>
+  <text x="838" y="432" text-anchor="end" class="f-mono" font-size="12" fill="#a6a091">448.4 → <tspan fill="#5eead4" font-weight="700">179.8 B</tspan></text>
+  <rect x="846" y="418" width="64" height="18" rx="9" fill="#0f2522"/>
+  <text x="878" y="431" text-anchor="middle" class="f-mono" font-size="11.5" font-weight="700" fill="#5eead4">-59.9%</text>
+  <rect x="512" y="442" width="398" height="9" rx="4.5" fill="#25231c"/>
+  <rect x="512" y="442" width="343" height="9" rx="4.5" fill="#645f55"/>
+  <line x1="855" y1="440" x2="855" y2="453" stroke="#a6a091" stroke-width="1.2" stroke-linecap="round"/>
+  <rect x="512" y="442" width="138" height="9" rx="4.5" fill="url(#tealGrad)"/>
+
+  <line x1="512" y1="465" x2="910" y2="465" stroke="#2a2820" stroke-width="1"/>
+
+  <!-- Block C: Minor GCs -->
+  <text x="512" y="482" class="f-sans" font-size="12.5" font-weight="700" fill="#f4f1e8">
+    Minor GCs <tspan fill="#a6a091" font-weight="400" font-size="11.5">· 300k ops, 64 MiB container</tspan>
+  </text>
+
+  <!-- i18n/en: 156 -> 52 GCs -->
+  <text x="512" y="503" class="f-sans" font-size="12" font-weight="600" fill="#f4f1e8">i18n/en</text>
+  <text x="838" y="503" text-anchor="end" class="f-mono" font-size="12" fill="#a6a091">156 → <tspan fill="#5eead4" font-weight="700">52 GCs</tspan></text>
+  <rect x="846" y="489" width="64" height="18" rx="9" fill="#0f2522"/>
+  <text x="878" y="502" text-anchor="middle" class="f-mono" font-size="11.5" font-weight="700" fill="#5eead4">-66.7%</text>
+  <rect x="512" y="513" width="398" height="9" rx="4.5" fill="#25231c"/>
+  <rect x="512" y="513" width="388" height="9" rx="4.5" fill="#645f55"/>
+  <line x1="900" y1="511" x2="900" y2="524" stroke="#a6a091" stroke-width="1.2" stroke-linecap="round"/>
+  <rect x="512" y="513" width="129" height="9" rx="4.5" fill="url(#tealGrad)"/>
+
+  <!-- Float 2dp: 151 -> 58 GCs -->
+  <text x="512" y="543" class="f-sans" font-size="12" font-weight="600" fill="#f4f1e8">2dp floats</text>
+  <text x="838" y="543" text-anchor="end" class="f-mono" font-size="12" fill="#a6a091">151 → <tspan fill="#5eead4" font-weight="700">58 GCs</tspan></text>
+  <rect x="846" y="529" width="64" height="18" rx="9" fill="#0f2522"/>
+  <text x="878" y="542" text-anchor="middle" class="f-mono" font-size="11.5" font-weight="700" fill="#5eead4">-61.6%</text>
+  <rect x="512" y="553" width="398" height="9" rx="4.5" fill="#25231c"/>
+  <rect x="512" y="553" width="376" height="9" rx="4.5" fill="#645f55"/>
+  <line x1="888" y1="551" x2="888" y2="564" stroke="#a6a091" stroke-width="1.2" stroke-linecap="round"/>
+  <rect x="512" y="553" width="144" height="9" rx="4.5" fill="url(#tealGrad)"/>
+
+  <g clip-path="url(#barsClipRight)">
+    <rect x="0" y="255" width="110" height="320" fill="url(#sheenGrad)" class="sheen-r"/>
+  </g>
+
+  <!-- ==================== ZONE D: MINIMAL TRUST FOOTER ==================== -->
+  <line x1="28" y1="600" x2="932" y2="600" stroke="#26241d" stroke-width="1"/>
+  <rect x="28" y="608" width="76" height="20" rx="5" fill="#252010" stroke="#f5c400" stroke-opacity="0.4" stroke-width="1"/>
+  <text x="66" y="622" text-anchor="middle" class="f-mono" font-size="11.5" font-weight="700" fill="#f5c400">VERIFIED</text>
+  <text x="116" y="622" class="f-sans" font-size="12" font-weight="500" fill="#b8b2a2">
+    1.67 kB brotli core · 0 runtime deps · 10 modular subpaths (0 B on root)
+  </text>
+  <text x="932" y="622" text-anchor="end" class="f-mono" font-size="12" font-weight="600" fill="#f5c400">
+    npm run bench
+  </text>
+</svg>

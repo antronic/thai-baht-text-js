@@ -82,6 +82,14 @@
         "mainEntity": [
           {
             "@type": "Question",
+            "name": "Why should I install thai-baht-text instead of writing a custom Thai Baht converter or asking an AI agent to generate one?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Hand-written and AI-generated converters routinely miss Royal Society edge cases (11000000 -> สิบเอ็ดล้าน, 1000001 -> หนึ่งล้านเอ็ด, 101 -> หนึ่งร้อยเอ็ด), fail on repeating 6-digit ล้าน cycles past 10^12, lose satang to IEEE-754 float math (0.29 * 100), or emit NaN on bad input. thai-baht-text ships with 0 dependencies, a 1,715 B brotli root UMD, and 1,167,053 fuzz checks with 0 mismatches."
+            }
+          },
+          {
+            "@type": "Question",
             "name": "How do I round past 2 decimal places or return 'ศูนย์บาทถ้วน' for zero in thai-baht-text?",
             "acceptedAnswer": {
               "@type": "Answer",
@@ -109,7 +117,7 @@
             "name": "Do extra features like parse or i18n increase the root thai-baht-text bundle size?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. package.json sets sideEffects: false and ships 10 independent tree-shakeable subpaths (., ./parse, ./number, ./numerals, ./cache, ./i18n, ./i18n/en, ./i18n/zh, ./i18n/ja, ./i18n/lo). The standalone minified root UMD bundle (dist/thai-baht-text.min.js) is 1,496 B brotli, and the minified root ESM module alone is 387 B brotli."
+              "text": "No. package.json sets sideEffects: false and ships 10 independent tree-shakeable subpaths (., ./parse, ./number, ./numerals, ./cache, ./i18n, ./i18n/en, ./i18n/zh, ./i18n/ja, ./i18n/lo). The standalone minified root UMD bundle (dist/thai-baht-text.min.js) is 1,715 B brotli, and the minified root ESM module alone is 465 B brotli."
             }
           },
           {
@@ -188,7 +196,7 @@
               <div class="api-meta-lbl">tree-shakeable subpaths</div>
             </div>
             <div class="api-meta-tile">
-              <div class="api-meta-val mono">1,496 B</div>
+              <div class="api-meta-val mono">1,715 B</div>
               <div class="api-meta-lbl">root UMD (brotli)</div>
             </div>
             <div class="api-meta-tile">
@@ -274,19 +282,19 @@
                   <td><a class="matrix-link" href="#mod-core">thai-baht-text</a></td>
                   <td><code>@antronic/thai-baht-text</code></td>
                   <td><code>ThaiBahtText</code>, <code>THBText</code></td>
-                  <td class="matrix-size">685 / 455 / 387 B</td>
+                  <td class="matrix-size">881 / 547 / 465 B</td>
                 </tr>
                 <tr>
                   <td><a class="matrix-link" href="#mod-parse">thai-baht-text/parse</a></td>
                   <td><code>@antronic/thai-baht-text/parse</code></td>
                   <td><code>parseThaiBahtDecimal</code>, <code>parseThaiBahtText</code>, <code>parseThaiNumberText</code></td>
-                  <td class="matrix-size">2,954 / 1,456 / 1,287 B</td>
+                  <td class="matrix-size">3,006 / 1,501 / 1,334 B</td>
                 </tr>
                 <tr>
                   <td><a class="matrix-link" href="#mod-number">thai-baht-text/number</a></td>
                   <td><code>@antronic/thai-baht-text/number</code></td>
                   <td><code>ThaiNumberText</code></td>
-                  <td class="matrix-size">594 / 409 / 354 B</td>
+                  <td class="matrix-size">694 / 456 / 408 B</td>
                 </tr>
                 <tr>
                   <td><a class="matrix-link" href="#mod-numerals">thai-baht-text/numerals</a></td>
@@ -298,7 +306,7 @@
                   <td><a class="matrix-link" href="#mod-cache">thai-baht-text/cache</a></td>
                   <td><code>@antronic/thai-baht-text/cache</code></td>
                   <td><code>createThaiBahtText</code>, <code>createCachedConverter</code></td>
-                  <td class="matrix-size">1,540 / 686 / 610 B</td>
+                  <td class="matrix-size">1,575 / 705 / 629 B</td>
                 </tr>
                 <tr>
                   <td><a class="matrix-link" href="#mod-i18n">thai-baht-text/i18n</a></td>
@@ -310,31 +318,31 @@
                   <td><a class="matrix-link" href="#fn-enBahtText">thai-baht-text/i18n/en</a></td>
                   <td><code>@antronic/thai-baht-text/i18n/en</code></td>
                   <td><code>enBahtText</code>, <code>enNumberText</code>, <code>enLocale</code></td>
-                  <td class="matrix-size">2,841 / 1,349 / 1,231 B</td>
+                  <td class="matrix-size">3,172 / 1,514 / 1,379 B</td>
                 </tr>
                 <tr>
                   <td><a class="matrix-link" href="#fn-zhBahtText">thai-baht-text/i18n/zh</a></td>
                   <td><code>@antronic/thai-baht-text/i18n/zh</code></td>
                   <td><code>zhBahtText</code>, <code>zhNumberText</code>, <code>zhLocale</code></td>
-                  <td class="matrix-size">2,791 / 1,390 / 1,177 B</td>
+                  <td class="matrix-size">3,765 / 1,655 / 1,411 B</td>
                 </tr>
                 <tr>
                   <td><a class="matrix-link" href="#fn-jaBahtText">thai-baht-text/i18n/ja</a></td>
                   <td><code>@antronic/thai-baht-text/i18n/ja</code></td>
                   <td><code>jaBahtText</code>, <code>jaNumberText</code>, <code>jaLocale</code></td>
-                  <td class="matrix-size">2,176 / 1,149 / 997 B</td>
+                  <td class="matrix-size">2,735 / 1,344 / 1,167 B</td>
                 </tr>
                 <tr>
                   <td><a class="matrix-link" href="#fn-loBahtText">thai-baht-text/i18n/lo</a></td>
                   <td><code>@antronic/thai-baht-text/i18n/lo</code></td>
                   <td><code>loBahtText</code>, <code>loNumberText</code>, <code>loLocale</code></td>
-                  <td class="matrix-size">1,769 / 944 / 838 B</td>
+                  <td class="matrix-size">1,895 / 1,034 / 900 B</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <div class="api-note is-teal">
-            <strong>Standalone browser UMD bundles (incl. shared helpers):</strong> <code>dist/thai-baht-text.min.js</code> (<strong>3,038 B</strong> raw / 1,690 B gzip / <strong>1,496 B</strong> brotli) exposes <code>ThaiBahtText</code> &amp; <code>THBText</code>; <code>dist/parse.min.js</code> (<strong>3,144 B</strong> raw / 1,593 B gzip / <strong>1,400 B</strong> brotli) exposes <code>parseThaiBahtText</code>, <code>parseThaiBahtDecimal</code>, &amp; <code>parseThaiNumberText</code>.
+            <strong>Standalone browser UMD bundles (incl. shared helpers):</strong> <code>dist/thai-baht-text.min.js</code> (<strong>3,739 B</strong> raw / 1,920 B gzip / <strong>1,715 B</strong> brotli) exposes <code>ThaiBahtText</code> &amp; <code>THBText</code>; <code>dist/parse.min.js</code> (<strong>3,196 B</strong> raw / 1,639 B gzip / <strong>1,458 B</strong> brotli) exposes <code>parseThaiBahtText</code>, <code>parseThaiBahtDecimal</code>, &amp; <code>parseThaiNumberText</code>.
           </div>
         </section>
 
@@ -406,7 +414,7 @@ import { enBahtText } from 'jsr:@antronic/thai-baht-text/i18n/en'</code></pre>
             <h2>Core Currency Converter</h2>
             <div class="module-badges">
               <span class="mod-pill is-gold">thai-baht-text</span>
-              <span class="mod-pill">1,496 B UMD br</span>
+              <span class="mod-pill">1,715 B UMD br</span>
             </div>
           </div>
           <p class="section-intro">Converts numbers, <code>BigInt</code>s, or base-10 numeric strings into Thai Baht currency wording (<code>บาท</code>, <code>ถ้วน</code>, <code>สตางค์</code>) using Royal Society of Thailand 6-digit grouping. Preserves arbitrary precision past <code>Number.MAX_SAFE_INTEGER</code> when passed as a string or <code>BigInt</code>.</p>
@@ -556,7 +564,7 @@ THBText('895.75')        // => 'แปดร้อยเก้าสิบห้
             <h2>Reverse Parser (Thai Words → Number)</h2>
             <div class="module-badges">
               <span class="mod-pill is-gold">thai-baht-text/parse</span>
-              <span class="mod-pill">1,400 B UMD br</span>
+              <span class="mod-pill">1,458 B UMD br</span>
               <span class="mod-pill is-teal">O(n) zero-regex</span>
             </div>
           </div>
@@ -1286,6 +1294,10 @@ formatReceipt.size // => 2</code></pre>
           <p class="section-intro">Concise answers matching the structured <code>FAQPage</code> schema on this page.</p>
           <div class="faq-list">
             <details class="faq-item" open>
+              <summary>Why should I install thai-baht-text instead of writing a custom Thai Baht converter or asking an AI agent to generate one?</summary>
+              <p>Hand-written and AI-generated converters routinely miss Royal Society edge cases (<code>11000000</code> → <code>สิบเอ็ดล้าน</code>, <code>1000001</code> → <code>หนึ่งล้านเอ็ด</code>, <code>101</code> → <code>หนึ่งร้อยเอ็ด</code>), fail on repeating 6-digit <code>ล้าน</code> cycles past 10¹², lose satang to IEEE-754 float math (<code>0.29 * 100</code>), or emit <code>NaN</code> on bad input. <code>thai-baht-text</code> ships with <code>0</code> dependencies, a <code>1,715 B</code> brotli root UMD, and <code>1,167,053</code> fuzz checks with <code>0</code> mismatches.</p>
+            </details>
+            <details class="faq-item">
               <summary>How do I round past 2 decimal places or return 'ศูนย์บาทถ้วน' for zero in thai-baht-text?</summary>
               <p>Pass options to <code>ThaiBahtText(input, { zeroText: 'ศูนย์บาทถ้วน', rounding: 'half-up' })</code>. Supported rounding modes are <code>'truncate'</code> (default), <code>'half-up'</code>, <code>'half-even'</code>, <code>'ceil'</code>, and <code>'floor'</code>. Rounding is computed at the string level with exact carry into the integer baht part.</p>
             </details>
@@ -1299,7 +1311,7 @@ formatReceipt.size // => 2</code></pre>
             </details>
             <details class="faq-item">
               <summary>Do extra features like parse or i18n increase the root thai-baht-text bundle size?</summary>
-              <p>No. <code>package.json</code> sets <code>sideEffects: false</code> and ships 10 independent tree-shakeable subpaths (<code>.</code>, <code>./parse</code>, <code>./number</code>, <code>./numerals</code>, <code>./cache</code>, <code>./i18n</code>, <code>./i18n/en</code>, <code>./i18n/zh</code>, <code>./i18n/ja</code>, <code>./i18n/lo</code>). The standalone minified root UMD bundle (<code>dist/thai-baht-text.min.js</code>) is 1,496 B brotli, and the minified root ESM module alone is 387 B brotli.</p>
+              <p>No. <code>package.json</code> sets <code>sideEffects: false</code> and ships 10 independent tree-shakeable subpaths (<code>.</code>, <code>./parse</code>, <code>./number</code>, <code>./numerals</code>, <code>./cache</code>, <code>./i18n</code>, <code>./i18n/en</code>, <code>./i18n/zh</code>, <code>./i18n/ja</code>, <code>./i18n/lo</code>). The standalone minified root UMD bundle (<code>dist/thai-baht-text.min.js</code>) is 1,715 B brotli, and the minified root ESM module alone is 465 B brotli.</p>
             </details>
             <details class="faq-item">
               <summary>How do I enable caching for high-throughput invoice batching or POS systems?</summary>

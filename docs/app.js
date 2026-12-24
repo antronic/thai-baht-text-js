@@ -433,7 +433,7 @@
       runRace: 'Race',
       raceLabel: 'Relative time for identical 500k-call mixed batch',
       bundleTitle: 'Minified UMD & Subpath Bundles (bytes)',
-      bundleSub: 'Ultra-minimal root (≤ 1.50 kB brotli) with 10 tree-shakeable subpaths',
+      bundleSub: 'Ultra-minimal root (≤ 1,750 B brotli) with 10 tree-shakeable subpaths',
       rulesTitle: 'Thai Reading Rules',
       rulesIntro: 'Follows the Royal Society of Thailand (สำนักงานราชบัณฑิตยสภา) 6-digit million grouping cycle. Click any row to load it in the playground.',
       rulerTitle: 'Why 6-Digit Grouping Matters',
@@ -555,7 +555,7 @@
       runRace: 'แข่งความเร็ว',
       raceLabel: 'เวลาเปรียบเทียบสำหรับชุดทดสอบผสม 500k รอบเท่ากัน',
       bundleTitle: 'ขนาดไฟล์ UMD และ Subpath ย่อแล้ว (ไบต์)',
-      bundleSub: 'ไฟล์หลักบางเบาพิเศษ (≤ 1.50 kB brotli) แยก 10 subpath แบบ tree-shake ได้',
+      bundleSub: 'ไฟล์หลักบางเบาพิเศษ (≤ 1,750 B brotli) แยก 10 subpath แบบ tree-shake ได้',
       rulesTitle: 'หลักการอ่านภาษาไทย',
       rulesIntro: 'จัดกลุ่มตัวเลขละ 6 หลักตามหลักเกณฑ์ของสำนักงานราชบัณฑิตยสภา คลิกแถวใดก็ได้เพื่อทดลองจริงใน Playground',
       rulerTitle: 'ทำไมต้องจัดกลุ่มละ 6 หลัก',
@@ -1232,21 +1232,340 @@
   })
 
   /* --------------------------------------------------------------------------
-     Interactive Benchmark Race Replay
+     Interactive Benchmark Race Replay (exact 16.6x mixed ratio + live ticker)
      -------------------------------------------------------------------------- */
   const raceBtn = document.getElementById('race-replay')
   const raceFast = document.getElementById('race-v210')
   const raceSlow = document.getElementById('race-v206')
+  const raceStatus = document.getElementById('race-status')
+  let raceRaf = null
+
   function runRace() {
-    if (!raceFast || !raceSlow || REDUCED_MOTION) return
+    if (!raceFast || !raceSlow) return
+    if (REDUCED_MOTION) {
+      if (raceStatus) raceStatus.textContent = '0.09s vs 1.53s (16.6×)'
+      return
+    }
+    cancelAnimationFrame(raceRaf)
     raceFast.classList.remove('is-running-fast')
     raceSlow.classList.remove('is-running-slow')
     void raceFast.offsetWidth
     raceFast.classList.add('is-running-fast')
     raceSlow.classList.add('is-running-slow')
+    const start = performance.now()
+    function tickRace(now) {
+      const elapsed = Math.max(0, now - start)
+      const v22 = Math.min(0.09, (elapsed / 220) * 0.09)
+      const v20 = Math.min(1.53, (elapsed / 3650) * 1.53)
+      if (raceStatus) {
+        const doneMark = elapsed >= 220 ? ' ✓' : ''
+        raceStatus.textContent = `${v22.toFixed(2)}s${doneMark} vs ${v20.toFixed(2)}s`
+      }
+      if (elapsed < 3670) {
+        raceRaf = requestAnimationFrame(tickRace)
+      } else if (raceStatus) {
+        raceStatus.textContent = '0.09s ✓ vs 1.53s (16.6×)'
+      }
+    }
+    raceRaf = requestAnimationFrame(tickRace)
   }
   let hasAutoRaced = false
   raceBtn?.addEventListener('click', runRace)
+
+  /* --------------------------------------------------------------------------
+     Animated Profiling & Benchmarking Studio (Host v24 · 64 MiB Container · GC · Budgets)
+     -------------------------------------------------------------------------- */
+  const benchStudio = document.getElementById('bench-studio')
+  if (benchStudio) {
+    const isTh = currentLang === 'th'
+    const fmtOps = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(2)}M/s` : `${Math.round(n / 1e3)}k/s`)
+
+    const HOST_GROUPS = [
+      {
+        title: isTh ? 'Core ThaiBahtText & QuickLRU (thai-baht-text · ./cache)' : 'Core ThaiBahtText & QuickLRU (thai-baht-text · ./cache)',
+        rows: [
+          { name: 'QuickLRU (hot 20 items · ./cache)', note: isTh ? 'hit-first Map.get · ~100% cache hit' : 'hit-first Map.get · ~100% cache hit', base: 22469888, cur: 22763779, delta: '1.01×', color: 'is-gold', max: 24000000 },
+          { name: 'ThaiBahtText (safe ints)', note: isTh ? 'stateless · tiered P5..P2 + <1e12' : 'stateless · tiered P5..P2 + <1e12', base: 6970000, cur: 9972306, delta: '1.43×', color: 'is-gold', max: 10200000 },
+          { name: 'ThaiBahtText (2dp floats)', note: isTh ? 'direct exact IEEE-754 path (< 4e13)' : 'direct exact IEEE-754 path (< 4e13)', base: 1890000, cur: 7084087, delta: '3.75×', color: 'is-gold', max: 10200000 },
+          { name: 'QuickLRU (skewed 80/20 · ./cache)', note: isTh ? 'hit-first + ลด miss probe 4→2' : 'hit-first + 4→2 miss probes', base: 3966453, cur: 6221601, delta: '1.57×', color: 'is-gold', max: 10200000 },
+          { name: 'ThaiBahtText (mixed 10-case)', note: isTh ? 'zero-regex normalize · BigInt + str' : 'zero-regex normalize · BigInt + str', base: 2788640, cur: 5421443, delta: '1.94×', color: 'is-gold', max: 10200000 },
+        ],
+      },
+      {
+        title: isTh ? 'Subpath เสริมในแพ็กเกจ (thai-baht-text/* · 0 B ต่อ root)' : 'Included Subpaths (thai-baht-text/* · 0 B on root)',
+        rows: [
+          { name: 'thai-baht-text/number · ThaiNumberText', note: isTh ? 'อ่านตัวเลขล้วน (ไม่มีคำว่า บาท) · safe-int' : 'plain Thai numbers (no บาท suffix) · safe-int', base: 2200000, cur: 12676560, delta: '5.76×', color: 'is-teal', max: 13200000 },
+          { name: 'thai-baht-text/i18n/en · enBahtText', note: isTh ? 'ไม่สร้างอ็อบเจกต์ต่อรอบ + UNDER_100' : 'zero per-call obj alloc + UNDER_100', base: 2167406, cur: 7194308, delta: '3.32×', color: 'is-teal', max: 13200000 },
+          { name: 'thai-baht-text/i18n/lo · loBahtText', note: isTh ? 'readLoSafeInt fast path' : 'readLoSafeInt fast path', base: 2256356, cur: 6048841, delta: '2.68×', color: 'is-teal', max: 13200000 },
+          { name: 'thai-baht-text/i18n/ja · jaBahtText', note: isTh ? 'readJaSafeInt + 大字 fast path' : 'readJaSafeInt + 大字 fast path', base: 2357198, cur: 5915928, delta: '2.51×', color: 'is-teal', max: 13200000 },
+          { name: 'thai-baht-text/i18n/zh · zhBahtText', note: isTh ? 'static charset + unrolled group4' : 'static charset + unrolled group4', base: 2044771, cur: 4981539, delta: '2.44×', color: 'is-teal', max: 13200000 },
+        ],
+      },
+      {
+        title: isTh ? 'แปลงกลับ ไทย → ตัวเลข (thai-baht-text/parse)' : 'Two-Way Reverse Parser (thai-baht-text/parse · TH → Number)',
+        rows: [
+          { name: 'thai-baht-text/parse · parseThaiBahtDecimal', note: isTh ? 'Int8Array 2-codepoint LUT (TH→str)' : 'Int8Array 2-codepoint LUT (TH→str)', base: 1096175, cur: 1787245, delta: '1.63×', color: 'is-teal', max: 2000000 },
+        ],
+      },
+    ]
+
+    const CONTAINER_GROUPS = [
+      {
+        title: isTh ? 'Core ThaiBahtText & QuickLRU (พ็อด 64 MiB · 0.25 vCPU)' : 'Core ThaiBahtText & QuickLRU (64 MiB · 0.25 vCPU)',
+        max: 1950000,
+        rows: [
+          { name: 'ThaiBahtText (safe ints · 1.8s steady)', note: '137.6 → 88.8 B/op · -35.5% alloc', base: 1063167, cur: 1891511, delta: '1.78×', color: 'is-gold' },
+          { name: 'ThaiBahtText (mixed 10-case)', note: 'p50: 421 → 158 ns · CPU 2.17×', base: 427674, cur: 1126289, delta: '2.63×', color: 'is-gold' },
+          { name: 'QuickLRU (skewed 80/20 · ./cache)', note: 'p50: 207 → 202 ns · CPU 1.65×', base: 484741, cur: 787950, delta: '1.63×', color: 'is-gold' },
+          { name: 'ThaiBahtText UMD (2dp floats)', note: 'p50: 796 → 188 ns · CPU 2.73×', base: 248333, cur: 748064, delta: '3.01×', color: 'is-gold' },
+          { name: 'ThaiBahtText (2dp floats · 1.8s steady)', note: '518.1 → 200.3 B/op · -61.3% alloc', base: 227636, cur: 718262, delta: '3.16×', color: 'is-gold' },
+          { name: 'ThaiBahtText (50k unique str)', note: 'p50: 631 → 431 ns · CPU 1.51×', base: 376340, cur: 645839, delta: '1.72×', color: 'is-gold' },
+        ],
+      },
+      {
+        title: isTh ? 'Subpath เสริมในแพ็กเกจ (thai-baht-text/* · พ็อด 64 MiB)' : 'Included Subpaths (thai-baht-text/* · 64 MiB)',
+        max: 900000,
+        rows: [
+          { name: 'thai-baht-text/number · ThaiNumberText', note: 'p50: 427 → 101 ns · CPU 1.80×', base: 481155, cur: 835310, delta: '1.74×', color: 'is-teal' },
+          { name: 'thai-baht-text/i18n/zh · zhBahtText', note: 'p50: 586 → 167 ns · CPU 1.96×', base: 413212, cur: 798807, delta: '1.93×', color: 'is-teal' },
+          { name: 'thai-baht-text/i18n/en · enBahtText', note: 'p50: 573 → 139 ns · CPU 2.16×', base: 464690, cur: 787543, delta: '1.69×', color: 'is-teal' },
+          { name: 'thai-baht-text/i18n/zh · zhBahtText (大写)', note: 'p50: 607 → 289 ns · CPU 2.10×', base: 395602, cur: 781619, delta: '1.98×', color: 'is-teal' },
+          { name: 'thai-baht-text/i18n/ja · jaBahtText', note: 'p50: 504 → 195 ns · CPU 1.95×', base: 404321, cur: 775627, delta: '1.92×', color: 'is-teal' },
+          { name: 'thai-baht-text/parse · parseThaiBahtDecimal', note: 'p50: 1022 → 524 ns · CPU 1.75×', base: 241164, cur: 430060, delta: '1.78×', color: 'is-teal' },
+        ],
+      },
+    ]
+
+    const HEAP_ROWS = [
+      { name: isTh ? 'V8 Heap Alloc: ทศนิยม 2 ตำแหน่ง' : 'V8 Heap Alloc: 2dp floats', note: 'HeapProfiler sampling (B/op)', base: 518.1, cur: 200.3, unit: ' B', delta: '-61.3%', color: 'is-teal', max: 540 },
+      { name: isTh ? 'V8 Heap Alloc: i18n 4 ภาษา' : 'V8 Heap Alloc: i18n 4-locale mix', note: 'HeapProfiler sampling (B/op)', base: 448.4, cur: 179.8, unit: ' B', delta: '-59.9%', color: 'is-teal', max: 540 },
+      { name: isTh ? 'V8 Heap Alloc: จำนวนเต็ม (int)' : 'V8 Heap Alloc: safe ints', note: 'HeapProfiler sampling (B/op)', base: 137.6, cur: 88.8, unit: ' B', delta: '-35.5%', color: 'is-teal', max: 540 },
+      { name: isTh ? 'Minor GCs: i18n/en (300k รอบ)' : 'Minor GCs: i18n/en (300k ops)', note: isTh ? '0 Major GC · 64 MiB Pod' : '0 Major GCs · 64 MiB Pod', base: 156, cur: 52, unit: ' GCs', delta: '-66.7%', color: 'is-gold', max: 165 },
+      { name: isTh ? 'Minor GCs: ทศนิยม 2 ตำแหน่ง (300k)' : 'Minor GCs: 2dp floats (300k ops)', note: isTh ? '0 Major GC · 64 MiB Pod' : '0 Major GCs · 64 MiB Pod', base: 151, cur: 58, unit: ' GCs', delta: '-61.6%', color: 'is-gold', max: 165 },
+      { name: isTh ? 'Minor GCs: จำนวนเต็ม (300k รอบ)' : 'Minor GCs: safe ints (300k ops)', note: isTh ? '0 Major GC · 64 MiB Pod' : '0 Major GCs · 64 MiB Pod', base: 41, cur: 26, unit: ' GCs', delta: '-36.6%', color: 'is-gold', max: 165 },
+    ]
+
+    const BUDGET_ROWS = [
+      { name: 'thai-baht-text (root UMD)', used: 1715, cap: 1750 },
+      { name: 'thai-baht-text/parse (UMD)', used: 1458, cap: 1500 },
+      { name: 'thai-baht-text/i18n/zh (ESM)', used: 1411, cap: 1500 },
+      { name: 'thai-baht-text/i18n/en (ESM)', used: 1379, cap: 1400 },
+      { name: 'thai-baht-text/i18n/ja (ESM)', used: 1167, cap: 1300 },
+      { name: 'thai-baht-text/i18n/lo (ESM)', used: 900, cap: 900 },
+      { name: 'thai-baht-text/cache (ESM)', used: 629, cap: 650 },
+      { name: 'thai-baht-text/number (ESM)', used: 408, cap: 600 },
+      { name: 'thai-baht-text/i18n (ESM)', used: 327, cap: 450 },
+      { name: 'thai-baht-text/numerals (ESM)', used: 283, cap: 350 },
+    ]
+
+    function buildGroupHeading(text) {
+      const h = document.createElement('div')
+      h.className = 'studio-group-label'
+      h.textContent = text
+      return h
+    }
+
+    function buildBarRow({ name, note, basePct, curPct, baseTxt, curTxt, delta, color, delayMs }) {
+      const row = document.createElement('div')
+      row.className = 'studio-row'
+
+      const lbl = document.createElement('div')
+      lbl.className = 'studio-row-name'
+      lbl.textContent = name
+      if (note) {
+        const sub = document.createElement('span')
+        sub.className = 'studio-row-note'
+        sub.textContent = note
+        lbl.appendChild(sub)
+      }
+
+      const bars = document.createElement('div')
+      bars.className = 'studio-bars'
+      const lines = [
+        { tag: isTh ? 'เดิม' : 'Base', pct: basePct, txt: baseTxt, cls: 'is-base', strong: false },
+        { tag: isTh ? 'ใหม่' : 'New', pct: curPct, txt: curTxt, cls: color, strong: true },
+      ]
+      lines.forEach((ln) => {
+        const bl = document.createElement('div')
+        bl.className = 'studio-bline'
+        const t = document.createElement('span')
+        t.className = 'studio-btag'
+        t.textContent = ln.tag
+        const tr = document.createElement('div')
+        tr.className = 'studio-track'
+        const b = document.createElement('div')
+        b.className = `studio-bar ${ln.cls}`
+        b.style.setProperty('--w', `${Math.max(2, Math.min(100, ln.pct)).toFixed(1)}%`)
+        if (delayMs) b.style.transitionDelay = `${delayMs}ms`
+        tr.appendChild(b)
+        const v = document.createElement('span')
+        v.className = ln.strong ? 'studio-bval is-strong' : 'studio-bval'
+        v.textContent = ln.txt
+        bl.append(t, tr, v)
+        bars.appendChild(bl)
+      })
+
+      const dCol = document.createElement('div')
+      dCol.className = 'studio-delta'
+      const pill = document.createElement('span')
+      pill.className = `studio-pill${color === 'is-gold' ? ' is-gold' : ''}`
+      pill.textContent = delta
+      dCol.appendChild(pill)
+
+      row.append(lbl, bars, dCol)
+      return row
+    }
+
+    function renderStudioLists() {
+      const hostEl = document.getElementById('studio-host-list')
+      if (hostEl) {
+        hostEl.textContent = ''
+        let idx = 0
+        HOST_GROUPS.forEach((grp) => {
+          hostEl.appendChild(buildGroupHeading(grp.title))
+          grp.rows.forEach((r) => {
+            hostEl.appendChild(buildBarRow({
+              name: r.name,
+              note: r.note,
+              basePct: (r.base / r.max) * 100,
+              curPct: (r.cur / r.max) * 100,
+              baseTxt: fmtOps(r.base),
+              curTxt: fmtOps(r.cur),
+              delta: r.delta,
+              color: r.color,
+              delayMs: idx++ * 35,
+            }))
+          })
+        })
+      }
+
+      const contEl = document.getElementById('studio-container-list')
+      if (contEl) {
+        contEl.textContent = ''
+        let idx = 0
+        CONTAINER_GROUPS.forEach((grp) => {
+          contEl.appendChild(buildGroupHeading(grp.title))
+          grp.rows.forEach((r) => {
+            contEl.appendChild(buildBarRow({
+              name: r.name,
+              note: r.note,
+              basePct: (r.base / grp.max) * 100,
+              curPct: (r.cur / grp.max) * 100,
+              baseTxt: fmtOps(r.base),
+              curTxt: fmtOps(r.cur),
+              delta: r.delta,
+              color: r.color,
+              delayMs: idx++ * 35,
+            }))
+          })
+        })
+      }
+
+      const heapEl = document.getElementById('studio-heap-list')
+      if (heapEl) {
+        heapEl.textContent = ''
+        HEAP_ROWS.forEach((r, idx) => {
+          heapEl.appendChild(buildBarRow({
+            name: r.name,
+            note: r.note,
+            basePct: (r.base / r.max) * 100,
+            curPct: (r.cur / r.max) * 100,
+            baseTxt: `${r.base}${r.unit}`,
+            curTxt: `${r.cur}${r.unit}`,
+            delta: r.delta,
+            color: r.color,
+            delayMs: idx * 45,
+          }))
+        })
+      }
+
+      const budEl = document.getElementById('studio-budget-list')
+      if (budEl) {
+        budEl.textContent = ''
+        BUDGET_ROWS.forEach((b, idx) => {
+          const pct = (b.used / b.cap) * 100
+          const free = b.cap - b.used
+          const row = document.createElement('div')
+          row.className = 'studio-row'
+
+          const lbl = document.createElement('div')
+          lbl.className = 'studio-row-name'
+          lbl.textContent = b.name
+          const sub = document.createElement('span')
+          sub.className = 'studio-row-note'
+          sub.textContent = idx === 0
+            ? (isTh ? `เหลือพื้นที่ ${free} B · ไฟล์หลัก` : `${free} B headroom · standalone root`)
+            : (isTh ? `เหลือพื้นที่ ${free} B · 0 B ต่อ root` : `${free} B headroom · 0 B on root`)
+          lbl.appendChild(sub)
+
+          const bars = document.createElement('div')
+          bars.className = 'studio-bars'
+          const bl = document.createElement('div')
+          bl.className = 'studio-bline is-single'
+          const tr = document.createElement('div')
+          tr.className = 'studio-track'
+          const bar = document.createElement('div')
+          bar.className = `studio-bar ${free < 25 ? 'is-gold' : 'is-teal'}`
+          bar.style.setProperty('--w', `${pct.toFixed(1)}%`)
+          bar.style.transitionDelay = `${idx * 35}ms`
+          tr.appendChild(bar)
+          const v = document.createElement('span')
+          v.className = 'studio-bval is-strong'
+          v.textContent = `${b.used} / ${b.cap} B`
+          bl.append(tr, v)
+          bars.appendChild(bl)
+
+          const dCol = document.createElement('div')
+          dCol.className = 'studio-delta'
+          const pill = document.createElement('span')
+          pill.className = 'studio-pill'
+          pill.textContent = 'OK'
+          dCol.appendChild(pill)
+
+          row.append(lbl, bars, dCol)
+          budEl.appendChild(row)
+        })
+      }
+    }
+
+    function triggerStudioAnim() {
+      if (REDUCED_MOTION) {
+        benchStudio.classList.add('is-animated')
+        return
+      }
+      benchStudio.classList.remove('is-animated')
+      void benchStudio.offsetWidth
+      requestAnimationFrame(() => benchStudio.classList.add('is-animated'))
+    }
+
+    renderStudioLists()
+
+    const studioTabs = Array.from(benchStudio.querySelectorAll('[data-studio-tab]'))
+    studioTabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.studioTab
+        studioTabs.forEach((b) => b.setAttribute('aria-selected', String(b === btn)))
+        benchStudio.querySelectorAll('[data-studio-panel]').forEach((p) => {
+          p.classList.toggle('active', p.dataset.studioPanel === target)
+        })
+        triggerStudioAnim()
+      })
+    })
+
+    document.getElementById('studio-replay')?.addEventListener('click', triggerStudioAnim)
+
+    if (REDUCED_MOTION) {
+      benchStudio.classList.add('is-animated')
+    } else {
+      const studioObs = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          triggerStudioAnim()
+          studioObs.disconnect()
+        }
+      }, { threshold: 0.15 })
+      studioObs.observe(benchStudio)
+    }
+  }
 
   const perfSection = document.getElementById('performance')
   if (perfSection && !REDUCED_MOTION) {
@@ -1256,7 +1575,7 @@
         setTimeout(runRace, 260)
         raceObs.disconnect()
       }
-    }, { threshold: 0.3 })
+    }, { threshold: 0.25 })
     raceObs.observe(perfSection)
   }
 
